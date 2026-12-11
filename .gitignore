@@ -9,5 +9,5 @@ __pycache__/
 node_modules/
 .claude/settings.local.json
 activate.sh
-.minami-worktrees/
-.minami-claim.json
+.*-worktrees/
+.*-claim.json
