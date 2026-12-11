@@ -85,13 +85,18 @@ def ledger(slug):
     return {"rows": rows[-12:], "n": len(rows), "est": est, "actual": act, "budget": b.get("budget") or b.get("cap") or 0}
 def steps(slug): return jl(os.path.join(pj(slug), "steps.json"), []) or []
 def requests(slug): return jl(os.path.join(pj(slug), "requests.json"), []) or []
+def short_note(msg):
+    """Studio comment notes arrive as a long block (header, project path, frame file, follow-up text): keep 'time · "what you wrote"'."""
+    notes = re.findall(r'^\s*[\u2460-\u2473]\s*(\d+:\d+(?:\.\d)?)\s*\u00b7[^\u2014\n]*\u2014\s*"?(.*?)"?\s*$', msg or "", re.M)
+    if not notes: return (msg or "").strip().split("\n")[0][:160]
+    t0, txt = notes[0]; return f"{t0} \u00b7 \u201c{txt[:140]}\u201d" + (f" (+{len(notes) - 1} more)" if len(notes) > 1 else "")
 def comments(slug):
     out = []
     try:
         for l in open(os.path.join(pj(slug), "reviews", "comments.jsonl")):
             try:
                 r = json.loads(l)
-                if r.get("message"): out.append(r)     # approve/reject rows are the review log (see reviewlog), not comments
+                if r.get("message"): r["short"] = short_note(r["message"]); out.append(r)     # approve/reject rows are the review log (see reviewlog), not comments
             except Exception: pass
     except Exception: pass
     return out[-30:]
@@ -142,7 +147,7 @@ def timeline(slug, n=30):
     ev = list(uniq.values())
     for c in comments(slug):
         t = c.get("at") or c.get("ts") or c.get("time") or ""
-        if t and c.get("message"): ev.append({"at": str(t)[:19], "who": "you", "text": "Comment: " + (c.get("message") or "").split("\n")[0][:140]})
+        if t and c.get("message"): ev.append({"at": str(t)[:19], "who": "you", "text": "Comment: " + short_note(c.get("message"))})
     return sorted(ev, key=lambda e: e.get("at", ""), reverse=True)[:n]
 def _summary(slug):
     g = gates(slug); cur = next((s for s in IDS if g[s]["state"] != "approved"), None)
@@ -353,7 +358,7 @@ class H(BaseHTTPRequestHandler):
             elif what == "studio":
                 r = subprocess.run([sys.executable, "-I", os.path.join(HERE, "studio.py"), s, "--port", "3015"], capture_output=True, text=True, timeout=90)
                 if r.returncode: return self.send(200, f"<pre style='font:14px system-ui;padding:24px'>The Studio could not start:\n\n{(r.stdout + r.stderr)[-1200:]}\n\nIt needs projects/{s}/edit/hf (built by tools/autocut.py) and the Studio build from bootstrap.sh.</pre>", "text/html")
-                tgt = f"{sch}://{host}:3015/#project/hf"
+                m = re.search(r"^PORT=(\d+)$", r.stdout, re.M); tgt = f"{sch}://{host}:{m.group(1) if m else 3015}/#project/hf"
             else: return self.send(400, "what?", "text/plain")
             self.send_response(302); self.send_header("Location", tgt); self.end_headers(); return
         self.send(404, {"error": "not found"})

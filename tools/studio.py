@@ -41,9 +41,22 @@ def ok(u):
     try:
         import ssl; return urllib.request.urlopen(u, timeout=4, context=ssl._create_unverified_context()).status == 200
     except Exception: return False
-for _ in range(40):
-    if ok(f"http://127.0.0.1:{port}/"): break
+import re
+def real_port():
+    """Hyperframes moves to the next free port when the asked one is taken and says so only in its log."""
+    try: m = re.search(r"using (\d+) instead|Server\s+http://localhost:(\d+)", open(os.path.join(HFD, ".preview.log")).read())
+    except Exception: m = None
+    return int(next(g for g in m.groups() if g)) if m else port
+for _ in range(60):
+    if ok(f"http://127.0.0.1:{real_port()}/"): break
     time.sleep(0.7)
+port = real_port()
+if not ok(f"http://127.0.0.1:{port}/"):
+    log_tail = ""
+    try: log_tail = open(os.path.join(HFD, ".preview.log")).read()[-900:]
+    except Exception: pass
+    sys.exit(f"The Studio did not start (nothing answers on port {port}).\nLog: {os.path.join(HFD, '.preview.log')}\n{log_tail}")
 name = os.path.basename(HFD)
 print(f"Studio for {slug} (comments go to the inbox: inbox/INBOX.md)\n  here:    http://127.0.0.1:{port}/#project/{name}" + (f"\n  remote:  {hconf.url_for(port, '/#project/' + name)}" if hconf.PUBLIC_HOST else "") + "\n"
       "  select something -> C (or right-click -> Comment...) - type - Enter save - Cmd+Enter send - C with nothing selected = click-anywhere")
+print(f"PORT={port}")
