@@ -194,8 +194,12 @@ class H(BaseHTTPRequestHandler):
         if u == "/api/profile": return self.send(200, jl(str(hconf.TASTE), {}) or {})
         if u.startswith("/f/"):
             rel = u[3:]; s, _, sub = rel.partition("/"); f = os.path.realpath(os.path.join(pj(s), sub)) if slug_ok(s) else ""
-            if not f.startswith(os.path.realpath(pj(s))) or not os.path.isfile(f): return self.send(404, b"no", "text/plain")
-            return self.send(200, open(f, "rb").read(), mimetypes.guess_type(f)[0] or "application/octet-stream")
+            if not f.startswith(os.path.realpath(pj(s)) + os.sep) or not os.path.isfile(f): return self.send(404, b"no", "text/plain")
+            ct = mimetypes.guess_type(f)[0] or "application/octet-stream"
+            if f.lower().endswith((".html", ".htm", ".svg", ".xml", ".js")): ct = "text/plain; charset=utf-8"   # never run agent-written markup on the page that holds the Hub token
+            elif f.lower().endswith((".md", ".markdown")): ct = "text/plain; charset=utf-8"
+            return self.send(200, open(f, "rb").read(), ct)
+        if u == "/kit/marked.umd.js": return self.send(200, open(os.path.join(HERE, "review-assets", "marked.umd.js"), "rb").read(), "application/javascript; charset=utf-8")
         if u == "/launch":
             s, what = q.get("slug", ""), q.get("what", "")
             if not slug_ok(s): return self.send(404, "no such project", "text/plain")

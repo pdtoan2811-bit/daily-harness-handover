@@ -1,5 +1,5 @@
 <!doctype html><html lang="en" data-style="premium" data-ground="dark"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Project Hub</title><link rel="icon" href="data:,">
-<style>__KIT__</style>
+<style>__KIT__</style><script src="/kit/marked.umd.js"></script>
 <style>
 /* Premium Hub: the same language as the author's Studio. Hairline rings (inset shadow) instead of borders, mono kickers, round step chips,
    a glass action bar, pill buttons, one accent = the ask. Tokens come from kit-premium.css; accent from local/brand/brand.json. */
@@ -86,6 +86,35 @@ button,input,textarea{font:inherit;color:inherit}
 .st-ideas{display:flex;flex-direction:column;gap:6px;max-height:260px;overflow:auto}
 /* lists (waiting / health) */
 .st-list{display:flex;flex-direction:column;max-width:900px}.st-list .st-li{display:flex;align-items:center;justify-content:space-between;gap:20px;padding:14px 0;border-bottom:1px solid var(--p-a08)}
+/* reading: rendered markdown (inline + reader) */
+.st-prose{font:16px/1.7 var(--k-font-sans);color:var(--p-a80);max-width:70ch;overflow-wrap:anywhere}
+.st-prose>*:first-child{margin-top:0}.st-prose>*:last-child{margin-bottom:0}
+.st-prose h1{font:500 32px/1.1 var(--k-font-sans);letter-spacing:-1.2px;color:var(--k-ink);margin:0 0 .6em}
+.st-prose h2{font:500 22px/1.25 var(--k-font-sans);letter-spacing:-.6px;color:var(--k-ink);margin:1.8em 0 .5em;padding-top:1.1em;border-top:1px solid var(--p-a08)}
+.st-prose h3{font:500 12px/1.3 var(--k-font-mono);letter-spacing:.06em;text-transform:uppercase;color:var(--p-a60);margin:1.6em 0 .4em}
+.st-prose h4{font:500 15px/1.4 var(--k-font-sans);color:var(--k-ink);margin:1.3em 0 .3em}
+.st-prose p{margin:.8em 0}.st-prose strong,.st-prose b{color:var(--k-ink);font-weight:600}.st-prose em{color:var(--k-ink)}
+.st-prose ul,.st-prose ol{margin:.8em 0;padding-left:1.3em}.st-prose li{margin:.3em 0}.st-prose li::marker{color:var(--p-a60)}
+.st-prose blockquote{margin:1.1em 0;padding:2px 0 2px 18px;border-left:2px solid var(--k-accent);color:var(--p-a80)}
+.st-prose code{font:.9em var(--k-font-mono);padding:1px 6px;border-radius:6px;background:var(--p-a08);color:var(--k-ink)}
+.st-prose pre{margin:1.1em 0;padding:14px 16px;border-radius:14px;background:var(--p-a06);box-shadow:inset 0 0 0 1px var(--p-a08);overflow:auto}.st-prose pre code{padding:0;background:none;font-size:13px;line-height:1.55}
+.st-prose hr{border:0;border-top:1px solid var(--p-a08);margin:2em 0}
+.st-prose img{max-width:100%;border-radius:14px;box-shadow:0 0 0 1px var(--p-a08)}
+.st-prose a{text-decoration:underline;text-decoration-color:var(--p-a16);text-underline-offset:3px}.st-prose a:hover{text-decoration-color:currentColor}
+.st-prose table{border-collapse:separate;border-spacing:0;width:100%;margin:1.2em 0;font-size:14px;border-radius:14px;box-shadow:inset 0 0 0 1px var(--p-a08);overflow:hidden}
+.st-prose th{font:500 11px/1.3 var(--k-font-mono);letter-spacing:.06em;text-transform:uppercase;color:var(--p-a60);text-align:left;padding:10px 14px;background:var(--p-a06)}
+.st-prose td{padding:10px 14px;border-top:1px solid var(--p-a08);vertical-align:top}
+.st-doc{padding:26px 30px;border-radius:20px;background:var(--p-surface);box-shadow:inset 0 0 0 1px var(--p-a08),var(--p-lift)}
+.st-sechead{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.st-reader{position:fixed;inset:0;z-index:70;display:flex;justify-content:flex-end;background:rgb(0 0 0/.5);backdrop-filter:blur(6px);animation:st-fade 160ms ease}
+.st-reader-p{width:min(880px,100vw);height:100%;display:flex;flex-direction:column;background:var(--p-glass),var(--k-bg);box-shadow:var(--p-glass-edge),-40px 0 100px -30px rgb(0 0 0/.6);animation:st-slide 240ms var(--fx-out)}
+.st-reader-h{display:flex;align-items:center;gap:10px;padding:14px 20px;border-bottom:1px solid var(--p-a08)}.st-reader-h .st-proj-title b{font-size:17px}
+.st-reader-b{flex:1;overflow:auto;padding:36px clamp(20px,6vw,64px) 80px}.st-reader-b .st-prose{margin:0 auto;font-size:17px}
+.st-reader-b pre.raw{margin:0 auto;max-width:90ch;font:13px/1.6 var(--k-font-mono);white-space:pre-wrap;word-break:break-word;color:var(--p-a80)}
+.st-reader-b img,.st-reader-b video{display:block;max-width:100%;max-height:80vh;margin:0 auto;border-radius:16px;box-shadow:0 0 0 1px var(--p-a08)}
+.st-files .st-tag{margin-left:auto}
+@keyframes st-slide{from{opacity:0;transform:translateX(24px)}to{opacity:1;transform:none}}
+@media(prefers-reduced-motion:reduce){.st-reader,.st-reader-p{animation:none}}
 @keyframes st-fade{from{opacity:0}to{opacity:1}}@keyframes st-rise{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
 @media(prefers-reduced-motion:reduce){.st-detail,.st-scrim,.st-dialog,.st-card{animation:none;transition:none}}
 @media(max-width:1100px){:root{--rail:0px}.st-body{grid-template-columns:minmax(0,1fr)}.st-rail{border-left:0;border-top:1px solid var(--p-a08);min-height:0;padding-bottom:120px}.st-bar,.st-res{right:24px}}
@@ -121,7 +150,7 @@ async function projectView(slug){const d=await api("/api/project/"+slug);if(d.er
  <div class="st-stepper">${S.map((s,n)=>`<button class="st-chip" ${s.id==sel?"data-on":""} ${waiting(s)?"data-wait":""} onclick="sel='${s.id}';projectView('${slug}')" title="${esc(s.title)}"><span class="st-chip-n" ${s.state=="approved"?"data-done":""} ${s.state=="changes"?"data-chg":""}>${s.state=="approved"?"✓":n+1}</span>${esc(s.short||s.title)}<span class="st-chip-s">${s.id==d.current&&s.state=="pending"?"now":esc(LAB[s.state]||"")}</span></button>`).join("")}</div>
  <div class="st-body"><div class="st-detail"><div class="st-kicker dot">Step ${i+1} of ${S.length} · ${esc(stateTxt)}</div><h1>${esc(st.title)}</h1><p class="st-lead">${esc(st.desc)}</p><p class="st-look">${esc(st.hint||"")}</p>
  ${!st.files.length&&st.id==d.current?`<p class="st-empty">To begin, tell Claude in your chat: <b style="color:var(--k-ink)">start the ${esc(st.short||st.title)} stage</b>.</p>`:""}${st.note?`<p class="st-empty">Last note: ${esc(st.note)} ${st.at?`(${esc(st.at.slice(0,16).replace("T"," "))})`:""}</p>`:""}
- <div class="st-sec"><div class="st-kicker">Files · ${st.files.length}</div><div class="st-files">${st.files.length?st.files.map(f=>`<a href="/f/${slug}/${f}" target="_blank">${DOC}${esc(f)}</a>`).join(""):`<p class="st-empty">Nothing made yet.</p>`}</div></div><div id="chk" class="st-sec"></div><div class="st-sec"><div class="st-kicker">Note for the agent</div><textarea id="note" class="st-note-in" rows="3" placeholder="What to change (needed when you ask for changes)"></textarea></div></div>
+ <div id="doc" class="st-sec"></div><div class="st-sec"><div class="st-kicker">Files · ${st.files.length}</div><div class="st-files">${st.files.length?st.files.map(f=>`<a href="/f/${slug}/${f}" ${READ.test(f)?`onclick="event.preventDefault();openReader('${slug}','${f.replace(/'/g,"\\'")}')"`:'target="_blank"'}>${DOC}${esc(f)}${READ.test(f)?`<span class="st-tag">read</span>`:""}</a>`).join(""):`<p class="st-empty">Nothing made yet.</p>`}</div></div><div id="chk" class="st-sec"></div><div class="st-sec"><div class="st-kicker">Note for the agent</div><textarea id="note" class="st-note-in" rows="3" placeholder="What to change (needed when you ask for changes)"></textarea></div></div>
  <aside class="st-rail"><section><div class="st-kicker">Waiting for you</div>${reqList(pend,slug)||`<p class="st-empty">Nothing is waiting.</p>`}</section>
  <section><div class="st-kicker">What the agent is doing</div>${d.steps.length?d.steps.map(x=>`<div class="st-row"><span>${esc(x.label||x.key)}${x.gate?`<span class="st-tag">${esc(x.gate)}</span>`:""}</span><span class="st-pill" data-t="${x.state=="doing"?"wait":x.state=="done"?"ok":x.state=="blocked"?"warn":""}">${x.state}</span></div>`).join(""):`<p class="st-empty">No steps marked yet.</p>`}</section>
  <section><div class="st-kicker">Credits</div><div class="st-row"><span>Spent (actual, else estimate)</span><b>${d.ledger.actual||d.ledger.est} cr</b></div>${d.ledger.budget?`<div class="st-row"><span>Budget</span><b>${d.ledger.budget} cr</b></div>`:""}${d.ledger.rows.slice(-4).map(r=>`<div class="st-row"><span>${esc(r.rung)} ${esc(r.desc||"").slice(0,34)}</span><span class="st-mono">${esc(r.actual||r.est)}</span></div>`).join("")}${d.ledger.n?"":`<p class="st-empty">No paid jobs. Everything so far is free.</p>`}</section>
@@ -129,7 +158,7 @@ async function projectView(slug){const d=await api("/api/project/"+slug);if(d.er
  <div class="st-res" id="res"></div>
  <div class="st-bar"><button class="st-iconbtn" aria-label="Previous stage" ${i?`onclick="sel='${S[i-1].id}';projectView('${slug}')"`:"disabled"}>${ARL}</button><div class="st-bar-info"><b>${esc(st.short||st.title)} · ${esc(stateTxt.toLowerCase())}</b><span>${esc(st.why||(st.state=="approved"?"Approved. Nothing more to do here.":"Read it, then approve or ask for changes."))}</span></div>
  <button class="st-btn" onclick="runChecks('${slug}','${st.id}')">Run checks</button><button class="st-btn" onclick="decide('${slug}','${st.id}','reject')">Ask for changes</button><button class="st-btn pri" ${st.can&&st.state!="approved"?"":"disabled"} onclick="decide('${slug}','${st.id}','approve')">Approve</button>
- <button class="st-iconbtn" aria-label="Next stage" ${i<S.length-1?`onclick="sel='${S[i+1].id}';projectView('${slug}')"`:"disabled"}>${ARR}</button></div>`}
+ <button class="st-iconbtn" aria-label="Next stage" ${i<S.length-1?`onclick="sel='${S[i+1].id}';projectView('${slug}')"`:"disabled"}>${ARR}</button></div>`;loadInline(slug,st)}
 function reqList(rs,slug){return rs.map(r=>`<div class="st-req"><p><b>${esc(r.what)}</b><span class="st-tag">${esc(r.gate)}</span></p>${r.cost?`<p class="st-empty">${esc(r.cost)}</p>`:""}<div style="display:flex;gap:8px"><button class="st-btn pri sm" onclick="decideReq('${slug}',${r.id},'approve')">Approve</button><button class="st-btn sm" onclick="decideReq('${slug}',${r.id},'decline')">Decline</button></div></div>`).join("")}
 function requestsView(ps){const w=ps.filter(p=>p.requests);wrap(`<div class="st-kicker">Approvals</div><h1 class="st-h1">Waiting for you</h1><p class="st-sub">Spend and publish asks from the agent. Nothing runs until you click.</p><div id="rq" class="st-list">${w.length?"":`<p class="st-empty">Nothing waiting.</p>`}</div>`);
  w.forEach(async p=>{const d=await api("/api/project/"+p.slug);const el=document.createElement("div");el.className="st-sec";el.style.padding="14px 0";el.innerHTML=`<div class="st-kicker">${esc(p.title)}</div>`+reqList(d.requests_all.filter(r=>r.status=="pending"),p.slug);$("#rq").appendChild(el)})}
@@ -141,5 +170,32 @@ async function decideReq(slug,id,decision){await api("/api/request/decide",{slug
 async function newProject(){const ideas=await api("/api/ideas");let pick=null;$("#modal").innerHTML=`<div class="st-scrim" onclick="if(event.target==this)this.parentNode.innerHTML=''"><div class="st-dialog"><h3>New project</h3><input class="st-input" id="nt" placeholder="Working title"><div class="st-kicker">Start from an idea (optional)</div><div class="st-ideas">${ideas.map(i=>`<div class="st-idea" data-id="${i.id}"><b>${esc(i.title)}</b> <span class="st-empty">· ${esc(i.family)} · ${i.cost} cr</span></div>`).join("")||`<span class="st-empty">The idea bench is empty: tools/ideas.py add</span>`}</div><div style="display:flex;gap:8px"><button class="st-btn pri" id="go">Create</button><button class="st-btn" onclick="$('#modal').innerHTML=''">Cancel</button></div><p class="st-empty" id="ne"></p></div></div>`;
  document.querySelectorAll(".st-idea").forEach(e=>e.onclick=()=>{document.querySelectorAll(".st-idea").forEach(x=>x.classList.remove("on"));e.classList.add("on");pick=e.dataset.id;if(!$("#nt").value)$("#nt").value=e.querySelector("b").textContent});
  $("#go").onclick=async()=>{const r=await api("/api/new",{title:$("#nt").value,idea:pick});if(r.slug){$("#modal").innerHTML="";go("project",r.slug)}else $("#ne").textContent=r.error}}
-render();setInterval(()=>{if(!document.querySelector("#modal .st-scrim")&&!($("#res")&&$("#res").innerHTML)&&!($("#chk")&&$("#chk").innerHTML)&&document.activeElement.tagName!="TEXTAREA"&&document.activeElement.tagName!="INPUT"){const keep=sel;render();sel=keep}},8000);
+
+/* ---- reading: markdown rendered in place + a full reader ---- */
+const READ=/\.(md|markdown|txt|json|csv|log|toml|ya?ml|png|jpe?g|webp|gif|svg|mp4|webm|mov|mp3|wav)$/i;
+let mdBase="";
+marked.use({breaks:false,gfm:true,renderer:{
+ html(h){return esc(typeof h=="string"?h:(h&&(h.raw||h.text))||"")},
+ link(href,title,text){if(typeof href=="object"){text=href.text;title=href.title;href=href.href}href=/^(https?:|mailto:|#)/i.test(href||"")?href:"#";return `<a href="${esc(href)}" target="_blank" rel="noopener">${text}</a>`},
+ image(href,title,text){if(typeof href=="object"){text=href.text;href=href.href}const src=/^https?:/i.test(href||"")?href:"/f/"+mdBase+(href||"").replace(/^\.?\//,"");return `<img src="${esc(src)}" alt="${esc(text||"")}" loading="lazy">`}}});
+const mdHtml=(src,base)=>{mdBase=base;return marked.parse(src||"")};
+const dirOf=rel=>rel.includes("/")?rel.replace(/[^/]+$/,""):"";
+const fget=async(slug,rel)=>{const r=await fetch("/f/"+slug+"/"+rel.split("/").map(encodeURIComponent).join("/"));if(!r.ok)throw new Error(r.status);return r};
+const q1=s=>String(s).replace(/'/g,"\\'");
+async function loadInline(slug,st){const rel=st.files.find(f=>/(^|\/)(story|brief|script|edl)\.md$/i.test(f))||st.files.find(f=>/\.md$/i.test(f));const el=$("#doc");if(!el||!rel)return;
+ try{const txt=await (await fget(slug,rel)).text();if(!$("#doc"))return;
+  $("#doc").innerHTML=`<div class="st-sechead"><div class="st-kicker">Read it · ${esc(rel)}</div><button class="st-btn sm" onclick="openReader('${slug}','${q1(rel)}')">Open reader</button></div><div class="st-doc"><div class="st-prose">${mdHtml(txt,slug+"/"+dirOf(rel))}</div></div>`}catch(e){el.innerHTML=""}}
+async function openReader(slug,rel){const S=cache.d.stages_full,st=S.find(s=>s.id==sel),list=st.files.filter(f=>READ.test(f)),i=list.indexOf(rel);let box=$("#reader");if(!box){box=document.createElement("div");box.id="reader";document.body.appendChild(box)}
+ box.innerHTML=`<div class="st-reader" onclick="if(event.target==this)closeReader()"><div class="st-reader-p"><div class="st-reader-h"><button class="st-iconbtn" aria-label="Close" onclick="closeReader()"><svg viewBox="0 0 16 16"><path d="M3.5 3.5l9 9M12.5 3.5l-9 9"/></svg></button><div class="st-proj-title"><div class="st-kicker">${esc(st.title)}${list.length>1?` · ${i+1} of ${list.length}`:""}</div><b>${esc(rel)}</b></div>${list.length>1?`<button class="st-iconbtn" aria-label="Previous file" ${i>0?`onclick="openReader('${slug}','${q1(list[i-1])}')"`:"disabled"}>${ARL}</button><button class="st-iconbtn" aria-label="Next file" ${i<list.length-1?`onclick="openReader('${slug}','${q1(list[i+1])}')"`:"disabled"}>${ARR}</button>`:""}<a class="st-btn sm" href="/f/${slug}/${rel}" target="_blank">Raw</a></div><div class="st-reader-b" id="rb"><p class="st-empty" style="text-align:center">Loading…</p></div></div></div>`;
+ const ext=(rel.split(".").pop()||"").toLowerCase(),url="/f/"+slug+"/"+rel.split("/").map(encodeURIComponent).join("/"),b=$("#rb");
+ try{if(/^(png|jpe?g|webp|gif|svg)$/.test(ext))b.innerHTML=`<img src="${url}" alt="">`;
+  else if(/^(mp4|webm|mov)$/.test(ext))b.innerHTML=`<video src="${url}" controls></video>`;
+  else if(/^(mp3|wav)$/.test(ext))b.innerHTML=`<audio src="${url}" controls style="width:100%"></audio>`;
+  else{let txt=await (await fget(slug,rel)).text();
+   if(/^(md|markdown)$/.test(ext))b.innerHTML=`<div class="st-prose">${mdHtml(txt,slug+"/"+dirOf(rel))}</div>`;
+   else{if(ext=="json"){try{txt=JSON.stringify(JSON.parse(txt),null,2)}catch(e){}}b.innerHTML=`<pre class="raw">${esc(txt)}</pre>`}}}
+ catch(e){b.innerHTML=`<p class="st-empty" style="text-align:center">Could not open this file.</p>`}}
+function closeReader(){const b=$("#reader");if(b)b.innerHTML=""}
+document.addEventListener("keydown",e=>{if(e.key=="Escape")closeReader()});
+render();setInterval(()=>{if(!document.querySelector("#modal .st-scrim")&&!document.querySelector("#reader .st-reader")&&scrollY<40&&!($("#res")&&$("#res").innerHTML)&&!($("#chk")&&$("#chk").innerHTML)&&document.activeElement.tagName!="TEXTAREA"&&document.activeElement.tagName!="INPUT"){const keep=sel;render();sel=keep}},8000);
 </script></body></html>
