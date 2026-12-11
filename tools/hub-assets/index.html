@@ -114,6 +114,10 @@ button,input,textarea{font:inherit;color:inherit}
 .st-prose table{border-collapse:separate;border-spacing:0}
 .st-prose th{font:500 11px/1.3 var(--k-font-mono);letter-spacing:.06em;text-transform:uppercase;color:var(--p-a60);text-align:left;padding:10px 14px;background:var(--p-a06)}
 .st-prose td{padding:10px 14px;border-top:1px solid var(--p-a08);vertical-align:top}
+.st-dcard{margin-top:12px;border-radius:20px;background:var(--p-surface);box-shadow:inset 0 0 0 1px var(--p-a08);overflow:hidden}
+.st-dhead{display:flex;align-items:center;gap:10px;padding:12px 16px;border-bottom:1px solid var(--p-a06)}.st-dname{font:500 13px var(--k-font-mono);color:var(--k-ink);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.st-dwords{font-size:11px;color:var(--p-a60)}.st-dact{margin-left:auto;display:flex;gap:4px;flex:none}
+.st-dbody{position:relative;padding:16px 18px;max-height:420px;overflow:hidden}.st-dbody.open{max-height:none}.st-dbody .st-prose{max-width:none;font-size:15px}.st-rawtxt{margin:0;font:12.5px/1.6 var(--k-font-mono);color:var(--p-a80);white-space:pre-wrap}
+.st-dfade{position:absolute;inset:auto 0 0 0;height:90px;background:linear-gradient(transparent,var(--p-surface));display:grid;place-items:end center;padding-bottom:12px}
 .st-doc{padding:26px 30px;border-radius:20px;background:var(--p-surface);box-shadow:inset 0 0 0 1px var(--p-a08),var(--p-lift)}
 .st-sechead{display:flex;align-items:center;justify-content:space-between;gap:12px}
 .st-reader{position:fixed;inset:0;z-index:70;display:flex;justify-content:flex-end;background:rgb(0 0 0/.5);backdrop-filter:blur(6px);animation:st-fade 160ms ease}
@@ -230,9 +234,21 @@ function tune(root){(root||document).querySelectorAll(".st-tw table").forEach(t=
 const dirOf=rel=>rel.includes("/")?rel.replace(/[^/]+$/,""):"";
 const fget=async(slug,rel)=>{const r=await fetch("/f/"+slug+"/"+rel.split("/").map(encodeURIComponent).join("/"));if(!r.ok)throw new Error(r.status);return r};
 const q1=s=>String(s).replace(/'/g,"\\'");
-async function loadInline(slug,st){const rel=st.files.find(f=>/(^|\/)(story|brief|script|edl)\.md$/i.test(f))||st.files.find(f=>/\.md$/i.test(f));const el=$("#doc");if(!el||!rel)return;
- try{const txt=await (await fget(slug,rel)).text();if(!$("#doc"))return;
-  $("#doc").innerHTML=`<div class="st-sechead"><div class="st-kicker">Read it · ${esc(rel)}</div><button class="st-btn sm" onclick="openReader('${slug}','${q1(rel)}')">Open reader</button></div><div class="st-doc"><div class="st-prose">${mdHtml(txt,slug+"/"+dirOf(rel))}</div></div>`;tune($("#doc"))}catch(e){el.innerHTML=""}}
+const DOCS={};
+async function loadInline(slug,st){const el=$("#doc");if(!el)return;
+ const pri=f=>/(^|\/)(story|brief|script|edl)\.md$/i.test(f)?0:1,list=st.files.filter(f=>/\.(md|markdown|txt)$/i.test(f)).sort((a,b)=>pri(a)-pri(b)).slice(0,12);
+ if(!list.length){el.innerHTML="";return}
+ el.innerHTML=`<div class="st-kicker">Documents · ${list.length}</div>`+list.map((f,i)=>`<div class="st-dcard" id="dc${i}"><div class="st-dhead"><span class="st-dname">${esc(f.split("/").pop())}</span><span class="st-dwords st-mono" id="dw${i}"></span><span class="st-dact"><button class="st-btn sm" data-a="raw">Raw</button><button class="st-btn sm" data-a="copy">Copy</button><button class="st-btn sm" data-a="read">Reader</button></span></div><div class="st-dbody" id="db${i}"><span class="st-empty">Loading…</span></div></div>`).join("");
+ list.forEach(async(f,i)=>{const card=$("#dc"+i);if(!card)return;let txt="",raw=false,full=false;
+  try{txt=await (await fget(slug,f)).text()}catch(e){txt="(couldn't read this file)"}
+  if(!$("#dc"+i))return;DOCS[slug+"/"+f]=txt;
+  const body=$("#db"+i),isMd=!/\.txt$/i.test(f),words=(txt.trim().match(/\S+/g)||[]).length;$("#dw"+i).textContent=words+" words";
+  const draw=()=>{body.innerHTML=(raw||!isMd?`<pre class="st-rawtxt">${esc(txt)}</pre>`:`<div class="st-prose">${mdHtml(txt,slug+"/"+dirOf(f))}</div>`)+(!full&&txt.length>1400?`<div class="st-dfade"><button class="st-btn sm" data-a="all">Read all</button></div>`:"");body.classList.toggle("open",full||txt.length<=1400);tune(body)};draw();
+  card.onclick=e=>{const a=e.target.closest("button")?.dataset.a;if(!a)return;
+   if(a=="raw"){raw=!raw;e.target.closest("button").textContent=raw?"Rendered":"Raw";draw()}
+   else if(a=="all"){full=true;draw()}
+   else if(a=="copy"){navigator.clipboard?.writeText(txt);e.target.closest("button").textContent="Copied";setTimeout(()=>{const b=card.querySelector('[data-a=copy]');if(b)b.textContent="Copy"},1200)}
+   else if(a=="read")openReader(slug,f)}})}
 async function openReader(slug,rel){const S=cache.d.stages_full,st=S.find(s=>s.id==sel),list=st.files.filter(f=>READ.test(f)),i=list.indexOf(rel);let box=$("#reader");if(!box){box=document.createElement("div");box.id="reader";document.body.appendChild(box)}
  box.innerHTML=`<div class="st-reader" onclick="if(event.target==this)closeReader()"><div class="st-reader-p"><div class="st-reader-h"><button class="st-iconbtn" aria-label="Close" onclick="closeReader()"><svg viewBox="0 0 16 16"><path d="M3.5 3.5l9 9M12.5 3.5l-9 9"/></svg></button><div class="st-proj-title"><div class="st-kicker">${esc(st.title)}${list.length>1?` · ${i+1} of ${list.length}`:""}</div><b>${esc(rel)}</b></div>${list.length>1?`<button class="st-iconbtn" aria-label="Previous file" ${i>0?`onclick="openReader('${slug}','${q1(list[i-1])}')"`:"disabled"}>${ARL}</button><button class="st-iconbtn" aria-label="Next file" ${i<list.length-1?`onclick="openReader('${slug}','${q1(list[i+1])}')"`:"disabled"}>${ARR}</button>`:""}<a class="st-btn sm" href="/f/${slug}/${rel}" target="_blank">Raw</a></div><div class="st-reader-b" id="rb"><p class="st-empty" style="text-align:center">Loading…</p></div></div></div>`;
  const ext=(rel.split(".").pop()||"").toLowerCase(),url="/f/"+slug+"/"+rel.split("/").map(encodeURIComponent).join("/"),b=$("#rb");
