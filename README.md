@@ -25,6 +25,12 @@ detailed reading page for that project, **Open Studio** the comment-mode video p
 ### Look and feel (premium kit)
 The Hub uses the same "premium" look as the author's own Studio: dark by default, hairline rings instead of borders, mono kickers, round step chips that glow when a stage waits for you, a glass action bar, pill buttons, light lifts with shadow and dark with glow, one accent for the ask (Approve). It ships as one file, `tools/review-assets/kit-premium.css`, so you do not need the kit. Your own colour: set `accent` (a `#rrggbb` hex) in `local/brand/brand.json` and restart the Hub; text and button-label contrast are derived from it. Light/dark toggle sits at the bottom of the left menu. Refresh from a kit checkout with `python3 -I tools/kitsync.py [KIT_DIR]`. The review page (`review.py`) still uses the older flat pack.
 
+### What the Hub does for you
+- **Needs you** (left menu, count in the tab title): one queue of every stage waiting for your review, with the story text or thumbnails right there, the line "approving unlocks X (may spend credits)", and Approve in place; plus spend and publish asks.
+- **A stage page** shows the stage's `.md` rendered in place, a gallery of its images and videos (click for a full viewer, Esc to close), the file list, checks, a note box, and the right rail: **Tell the agent** (a note goes to the inbox; with `[comments] mode = "claude"` it starts a run), credits, comments and an **Activity** timeline of you, the agent and the system.
+- **⋯ menu**: Hold (pauses the agent), Archive, Abort, each with an optional reason. Approving is off while a project is held.
+- **Keys:** ← → walk the stages, ⌘/Ctrl+Enter sends a note (in the note box it asks for changes), Esc closes the viewer.
+
 ## How a day works
 1. Open the Hub, **+ New project** (pick an idea from the bench or write a title).
 2. The stages run **topic → script → prompts → moodboard → 3D → assets → takes → edit**. You read each one (Hub, or the detailed page

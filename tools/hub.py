@@ -94,6 +94,28 @@ def comments(slug):
             except Exception: pass
     except Exception: pass
     return out[-30:]
+STATES = ("active", "held", "archived", "aborted")
+SPENDS = ("moodboard", "assets", "takes")   # stages whose work may cost credits: the agent still has to ask, per spend
+def hubstate(slug): return {**{"state": "active", "why": "", "at": ""}, **(jl(os.path.join(pj(slug), "hub.json"), {}) or {})}
+def log(slug, who, text):
+    try:
+        with open(os.path.join(pj(slug), "activity.jsonl"), "a", encoding="utf-8") as f: f.write(json.dumps({"at": now(), "who": who, "text": text}) + "\n")
+    except Exception: pass
+def timeline(slug, n=30):
+    ev = []
+    try:
+        for l in open(os.path.join(pj(slug), "activity.jsonl"), encoding="utf-8"):
+            try: ev.append(json.loads(l))
+            except Exception: pass
+    except Exception: pass
+    for x in steps(slug):
+        if x.get("at") and x.get("state") in ("doing", "done", "blocked", "waiting"): ev.append({"at": x["at"], "who": "agent", "text": f"{x.get('label') or x['key']}: {x['state']}"})
+    for r in requests(slug):
+        if r.get("at"): ev.append({"at": r["at"], "who": "agent", "text": f"Asked: {r['what']}" + (f" ({r['cost']})" if r.get("cost") else "")})
+    for c in comments(slug):
+        t = c.get("at") or c.get("ts") or c.get("time") or ""
+        if t: ev.append({"at": str(t)[:19], "who": "you", "text": "Comment: " + (c.get("message") or "").split("\n")[0][:140]})
+    return sorted(ev, key=lambda e: e.get("at", ""), reverse=True)[:n]
 def summary(slug):
     g = gates(slug); cur = next((s for s in IDS if g[s]["state"] != "approved"), None)
     done = sum(1 for s in IDS if g[s]["state"] == "approved")
@@ -103,9 +125,27 @@ def summary(slug):
     elif g[cur]["state"] == "changes": nxt = f"Changes requested on {cur}: the agent is revising."
     elif has_files(slug, cur): nxt = f"Waiting for you: review and approve {cur}."
     else: nxt = f"The agent is preparing {cur}."
+    hs = hubstate(slug)
+    if hs["state"] != "active": nxt = {"held": "Held: the agent is paused until you resume.", "archived": "Archived.", "aborted": "Aborted."}[hs["state"]]
+    waiting = bool(cur) and hs["state"] == "active" and g[cur]["state"] != "changes" and has_files(slug, cur)
     mt = max([os.path.getmtime(f) for f in glob.glob(os.path.join(pj(slug), "*"))] + [0])
     return {"slug": slug, "title": title(slug), "stages": [{"id": s, "state": g[s]["state"]} for s in IDS], "done": done, "current": cur, "next": nxt,
-            "spend": ledger(slug)["actual"] or ledger(slug)["est"], "requests": len(pend), "doing": [d.get("label") or d["key"] for d in doing], "updated": mt}
+            "spend": ledger(slug)["actual"] or ledger(slug)["est"], "requests": len(pend), "doing": [d.get("label") or d["key"] for d in doing], "updated": mt, "state": hs["state"], "waiting": waiting}
+def needs():
+    """the owner's queue: spend/publish asks first, then every stage waiting for a review, with what to look at."""
+    out = []
+    for sl in slugs():
+        hs = hubstate(sl)
+        if hs["state"] != "active": continue
+        for r in requests(sl):
+            if r["status"] == "pending": out.append({"kind": "request", "slug": sl, "title": title(sl), "id": r["id"], "what": r["what"], "gate": r["gate"], "cost": r.get("cost", "")})
+    for sl in slugs():
+        m = summary(sl)
+        if not m["waiting"]: continue
+        d = detail(sl); i = IDS.index(m["current"]); st = d["stages_full"][i]; nx = d["stages_full"][i + 1] if i + 1 < len(IDS) else None
+        out.append({"kind": "review", "slug": sl, "title": m["title"], "stage": {"id": st["id"], "title": st["title"], "short": SHORT[st["id"]]}, "files": st["files"][:60], "can": st["can"], "why": st["why"],
+                    "next": ({"id": nx["id"], "title": nx["title"], "spends": nx["id"] in SPENDS} if nx else None), "spend": m["spend"], "done": m["done"]})
+    return out
 def detail(slug):
     g = gates(slug); out = summary(slug); prev_ok = True; st = []
     for s, name, desc, pat in STAGES:
@@ -118,7 +158,7 @@ def detail(slug):
         st.append({"id": s, "title": name, "short": SHORT[s], "hint": HINT[s], "desc": desc, "state": g[s]["state"], "note": g[s].get("note", ""), "at": g[s].get("at", ""), "can": can, "why": why, "files": files,
                    "activity": [x for x in steps(slug) if x.get("stage") == s or x.get("key") == s]})
         prev_ok = prev_ok and g[s]["state"] == "approved"
-    out.update(stages_full=st, steps=steps(slug), requests_all=requests(slug), ledger=ledger(slug), comments=comments(slug),
+    out.update(hubstate=hubstate(slug), activity=timeline(slug), stages_full=st, steps=steps(slug), requests_all=requests(slug), ledger=ledger(slug), comments=comments(slug),
                studio_built=studio_built(), links={"review": f"/launch?slug={slug}&what=review", "studio": f"/launch?slug={slug}&what=studio"})
     return out
 def tell_agent(text):
@@ -167,7 +207,7 @@ def new_project(name, idea_id=None):
     if idea: tpl = tpl.replace("## Idea (3 lines)", "## Idea (3 lines)\n" + idea, 1)
     open(os.path.join(d, "brief.md"), "w", encoding="utf-8").write(tpl)
     jw(os.path.join(d, "steps.json"), []); jw(os.path.join(d, "requests.json"), [])
-    ensure_inbox(); time.sleep(1.2)
+    log(slug, "you", "Created the project" + (f" from idea #{idea_id}" if idea_id else "")); ensure_inbox(); time.sleep(1.2)
     tell_agent(f"[Hub] new project {slug} ({name}). Start the topic stage: write projects/{slug}/story.md" + (f" from this idea: {idea}" if idea else "") + ". Mark steps with tools/hubctl.py; stop at the topic gate for review.")
     return slug, ""
 def ideas():
@@ -191,6 +231,11 @@ class H(BaseHTTPRequestHandler):
             r = subprocess.run([sys.executable, "-I", os.path.join(HERE, "doctor.py"), "--json"], capture_output=True, text=True, timeout=60)
             try: return self.send(200, json.loads(r.stdout))
             except Exception: return self.send(200, [])
+        if u == "/api/needs": return self.send(200, needs())
+        if u == "/api/agent":
+            try: r = json.loads(urllib.request.urlopen(f"http://127.0.0.1:{hconf.INBOX_PORT}/api/agent/live", timeout=1.5).read())["activity"]["inbox"]
+            except Exception: r = {"busy": False, "label": "", "ended": {"text": ""}}
+            return self.send(200, {**r, "mode": hconf.COMMENT_MODE})
         if u == "/api/profile": return self.send(200, jl(str(hconf.TASTE), {}) or {})
         if u.startswith("/f/"):
             rel = u[3:]; s, _, sub = rel.partition("/"); f = os.path.realpath(os.path.join(pj(s), sub)) if slug_ok(s) else ""
@@ -223,8 +268,10 @@ class H(BaseHTTPRequestHandler):
         if u == "/api/approve" or u == "/api/reject":
             if not click: return need()
             if not slug_ok(s) or j.get("stage") not in IDS: return self.send(400, {"error": "bad project or stage"})
+            if hubstate(s)["state"] != "active": return self.send(200, {"ok": False, "out": f"This project is {hubstate(s)['state']}. Resume or restore it first."})
             ok, out = gate_cmd("approve" if u.endswith("approve") else "reject", s, j["stage"], "--note", j.get("note", ""))
             if ok:
+                log(s, "you", ("Approved " if u.endswith("approve") else "Asked for changes on ") + j["stage"] + (f": {j.get('note')}" if j.get("note") else ""))
                 tell_agent(f"[Hub] the owner {'APPROVED' if u.endswith('approve') else 'asked for CHANGES on'} stage '{j['stage']}' of {s}" + (f": {j.get('note')}" if j.get("note") else "") + ". " +
                            ("Continue with the next stage; stop at its gate." if u.endswith("approve") else "Revise only that stage, re-run its checks, then stop for review. Later stages were reset."))
             return self.send(200, {"ok": ok, "out": out})
@@ -241,11 +288,24 @@ class H(BaseHTTPRequestHandler):
             for r in rs:
                 if r["id"] == j.get("id") and r["status"] == "pending":
                     r["status"] = "approved" if j.get("decision") == "approve" else "declined"; r["decided_at"] = now(); r["note"] = j.get("note", "")
-                    jw(os.path.join(pj(s), "requests.json"), rs)
+                    jw(os.path.join(pj(s), "requests.json"), rs); log(s, "you", f"{r['status'].capitalize()} request #{r['id']}: {r['what']}")
                     tell_agent(f"[Hub] the owner {r['status'].upper()} request #{r['id']} on {s}: \"{r['what']}\"" + (f" ({r['cost']})" if r.get("cost") else "") + (f". Note: {r['note']}" if r["note"] else "") +
                                (". You may proceed, within quote + tools/ledger.py add." if r["status"] == "approved" else ". Do not do it; propose another way."))
                     return self.send(200, {"ok": True})
             return self.send(404, {"error": "no pending request"})
+        if u == "/api/message":
+            if not click: return need()
+            if not slug_ok(s) or not (j.get("text") or "").strip(): return self.send(400, {"error": "write a message first"})
+            ok = tell_agent(f"[Hub · {s}] {j['text'].strip()}"); log(s, "you", "To the agent: " + j["text"].strip()[:300])
+            return self.send(200, {"ok": ok, "out": "" if ok else "The inbox is not running. Start it with: python3 -I tools/inbox.py serve"})
+        if u == "/api/state":
+            if not click: return need()
+            op = j.get("op"); new = {"hold": "held", "resume": "active", "archive": "archived", "restore": "active", "abort": "aborted"}.get(op)
+            if not slug_ok(s) or not new: return self.send(400, {"error": "bad project or op (hold, resume, archive, restore, abort)"})
+            why = (j.get("why") or "").strip(); jw(os.path.join(pj(s), "hub.json"), {"state": new, "why": why, "at": now()})
+            log(s, "you", {"held": "Held the project", "active": "Resumed the project", "archived": "Archived the project", "aborted": "Aborted the project"}[new] + (f": {why}" if why else ""))
+            tell_agent(f"[Hub] the owner {new.upper()} project {s}" + (f": {why}" if why else "") + ". " + {"held": "Pause: do no further work or spend until it is resumed.", "active": "You may continue where you stopped; stop at the next gate.", "archived": "No more work on this project.", "aborted": "Stop and do not spend anything more on this project."}[new])
+            return self.send(200, {"ok": True})
         # --- verbs the agent may use (hubctl) ---
         if not slug_ok(s): return self.send(404, {"error": "no such project"})
         if u == "/api/step":
