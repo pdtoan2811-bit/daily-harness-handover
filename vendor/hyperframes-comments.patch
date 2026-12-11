@@ -1825,3 +1825,80 @@ index cf46c724c..a1d047417 100644
  } as const;
  
  export interface ShortcutHint {
+diff --git a/packages/studio/src/components/StudioHeader.tsx b/packages/studio/src/components/StudioHeader.tsx
+index 840dc01..78fff90 100644
+--- a/packages/studio/src/components/StudioHeader.tsx
++++ b/packages/studio/src/components/StudioHeader.tsx
+@@ -8,6 +8,7 @@ import { Dock } from "./dock/Dock";
+ import { InspectorIcon } from "./icons/InspectorIcon";
+ import { CommentButton } from "./comments/CommentButton";
+ import { MotionButton } from "./comments/MotionButton";
++import { MOTION_ENABLED } from "./comments/motionLinks";
+ import { OpenInDesktopButton } from "./OpenInDesktopButton";
+ import { HyperframesLogo } from "./ui/HyperframesLogo";
+ import { ShowThemeToggle, ThemeToggle } from "./ThemeToggle";
+@@ -152,7 +153,7 @@ export const StudioHeader = memo(function StudioHeader({
+             </Button>
+           </Tooltip>
+           <CommentButton />
+-          <MotionButton />
++          {MOTION_ENABLED && <MotionButton />}
+         </div>
+         {showThemeToggle && <ThemeToggle />}
+         <Dock.WindowMenu />
+diff --git a/packages/studio/src/components/comments/motionLinks.ts b/packages/studio/src/components/comments/motionLinks.ts
+index 93b0d0a..79438dd 100644
+--- a/packages/studio/src/components/comments/motionLinks.ts
++++ b/packages/studio/src/components/comments/motionLinks.ts
+@@ -15,6 +15,9 @@ let ctx: { episode: string | null; kitPort: number } | null = null;
+ let loading: Promise<void> | null = null;
+ 
+ /** call when the menu opens, so the click itself can usually open the tab synchronously (popup blockers) */
++/** Motion menus link to a design-kit server (Kit Studio) that this build does not ship: off by default. */
++export const MOTION_ENABLED = false;
++
+ export function prefetchMotionContext(): Promise<void> {
+   const projectId = useCommentStore.getState().projectId;
+   if (ctx) return Promise.resolve();
+diff --git a/packages/studio/src/components/editor/CanvasContextMenu.tsx b/packages/studio/src/components/editor/CanvasContextMenu.tsx
+index e83a5cc..e0ad3c0 100644
+--- a/packages/studio/src/components/editor/CanvasContextMenu.tsx
++++ b/packages/studio/src/components/editor/CanvasContextMenu.tsx
+@@ -39,6 +39,7 @@ import {
+   openMove,
+   pitchMotion,
+   prefetchMotionContext,
++  MOTION_ENABLED,
+ } from "../comments/motionLinks";
+ 
+ interface CanvasContextMenuProps {
+@@ -252,7 +253,7 @@ export const CanvasContextMenu = memo(function CanvasContextMenu({
+           <span className="text-neutral-500 text-[10px] ml-3">C</span>
+         </button>
+       )}
+-      {motion && (
++      {MOTION_ENABLED && motion && (
+         <>
+           <div className={menuClasses.divider} />
+           {motion.move && (
+diff --git a/packages/studio/src/components/editor/PropertyPanelFlat.tsx b/packages/studio/src/components/editor/PropertyPanelFlat.tsx
+index ed0a769..9db4070 100644
+--- a/packages/studio/src/components/editor/PropertyPanelFlat.tsx
++++ b/packages/studio/src/components/editor/PropertyPanelFlat.tsx
+@@ -13,6 +13,7 @@ import { usePanelHiddenToggle } from "./usePanelHiddenToggle";
+ import { PropertyPanelFlatHeader } from "./PropertyPanelFlatHeader";
+ import { PropertyPanelFlatFooter } from "./PropertyPanelFlatFooter";
+ import { MotionCard } from "../comments/MotionCard";
++import { MOTION_ENABLED } from "../comments/motionLinks";
+ import { closedGroupHeader, isSelectionHidden } from "./propertyPanelFlatClosedGroup";
+ import { FlatGroupHeader } from "./propertyPanelFlatPrimitives";
+ import { FlatTextSection } from "./propertyPanelFlatTextSection";
+@@ -575,7 +576,7 @@ export function PropertyPanelFlat({
+           )}
+           {afterOpen.map(renderClosedGroup)}
+         </div>
+-        <MotionCard />
++        {MOTION_ENABLED && <MotionCard />}
+         <DesignPanelInputProvider section="footer">
+           <PropertyPanelFlatFooter
+             onAskAgent={onAskAgent}
