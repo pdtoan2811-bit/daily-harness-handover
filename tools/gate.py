@@ -55,7 +55,7 @@ def approve(slug, stage, note=""):
         if not ok(g, s): sys.exit(f"REFUSED: earlier stage '{s}' is not approved")
     import glob
     need = {"prompts": ["prompts/*.md", "prompts/*.txt"], "moodboard": ["moodboard/*.png", "moodboard/*.jpg", "storyboard/*.png", "storyboard/*.jpg"], "3d": ["assets/blockout/animatic.json"], "assets": ["assets/**/*.png", "assets/**/*.jpg"],
-            "takes": ["takes/*.mp4"], "edit": ["edl.md", "final*.mp4"]}.get(stage)
+            "takes": ["takes/*.mp4"], "edit": ["edl.md", "final*.mp4", "edit/edl.md", "edit/final*.mp4"]}.get(stage)
     if need and not any(glob.glob(os.path.join(BASE, slug, p), recursive=True) for p in need):
         sys.exit(f"REFUSED: nothing to approve yet: no files for '{stage}' ({', '.join(need)})")
     # Stale guard (2026-12-05, The Interrogation): The owner approved 'prompts' while g_A/B/C still held the pre-redo text,
@@ -116,7 +116,7 @@ if __name__ == "__main__":
     elif cmd == "reject": reject(slug, a[2], note)
     elif cmd == "has":
         import glob
-        pats = {"topic": ["story.md"], "3d": ["assets/blockout/animatic.json"], "prompts": ["prompts/*.md", "prompts/*.txt"], "moodboard": ["moodboard/*.png", "moodboard/*.jpg", "storyboard/*.png", "storyboard/*.jpg"], "assets": ["assets/**/*.png", "assets/**/*.jpg"], "takes": ["takes/*.mp4"], "edit": ["edl.md", "final*.mp4"]}[a[2]]
+        pats = {"topic": ["story.md"], "script": ["brief.md"], "3d": ["assets/blockout/animatic.json"], "prompts": ["prompts/*.md", "prompts/*.txt"], "moodboard": ["moodboard/*.png", "moodboard/*.jpg", "storyboard/*.png", "storyboard/*.jpg"], "assets": ["assets/**/*.png", "assets/**/*.jpg"], "takes": ["takes/*.mp4"], "edit": ["edl.md", "final*.mp4"]}[a[2]]
         sys.exit(0 if any(glob.glob(os.path.join(BASE, slug, p), recursive=True) for p in pats) else 1)
     elif cmd == "require": require(slug, a[2])
     else: sys.exit(__doc__)

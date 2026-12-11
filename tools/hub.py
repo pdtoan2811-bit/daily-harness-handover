@@ -23,7 +23,7 @@ STAGES = [
  ("3d", "3D blockout and animatic", "The room and every camera in 3D before any asset or take is bought. Free.", "assets/blockout/animatic.json"),
  ("assets", "Assets", "Character, place and prop stills the takes are built from.", "assets/**"),
  ("takes", "Takes", "The generated clips and what they cost.", "takes/*.mp4"),
- ("edit", "Edit and post", "Cut, voice, music, captions. Approve means ready to post.", "edl.md  final*.mp4"),
+ ("edit", "Edit and post", "Cut, voice, music, captions. Approve means ready to post.", "edl.md  final*.mp4  edit/edl.md  edit/final*.mp4"),
 ]
 IDS = [s[0] for s in STAGES]
 SHORT = {"topic": "Topic", "script": "Script", "prompts": "Prompts", "moodboard": "Storyboard", "3d": "3D", "assets": "Assets", "takes": "Takes", "edit": "Edit"}
@@ -90,7 +90,9 @@ def comments(slug):
     out = []
     try:
         for l in open(os.path.join(pj(slug), "reviews", "comments.jsonl")):
-            try: out.append(json.loads(l))
+            try:
+                r = json.loads(l)
+                if r.get("message"): out.append(r)     # approve/reject rows are the review log (see reviewlog), not comments
             except Exception: pass
     except Exception: pass
     return out[-30:]
@@ -101,6 +103,17 @@ def log(slug, who, text):
     try:
         with open(os.path.join(pj(slug), "activity.jsonl"), "a", encoding="utf-8") as f: f.write(json.dumps({"at": now(), "who": who, "text": text}) + "\n")
     except Exception: pass
+def reviewlog(slug):
+    """rows review.py / gate.py wrote to reviews/comments.jsonl ({ts, stage, action, note}): the approval trail of an older project."""
+    out = []
+    try:
+        for l in open(os.path.join(pj(slug), "reviews", "comments.jsonl"), encoding="utf-8"):
+            try: r = json.loads(l)
+            except Exception: continue
+            if r.get("action") and r.get("ts"):
+                out.append({"at": str(r["ts"])[:19], "who": "you", "text": {"approve": "Approved ", "reject": "Asked for changes on "}.get(r["action"], r["action"] + " ") + str(r.get("stage", "")) + (f": {r['note']}" if r.get("note") else "")})
+    except Exception: pass
+    return out
 def timeline(slug, n=30):
     ev = []
     try:
@@ -112,9 +125,18 @@ def timeline(slug, n=30):
         if x.get("at") and x.get("state") in ("doing", "done", "blocked", "waiting"): ev.append({"at": x["at"], "who": "agent", "text": f"{x.get('label') or x['key']}: {x['state']}"})
     for r in requests(slug):
         if r.get("at"): ev.append({"at": r["at"], "who": "agent", "text": f"Asked: {r['what']}" + (f" ({r['cost']})" if r.get("cost") else "")})
+    g = gates(slug)
+    for st_, v in g.items():
+        if v.get("state") in ("approved", "changes") and v.get("at"):
+            ev.append({"at": str(v["at"])[:19], "who": "you", "text": ("Approved " if v["state"] == "approved" else "Asked for changes on ") + st_ + (f": {v['note']}" if v.get("note") else "")})
+    ev += reviewlog(slug)
+    uniq = {}
+    for e in sorted(ev, key=lambda e: len(e["text"]), reverse=True):   # same minute + same "Approved <stage>" = one event; keep the one with the note
+        uniq.setdefault((e.get("at", "")[:16], e["text"].split(":")[0]), e)
+    ev = list(uniq.values())
     for c in comments(slug):
         t = c.get("at") or c.get("ts") or c.get("time") or ""
-        if t: ev.append({"at": str(t)[:19], "who": "you", "text": "Comment: " + (c.get("message") or "").split("\n")[0][:140]})
+        if t and c.get("message"): ev.append({"at": str(t)[:19], "who": "you", "text": "Comment: " + (c.get("message") or "").split("\n")[0][:140]})
     return sorted(ev, key=lambda e: e.get("at", ""), reverse=True)[:n]
 def summary(slug):
     g = gates(slug); cur = next((s for s in IDS if g[s]["state"] != "approved"), None)
@@ -152,10 +174,10 @@ def detail(slug):
         files = []
         for p in pat.split():
             files += [os.path.relpath(f, pj(slug)) for f in glob.glob(os.path.join(pj(slug), p), recursive=True) if os.path.isfile(f)]
-        files = sorted(files)[:40]
+        total = len(files); files = sorted(files)[:40]
         can, why = prev_ok, ("" if prev_ok else "Approve the earlier stage first.")
         if can and not files and not has_files(slug, s): can, why = False, "Nothing to approve yet: this stage has no files."
-        st.append({"id": s, "title": name, "short": SHORT[s], "hint": HINT[s], "desc": desc, "state": g[s]["state"], "note": g[s].get("note", ""), "at": g[s].get("at", ""), "can": can, "why": why, "files": files,
+        st.append({"id": s, "title": name, "short": SHORT[s], "hint": HINT[s], "files_total": total, "desc": desc, "state": g[s]["state"], "note": g[s].get("note", ""), "at": g[s].get("at", ""), "can": can, "why": why, "files": files,
                    "activity": [x for x in steps(slug) if x.get("stage") == s or x.get("key") == s]})
         prev_ok = prev_ok and g[s]["state"] == "approved"
     out.update(hubstate=hubstate(slug), activity=timeline(slug), stages_full=st, steps=steps(slug), requests_all=requests(slug), ledger=ledger(slug), comments=comments(slug),
@@ -251,6 +273,9 @@ class H(BaseHTTPRequestHandler):
             host = hconf.PUBLIC_HOST or "127.0.0.1"; sch = "https" if hconf.PUBLIC_HOST else "http"
             if what == "review":
                 spawn_unique("review", [sys.executable, "-I", os.path.join(HERE, "review.py"), "serve", s, "--port", "8770"], 8770); tgt = f"{sch}://{host}:8770/"
+                try: ok = s in urllib.request.urlopen("http://127.0.0.1:8770/", timeout=3).read().decode("utf-8", "replace")   # the page must be THIS project, not whatever already holds the port
+                except Exception: ok = False
+                if not ok: return self.send(200, f"<pre style='font:14px system-ui;padding:24px;line-height:1.5'>The review page could not start for {s}.\n\nPort 8770 is probably used by another review page (a different project) or another program.\nClose it, or set another port, then press Full stage review again.\n\nLog: {os.path.join(str(hconf.STATE), 'hub-review.log')}</pre>", "text/html; charset=utf-8")
             elif what == "studio":
                 r = subprocess.run([sys.executable, "-I", os.path.join(HERE, "studio.py"), s, "--port", "3015"], capture_output=True, text=True, timeout=90)
                 if r.returncode: return self.send(200, f"<pre style='font:14px system-ui;padding:24px'>The Studio could not start:\n\n{(r.stdout + r.stderr)[-1200:]}\n\nIt needs projects/{s}/edit/hf (built by tools/autocut.py) and the Studio build from bootstrap.sh.</pre>", "text/html")
