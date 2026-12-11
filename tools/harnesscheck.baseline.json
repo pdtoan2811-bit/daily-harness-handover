@@ -1,0 +1,26 @@
+{
+ "note": "known violations at baseline time: reported as WARN, not ERROR. Fix them; never add new ones.",
+ "known": [
+  "lessons:L103:format",
+  "lessons:L104:format",
+  "lessons:L105:format",
+  "lessons:L106:format",
+  "lessons:L107:format",
+  "lessons:L270:format",
+  "lessons:L75:format",
+  "lessons:L76:format",
+  "lessons:L77:format",
+  "lessons:L78:format",
+  "lessons:L79:format",
+  "lessons:L80:format",
+  "lessons:L81:format",
+  "lessons:L82:format",
+  "lessons:L83:format",
+  "lessons:L84:format",
+  "lessons:L85:format",
+  "lessons:L86:format",
+  "lessons:L87:format",
+  "links:.claude/skills/rv-credit-ladder/SKILL.md:research/experiments.md",
+  "skills:higgsfield-seedance-prompt-writer:tokens"
+ ]
+}

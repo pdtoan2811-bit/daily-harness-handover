@@ -1,0 +1,11 @@
+.env
+local/
+inbox/
+projects/*/gates.json
+projects/*/reviews/
+projects/_selftest/
+__pycache__/
+.playwright-mcp/
+node_modules/
+.claude/settings.local.json
+activate.sh

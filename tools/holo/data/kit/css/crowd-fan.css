@@ -1,0 +1,65 @@
+/* @kit-draft premium — PCrowdFan (src/components/kit/premium/crowd-fan.tsx). Layout + chart strokes; every effect (reveals, pen, glow, tilt) comes from css/fx.css. Promoted from foundry crowd-fan A + C. */
+
+.kp-cf-wrap { container: kp-cf / inline-size; display: grid; gap: 20px; }
+.kp-cf-chart { position: relative; width: 100%; }
+.kp-cf-svg { display: block; width: 100%; overflow: visible; touch-action: pan-y; }
+
+.kp-cf-zero { stroke: var(--p-a16); stroke-width: 1; stroke-dasharray: 2 4; }
+.kp-cf-axis { font: 500 12px var(--k-font-mono); fill: var(--p-a60); }
+.kp-cf-hair { fill: none; stroke: var(--k-ink); stroke-opacity: .34; stroke-width: 1; stroke-linecap: round; stroke-linejoin: round; transition: stroke-opacity var(--fx-base); }
+.kp-cf-hair[data-fade] { stroke-opacity: .1; }
+.kp-cf-median { fill: none; stroke: var(--k-ink); stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+.kp-cf-median--sm { stroke-width: 1.8; }
+.kp-cf-lit { fill: none; stroke: var(--fx-up); stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
+.kp-cf-lit--sm { stroke-width: 2; }
+.kp-cf-hov-line { fill: none; stroke: var(--k-ink); stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.kp-cf-rule { stroke: var(--p-a16); stroke-width: 1; }
+.kp-cf-dot-lit { fill: var(--fx-up); }
+.kp-cf-dot-med { fill: var(--k-ink); }
+.kp-cf-dot-hov { fill: var(--k-ink); stroke: var(--k-bg); stroke-width: 2; }
+.kp-cf-tags { transition: opacity 400ms; }
+.kp-cf-tag-n { font: 500 24px var(--k-font-sans); letter-spacing: -.8px; fill: var(--k-ink); font-variant-numeric: tabular-nums; }
+.kp-cf-tag-n[data-lit] { fill: var(--fx-up); }
+.kp-cf-tag-l { font: 500 13px var(--k-font-sans); fill: var(--p-a60); }
+@container kp-cf (max-width: 560px) { .kp-cf-tag-n { font-size: 19px; } .kp-cf-tag-l { font-size: 12px; } }
+
+/* hover card that follows a line (the homepage's, kit-tokened) */
+.kp-cf-card { position: absolute; z-index: 4; display: flex; gap: 10px; align-items: center; padding: 8px 12px 8px 8px; border-radius: 16px; background: var(--p-surface); border: 1px solid var(--p-a08); box-shadow: var(--p-lift);
+  transform: translate(14px, -50%) rotate(var(--tilt, 0deg)); pointer-events: none; white-space: nowrap; transition: transform 140ms var(--fx-out); }
+.kp-cf-card[data-flip] { transform: translate(calc(-100% - 14px), -50%) rotate(var(--tilt, 0deg)); }
+.kp-cf-card img { width: 38px; height: 48px; object-fit: cover; border-radius: 8px; box-shadow: var(--fx-img-shadow); }
+.kp-cf-card b { display: block; font-size: 14px; font-weight: 500; letter-spacing: -.2px; }
+.kp-cf-card span span { display: block; font-size: 12.5px; color: var(--p-a70); font-variant-numeric: tabular-nums; }
+
+/* fan — header strip of real ads, the hovered store's ad leaves it for the card */
+.kp-cf-strip { display: flex; align-items: center; gap: 14px; padding-bottom: 14px; border-bottom: 1px solid var(--p-a08); font-size: 14px; color: var(--p-a70); }
+.kp-cf-strip b { font-weight: 500; color: var(--k-ink); }
+.kp-cf-stack { display: flex; flex: none; }
+.kp-cf-stack img { position: relative; width: 28px; height: 36px; object-fit: cover; border-radius: 8px; margin-left: -8px; box-shadow: 0 0 0 2px var(--k-bg), var(--fx-img-shadow); transition: opacity var(--fx-base), transform var(--fx-base) var(--fx-out); }
+.kp-cf-stack img:first-child { margin-left: 0; }
+.kp-cf-stack img[data-out] { opacity: .15; transform: translateY(-3px); }
+
+/* fan — the small crowds */
+.kp-cf-panels { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+@container kp-cf (max-width: 560px) { .kp-cf-panels { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.kp-cf-panel { margin: 0; padding: 14px 14px 12px; border-radius: 16px; border: 1px solid var(--p-a08); background: var(--p-surface); display: grid; gap: 8px; align-content: start; min-height: 162px; }
+.kp-cf-panel[data-lit] { box-shadow: var(--p-lift); }
+.kp-cf-panel figcaption { font-size: 14px; font-weight: 500; letter-spacing: -.2px; }
+.kp-cf-panel svg { display: block; width: 100%; height: auto; overflow: visible; }
+.kp-cf-p-note { margin: 0; font-size: 12.5px; line-height: 1.35; color: var(--p-a70); font-variant-numeric: tabular-nums; }
+.kp-cf-p-note span { display: block; }
+.kp-cf-p-note b { font-weight: 500; color: var(--k-ink); }
+.kp-cf-p-note b[data-lit] { color: var(--fx-up); }
+
+/* crowd — the stock part in a premium frame */
+.kp-cf-reads { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.kp-cf-read { display: grid; gap: 4px; padding: 16px 18px; border-radius: 16px; border: 1px solid var(--p-a08); }
+.kp-cf-read[data-lit] { background: color-mix(in srgb, var(--fx-hue) 9%, var(--p-surface)); border-color: color-mix(in srgb, var(--fx-hue) 35%, transparent); }
+.kp-cf-read b { font-size: 36px; font-weight: 500; letter-spacing: -1.4px; line-height: 1.05; font-variant-numeric: tabular-nums; }
+.kp-cf-read[data-lit] b { color: var(--fx-up); }
+.kp-cf-read span { font-size: 14px; color: var(--p-a70); }
+@container kp-cf (max-width: 560px) { .kp-cf-read b { font-size: 28px; } .kp-cf-read { padding: 12px 14px; } }
+.kp-cf-stage { padding: 20px; border-radius: 24px; background: var(--p-surface); border: 1px solid var(--p-a08); box-shadow: var(--p-lift); }
+
+@media (prefers-reduced-motion: reduce) { .kp-cf-card, .kp-cf-hair, .kp-cf-tags, .kp-cf-stack img { transition: none; } }
+[data-motion="none"] .kp-cf-card, [data-motion="none"] .kp-cf-hair, [data-motion="none"] .kp-cf-tags, [data-motion="none"] .kp-cf-stack img { transition: none; }

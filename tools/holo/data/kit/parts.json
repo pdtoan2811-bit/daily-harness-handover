@@ -1,0 +1,135 @@
+{
+ "kit_root": "local/design-kit",
+ "layers": [
+  {
+   "layer": "lcat (state A, trend line draw-in)",
+   "part": "PCrowdFan (lit line, median, zero rule, end dot)",
+   "source": "src/components/kit/premium/crowd-fan.tsx",
+   "css": [
+    "css/premium/crowd-fan.css",
+    "css/fx.css"
+   ],
+   "curve": "src/lib/spline.ts",
+   "classes": [
+    "kp-cf-zero",
+    "kp-cf-median",
+    "kp-cf-lit",
+    "kp-cf-dot-lit",
+    "kp-cf-tag-l",
+    "fx-glow"
+   ]
+  },
+  {
+   "layer": "lres (state B, campaign result cards)",
+   "part": "PStat (figures on hairlines, label, note)",
+   "source": "src/components/kit/premium/stat.tsx",
+   "css": [
+    "css/premium/stat.css"
+   ],
+   "classes": [
+    "kp-stat-row",
+    "kp-stat-plain",
+    "kp-stat-fig",
+    "kp-stat-tag",
+    "kp-stat-label",
+    "kp-stat-delta",
+    "kp-stat-note"
+   ]
+  },
+  {
+   "layer": "lsrch (state C, creator search)",
+   "part": "PSearchField bar + Initial mark",
+   "source": "src/components/kit/premium/search-field.tsx",
+   "css": [
+    "css/premium/search-field.css",
+    "css/premium/parts.css",
+    "css/premium/stat.css"
+   ],
+   "classes": [
+    "kp-sf-bar",
+    "kp-sf-lens",
+    "kp-sf-field",
+    "kp-sf-caret",
+    "kp-initial",
+    "kp-stat-label",
+    "kp-stat-note"
+   ]
+  },
+  {
+   "layer": "lsold (C to sold-out campaign cards)",
+   "part": "PStat (figures on hairlines, label, note)",
+   "source": "src/components/kit/premium/stat.tsx",
+   "css": [
+    "css/premium/stat.css"
+   ],
+   "classes": [
+    "kp-stat-row",
+    "kp-stat-plain",
+    "kp-stat-fig",
+    "kp-stat-tag",
+    "kp-stat-label",
+    "kp-stat-delta",
+    "kp-stat-note"
+   ]
+  },
+  {
+   "layer": "lest (creator card: exact TikTok Shop figures)",
+   "part": "PStat (figures on hairlines, label, note)",
+   "source": "src/components/kit/premium/stat.tsx",
+   "css": [
+    "css/premium/stat.css"
+   ],
+   "classes": [
+    "kp-stat-row",
+    "kp-stat-plain",
+    "kp-stat-fig",
+    "kp-stat-tag",
+    "kp-stat-label",
+    "kp-stat-delta",
+    "kp-stat-note"
+   ]
+  },
+  {
+   "layer": "lcre (ranked winning creatives)",
+   "part": "PStat (rank numerals as figures, label, note)",
+   "source": "src/components/kit/premium/stat.tsx",
+   "css": [
+    "css/premium/stat.css"
+   ],
+   "classes": [
+    "kp-stat-row",
+    "kp-stat-plain",
+    "kp-stat-fig",
+    "kp-stat-tag",
+    "kp-stat-label",
+    "kp-stat-delta",
+    "kp-stat-note"
+   ]
+  },
+  {
+   "layer": "lprof (creator profile: Initial mark, name, handle, three PStat figures, one hairline accent)",
+   "part": "Initial + PStat (figures on hairlines, label); kit PStoreHeader is the reference (initial as mark, name, figure tiles) but its ad fan is not used",
+   "source": "src/components/kit/premium/stat.tsx",
+   "css": [
+    "css/premium/stat.css",
+    "css/premium/parts.css"
+   ],
+   "classes": [
+    "kp-initial",
+    "kp-stat-row",
+    "kp-stat-plain",
+    "kp-stat-fig",
+    "kp-stat-tag",
+    "kp-stat-label",
+    "kp-stat-note"
+   ]
+  }
+ ],
+ "fonts": [
+  "Inter",
+  "JetBrains Mono"
+ ],
+ "allowed_extra_colours": {
+  "#ffb766": "hologram accent (= --fx-up override, kit/tokens.css)"
+ }
+}

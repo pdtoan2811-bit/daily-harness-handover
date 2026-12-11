@@ -1,0 +1,1767 @@
+{
+ "_": "Camera grammar as DATA (2026-12-11). Used by tools/shotplan.py. beat = [name, pct_of_duration, size, angle, lens_mm, move, dof, cut]; cut: hold (one shot up to 4 s each) | mid (~2 s) | short (~0.7 s). evidence: sourced = read on a page (see research/CAMERA-GRAMMAR.md sources); mixed = principle sourced, numbers inferred; inferred = our synthesis, TEST IT. Add a recipe = add one entry here; the tool and the md table pick it up.",
+ "cut_len_s": {
+  "hold": 4.0,
+  "mid": 2.0,
+  "short": 0.7
+ },
+ "phrases": {
+  "size": {
+   "EWS": "extreme wide shot, the figure tiny in the space",
+   "WS": "wide shot, full body and the setting",
+   "MS": "medium shot, waist up",
+   "MCU": "medium close-up, chest up",
+   "CU": "close-up on the face",
+   "ECU": "extreme close-up on one detail",
+   "INSERT": "insert close-up of the object or hand"
+  },
+  "angle": {
+   "eye": "eye-level",
+   "low": "low angle looking up",
+   "high": "high angle looking down",
+   "slight low": "slightly low angle",
+   "slight high": "slightly high angle",
+   "POV": "point-of-view of the character",
+   "OTS": "over-the-shoulder",
+   "profile": "profile view",
+   "aerial": "aerial high angle"
+  },
+  "move": {
+   "locked": "locked-off static camera",
+   "push": "slow push-in",
+   "pull": "slow pull-out",
+   "track": "smooth lateral tracking shot",
+   "follow": "tracking shot following behind the subject",
+   "orbit": "slow orbit around the subject",
+   "handheld": "handheld camera, slight shake",
+   "crane": "crane move rising",
+   "tilt up": "tilt up",
+   "whip": "whip pan",
+   "drift": "slow drift",
+   "rack": "rack focus from foreground to background"
+  },
+  "dof": {
+   "shallow": "shallow depth of field, background soft",
+   "deep": "deep focus, everything sharp",
+   "rack": "rack focus"
+  },
+  "note": "Words only describe; the model decides. Text-to-video models do not honour lens mm exactly: give the mm AND the look (e.g. '85mm, compressed background')."
+ },
+ "intents": {
+  "dominance": "low angle, below the eyeline; slow dolly; hide their face in OTS (src)",
+  "vulnerability": "high angle, tight shallow frame, small in the frame (src)",
+  "intimacy": "tight framing near the eyeline, locked-off or very slow push, 85mm+ (src)",
+  "distance": "wide framing, pull-out, long lens (src)",
+  "unease": "off-centre or Dutch tilt used once at the pivot, wide 18-24mm, empty space (src)",
+  "urgency": "handheld, short cuts, moving camera, wide lens close to the action (src)",
+  "calm": "centred, tripod, longer shots, spacious wide frame (src)",
+  "curiosity": "slow push-in, subject hidden then revealed (src)",
+  "wonder": "extreme wide, crane or drone, tilt up, low angle (src)",
+  "humour": "wide static frame, reaction cuts, gag left in the margin (src)",
+  "claustrophobia": "too many close-ups, tight frame, Dutch plus shallow DOF (snippet)",
+  "freedom": "open wide, drone or crane, camera moving with them (inferred)",
+  "nostalgia": "soft focus, long lens, slow drift (inferred, no source)"
+ },
+ "method": [
+  "1. Say what the audience must KNOW and FEEL in this beat (one line). If a shot only looks cool, cut it.",
+  "2. Objective (watching) or subjective (one person's view)? One viewpoint per shot.",
+  "3. Pick the scene type recipe below; take its beats; scale pct to your duration.",
+  "4. Distance = shot size and lens; height = angle; intimacy = closeness to the eyeline.",
+  "5. Protect geography: establish the space with a wide, keep screen sides and the 180 degree line, re-establish after close shots.",
+  "6. Hold vs cut: hold while a feeling builds, cut when it changes; cut in the middle of a movement; a held shot needs a new beat every 3-4 s (inferred).",
+  "7. One shot = one subject action + one camera move + one lens; never stack two moves.",
+  "8. Check the cut with tools/shotcheck.py; any hold over 4 s is a deliberate, noted exception."
+ ],
+ "recipes": {
+  "dialogue": {
+   "label": "Normal dialogue (calm)",
+   "evidence": "mixed",
+   "shot_len": [
+    2,
+    4
+   ],
+   "long_take": "Yes: a held two-shot or one slow push; a duel of words can hold a medium for a long time.",
+   "example": "Pulp Fiction diner, Godfather office (OTS holds)",
+   "mistakes": "crossing the 180 line, switching lens between matching shots, 50/50 OTS (give the speaker about 2/3)",
+   "beats": [
+    [
+     "Establish",
+     15,
+     "WS",
+     "eye",
+     35,
+     "locked",
+     "deep",
+     "hold"
+    ],
+    [
+     "Exchange",
+     60,
+     "OTS",
+     "eye",
+     50,
+     "locked",
+     "shallow",
+     "mid"
+    ],
+    [
+     "Turn",
+     25,
+     "MCU",
+     "eye",
+     85,
+     "push",
+     "shallow",
+     "mid"
+    ]
+   ]
+  },
+  "confrontation": {
+   "label": "Tense confrontation",
+   "evidence": "mixed",
+   "shot_len": [
+    2,
+    8
+   ],
+   "long_take": "Yes: a long held OTS with a slow dolly can hold unbearable tension (Godfather).",
+   "example": "Do the Right Thing diner (tilt), Godfather baptism of tension",
+   "mistakes": "Dutch used from the start (save it for the pivot), constant ECUs",
+   "beats": [
+    [
+     "Face-off",
+     25,
+     "WS",
+     "eye",
+     35,
+     "locked",
+     "deep",
+     "hold"
+    ],
+    [
+     "Pressure",
+     45,
+     "MCU",
+     "low on dominant, high on weak",
+     85,
+     "orbit",
+     "shallow",
+     "mid"
+    ],
+    [
+     "Pivot",
+     20,
+     "ECU",
+     "slight low",
+     85,
+     "push",
+     "shallow",
+     "mid"
+    ],
+    [
+     "Aftermath",
+     10,
+     "MS",
+     "eye",
+     50,
+     "locked",
+     "shallow",
+     "hold"
+    ]
+   ]
+  },
+  "thinking": {
+   "label": "Thinking / contemplation",
+   "evidence": "inferred",
+   "shot_len": [
+    4,
+    8
+   ],
+   "long_take": "Yes: locked-off or a very slow push; rack to the object being thought about.",
+   "example": "inferred, no named source",
+   "mistakes": "busy camera, explaining it with dialogue",
+   "beats": [
+    [
+     "Alone in space",
+     25,
+     "WS",
+     "eye",
+     35,
+     "locked",
+     "deep",
+     "hold"
+    ],
+    [
+     "The thought",
+     50,
+     "MCU",
+     "slight high",
+     100,
+     "push",
+     "shallow",
+     "hold"
+    ],
+    [
+     "The object",
+     25,
+     "INSERT",
+     "eye",
+     85,
+     "rack",
+     "shallow",
+     "hold"
+    ]
+   ]
+  },
+  "duel": {
+   "label": "Fight / duel (sword, standoff then strike)",
+   "evidence": "mixed",
+   "shot_len": [
+    0.3,
+    20
+   ],
+   "long_take": "Standoff: yes (stillness 8-20 s, Sanjuro about 20-26 s). Strike: no, keep it under 1 s. Aftermath: yes.",
+   "example": "Sanjuro finale, Zatoichi, 13 Assassins",
+   "mistakes": "opening at peak intensity, constant slow motion (Hero), both fighters in the same dark colour, sitting on one back",
+   "beats": [
+    [
+     "Establish ground",
+     10,
+     "EWS",
+     "high",
+     24,
+     "crane",
+     "deep",
+     "hold"
+    ],
+    [
+     "Standoff",
+     40,
+     "WS",
+     "eye",
+     200,
+     "locked",
+     "deep",
+     "hold"
+    ],
+    [
+     "Wind-up",
+     10,
+     "INSERT",
+     "eye",
+     85,
+     "locked",
+     "shallow",
+     "hold"
+    ],
+    [
+     "Strike",
+     10,
+     "MS",
+     "profile",
+     50,
+     "track",
+     "deep",
+     "short"
+    ],
+    [
+     "Aftermath",
+     30,
+     "WS",
+     "eye",
+     35,
+     "drift",
+     "deep",
+     "hold"
+    ]
+   ]
+  },
+  "chase": {
+   "label": "Chase / pursuit (run, escape, action)",
+   "evidence": "mixed",
+   "shot_len": [
+    0.8,
+    2
+   ],
+   "long_take": "Yes via a continuous follow or drone when the geography is simple.",
+   "example": "Mad Max: Fury Road, The French Connection",
+   "mistakes": "one angle only, no establishing wides so the viewer gets lost, shaky handheld for fun",
+   "beats": [
+    [
+     "Trigger",
+     10,
+     "MS",
+     "eye",
+     35,
+     "handheld",
+     "deep",
+     "mid"
+    ],
+    [
+     "Escalate through obstacles",
+     60,
+     "WS",
+     "low",
+     28,
+     "follow",
+     "deep",
+     "short"
+    ],
+    [
+     "Near miss",
+     15,
+     "INSERT",
+     "POV",
+     85,
+     "handheld",
+     "deep",
+     "short"
+    ],
+    [
+     "Escape or capture, exhale",
+     15,
+     "WS",
+     "high",
+     24,
+     "crane",
+     "deep",
+     "hold"
+    ]
+   ]
+  },
+  "reveal": {
+   "label": "Reveal / twist",
+   "evidence": "mixed",
+   "shot_len": [
+    1,
+    4
+   ],
+   "long_take": "Yes: a camera move that reveals without a cut is the strongest form.",
+   "example": "Rosemary's Baby pull-out, Scream",
+   "mistakes": "giving the subject away in the setup frame, cutting off the reaction too early",
+   "beats": [
+    [
+     "Misdirect / normalise",
+     50,
+     "MCU",
+     "eye",
+     50,
+     "locked",
+     "shallow",
+     "mid"
+    ],
+    [
+     "The reveal move",
+     15,
+     "MS",
+     "eye",
+     35,
+     "pull",
+     "rack",
+     "hold"
+    ],
+    [
+     "Reaction hold",
+     25,
+     "CU",
+     "eye",
+     85,
+     "locked",
+     "shallow",
+     "hold"
+    ],
+    [
+     "Consequence",
+     10,
+     "WS",
+     "high",
+     28,
+     "locked",
+     "deep",
+     "mid"
+    ]
+   ]
+  },
+  "arrival": {
+   "label": "Arrival / establishing a place",
+   "evidence": "mixed",
+   "shot_len": [
+    1.5,
+    3
+   ],
+   "long_take": "Yes: a descent or push from wide into the character is one move.",
+   "example": "The Shining helicopter opening, Paris Texas",
+   "mistakes": "an obligatory forgettable shot, re-establishing a known place",
+   "beats": [
+    [
+     "Wide of the place",
+     40,
+     "EWS",
+     "aerial",
+     24,
+     "crane",
+     "deep",
+     "hold"
+    ],
+    [
+     "Detail or entry",
+     40,
+     "MS",
+     "eye",
+     35,
+     "follow",
+     "deep",
+     "mid"
+    ],
+    [
+     "First character action",
+     20,
+     "MCU",
+     "eye",
+     50,
+     "push",
+     "shallow",
+     "mid"
+    ]
+   ]
+  },
+  "emotional": {
+   "label": "Emotional beat (grief, love, romance, reunion, first kiss, almost-speaking, longing)",
+   "evidence": "mixed",
+   "shot_len": [
+    3,
+    6
+   ],
+   "long_take": "Yes: a held two-shot or slow push needs no cut; pause about 2 s before a push.",
+   "example": "Kramer vs Kramer (tight = intimacy, pull-back = separation)",
+   "mistakes": "too many close-ups (claustrophobic), an unmotivated push, centring everything",
+   "beats": [
+    [
+     "Approach",
+     25,
+     "MS",
+     "eye",
+     50,
+     "push",
+     "shallow",
+     "hold"
+    ],
+    [
+     "Contact or look",
+     40,
+     "CU",
+     "eye",
+     85,
+     "locked",
+     "shallow",
+     "hold"
+    ],
+    [
+     "Held reaction",
+     35,
+     "MCU",
+     "eye",
+     100,
+     "push",
+     "shallow",
+     "hold"
+    ]
+   ]
+  },
+  "comedy": {
+   "label": "Comedy (funny, gag, deadpan, twist)",
+   "evidence": "mixed",
+   "shot_len": [
+    0.5,
+    4
+   ],
+   "long_take": "Yes: a static wide long take is the classic physical-comedy form.",
+   "example": "Shaun of the Dead / Hot Fuzz (Edgar Wright), Keaton, Chaplin",
+   "mistakes": "over-coverage that kills the rhythm, a close-up on a joke that needed the wide",
+   "beats": [
+    [
+     "Setup",
+     50,
+     "WS",
+     "eye",
+     28,
+     "locked",
+     "deep",
+     "hold"
+    ],
+    [
+     "The gag",
+     15,
+     "MS",
+     "eye",
+     35,
+     "locked",
+     "deep",
+     "mid"
+    ],
+    [
+     "Reaction",
+     25,
+     "CU",
+     "eye",
+     85,
+     "locked",
+     "shallow",
+     "short"
+    ],
+    [
+     "Button",
+     10,
+     "WS",
+     "eye",
+     28,
+     "locked",
+     "deep",
+     "mid"
+    ]
+   ]
+  },
+  "horror": {
+   "label": "Horror / suspense / jump scare (dread, creepy, eerie)",
+   "evidence": "mixed",
+   "shot_len": [
+    0.3,
+    8
+   ],
+   "long_take": "Yes, strongly: a slow tracking shot with the threat nearby (Halloween).",
+   "example": "Insidious table scene, Bly Manor garden, It Follows",
+   "mistakes": "scare before build-up, showing the monster fully, no downtime (so no contrast)",
+   "beats": [
+    [
+     "Calm downtime",
+     20,
+     "WS",
+     "eye",
+     35,
+     "locked",
+     "deep",
+     "hold"
+    ],
+    [
+     "Slow build (POV push)",
+     55,
+     "MS",
+     "slight high",
+     24,
+     "push",
+     "deep",
+     "hold"
+    ],
+    [
+     "Scare",
+     5,
+     "CU",
+     "low",
+     24,
+     "handheld",
+     "shallow",
+     "short"
+    ],
+    [
+     "Aftermath",
+     20,
+     "WS",
+     "eye",
+     35,
+     "locked",
+     "deep",
+     "hold"
+    ]
+   ]
+  },
+  "product": {
+   "label": "Product / object showcase, ad hero shot",
+   "evidence": "inferred",
+   "shot_len": [
+    1.5,
+    3
+   ],
+   "long_take": "Partly: one continuous push or orbit around the object.",
+   "example": "Apple-style product films (no analysed page found)",
+   "mistakes": "complicated moves, very shallow focus that reads as under-lit, skipping lighting",
+   "beats": [
+    [
+     "Tease / context",
+     20,
+     "MS",
+     "eye",
+     50,
+     "locked",
+     "shallow",
+     "mid"
+    ],
+    [
+     "Hero reveal",
+     35,
+     "MS",
+     "slight low",
+     85,
+     "orbit",
+     "shallow",
+     "hold"
+    ],
+    [
+     "Detail inserts",
+     30,
+     "INSERT",
+     "eye",
+     100,
+     "push",
+     "shallow",
+     "mid"
+    ],
+    [
+     "Packshot hold",
+     15,
+     "MS",
+     "eye",
+     85,
+     "locked",
+     "shallow",
+     "hold"
+    ]
+   ]
+  },
+  "montage": {
+   "label": "Montage / travel / time passing",
+   "evidence": "mixed",
+   "shot_len": [
+    0.7,
+    1.5
+   ],
+   "long_take": "Rarely; or one continuous move with time-lapse or day-night change.",
+   "example": "Hitchcock 52 cuts in 45 s as a pace anchor",
+   "mistakes": "even cutting with no rhythm, mixed screen directions that confuse travel",
+   "beats": [
+    [
+     "Anchor shot",
+     10,
+     "WS",
+     "eye",
+     28,
+     "locked",
+     "deep",
+     "hold"
+    ],
+    [
+     "Build in rhythm",
+     70,
+     "MS",
+     "eye",
+     35,
+     "track",
+     "deep",
+     "short"
+    ],
+    [
+     "Payoff",
+     20,
+     "WS",
+     "high",
+     24,
+     "crane",
+     "deep",
+     "mid"
+    ]
+   ]
+  },
+  "direct_address": {
+   "label": "Direct address / monologue / talking head",
+   "evidence": "inferred",
+   "shot_len": [
+    4,
+    8
+   ],
+   "long_take": "Yes: a locked or slow-push single take; vary the size every sentence or two for 9:16 retention.",
+   "example": "First Person (Errol Morris, Interrotron)",
+   "mistakes": "eyes drifting off-lens, static framing for 60 s",
+   "beats": [
+    [
+     "Hook",
+     15,
+     "MCU",
+     "eye",
+     50,
+     "locked",
+     "shallow",
+     "mid"
+    ],
+    [
+     "The point",
+     60,
+     "MCU",
+     "eye",
+     85,
+     "push",
+     "shallow",
+     "hold"
+    ],
+    [
+     "Button",
+     25,
+     "CU",
+     "eye",
+     85,
+     "locked",
+     "shallow",
+     "mid"
+    ]
+   ]
+  },
+  "group": {
+   "label": "Group scene / argument at a table",
+   "evidence": "mixed",
+   "shot_len": [
+    1,
+    4
+   ],
+   "long_take": "Yes: a slow orbit around the table (inferred).",
+   "example": "Jaws and E.T. dinner scenes (snippet)",
+   "mistakes": "crossing the line without a cutaway, losing who sits where",
+   "beats": [
+    [
+     "Establish seating",
+     20,
+     "WS",
+     "high",
+     28,
+     "locked",
+     "deep",
+     "hold"
+    ],
+    [
+     "Build, switching the dominant speaker",
+     60,
+     "OTS",
+     "eye",
+     35,
+     "orbit",
+     "shallow",
+     "mid"
+    ],
+    [
+     "Break or silence",
+     20,
+     "MCU",
+     "eye",
+     50,
+     "locked",
+     "shallow",
+     "hold"
+    ]
+   ]
+  },
+  "stealth": {
+   "label": "Stealth / sneaking / heist",
+   "evidence": "inferred",
+   "shot_len": [
+    1,
+    5
+   ],
+   "long_take": "Yes: a follow-behind move is suspenseful (inferred).",
+   "example": "Mission Impossible vault (no shot breakdown found)",
+   "mistakes": "over-cutting so the silence cannot be felt",
+   "beats": [
+    [
+     "Plan / approach",
+     25,
+     "WS",
+     "high",
+     28,
+     "follow",
+     "deep",
+     "hold"
+    ],
+    [
+     "The obstacle",
+     50,
+     "INSERT",
+     "eye",
+     85,
+     "push",
+     "shallow",
+     "mid"
+    ],
+    [
+     "Near detection",
+     15,
+     "MCU",
+     "eye",
+     135,
+     "locked",
+     "shallow",
+     "hold"
+    ],
+    [
+     "Escape",
+     10,
+     "WS",
+     "eye",
+     28,
+     "handheld",
+     "deep",
+     "short"
+    ]
+   ]
+  },
+  "transformation": {
+   "label": "Transformation / magic / VFX moment",
+   "evidence": "inferred",
+   "shot_len": [
+    2,
+    5
+   ],
+   "long_take": "Yes: a locked or slow-push camera lets the change be the movement.",
+   "example": "none sourced",
+   "mistakes": "moving the camera so much the effect cannot be read",
+   "beats": [
+    [
+     "Before state",
+     40,
+     "MS",
+     "eye",
+     50,
+     "locked",
+     "shallow",
+     "hold"
+    ],
+    [
+     "The change",
+     20,
+     "MS",
+     "eye",
+     50,
+     "push",
+     "shallow",
+     "hold"
+    ],
+    [
+     "After state + reaction",
+     40,
+     "MCU",
+     "eye",
+     85,
+     "locked",
+     "shallow",
+     "hold"
+    ]
+   ]
+  },
+  "crowd": {
+   "label": "Crowd / spectacle scale",
+   "evidence": "mixed",
+   "shot_len": [
+    3,
+    5
+   ],
+   "long_take": "Yes: a crane or drone move.",
+   "example": "Lawrence of Arabia (distant speck held long)",
+   "mistakes": "staying wide the whole time (no emotional anchor)",
+   "beats": [
+    [
+     "Wide scale",
+     50,
+     "EWS",
+     "high",
+     18,
+     "crane",
+     "deep",
+     "hold"
+    ],
+    [
+     "Human-scale detail",
+     30,
+     "MCU",
+     "eye",
+     85,
+     "locked",
+     "shallow",
+     "mid"
+    ],
+    [
+     "Reaction",
+     20,
+     "CU",
+     "eye",
+     85,
+     "locked",
+     "shallow",
+     "hold"
+    ]
+   ]
+  },
+  "decision": {
+   "label": "Decision moment",
+   "evidence": "inferred",
+   "shot_len": [
+    2,
+    6
+   ],
+   "long_take": "Yes: one unbroken slow push.",
+   "example": "none sourced",
+   "mistakes": "explaining the decision in dialogue instead of the look",
+   "beats": [
+    [
+     "Pressure",
+     50,
+     "MCU",
+     "eye",
+     85,
+     "push",
+     "shallow",
+     "hold"
+    ],
+    [
+     "The pause",
+     30,
+     "CU",
+     "eye",
+     100,
+     "locked",
+     "shallow",
+     "hold"
+    ],
+    [
+     "The choice action",
+     20,
+     "INSERT",
+     "eye",
+     50,
+     "locked",
+     "shallow",
+     "short"
+    ]
+   ]
+  }
+ },
+ "templates": {
+  "pas": {
+   "label": "PAS: Problem, Agitate, Solution",
+   "best_for": "15-30 s pain-point ads",
+   "evidence": "mixed (30 s seconds sourced, converted to %)",
+   "segments": [
+    [
+     "Problem",
+     17,
+     "H",
+     "RC"
+    ],
+    [
+     "Agitate",
+     43,
+     "M",
+     "MC"
+    ],
+    [
+     "Solution",
+     23,
+     "M",
+     "MC"
+    ],
+    [
+     "CTA",
+     17,
+     "M",
+     "LH"
+    ]
+   ],
+   "scaling": "15 s: hook and CTA under 2 s each, middle compressed. 60 s: add proof before the CTA. 90 s: use problem_solution instead.",
+   "example": "DTC pain ads (back pain, dandruff)",
+   "mistakes": "skipping the agitate beat",
+   "source": "https://benly.ai/learn/ad-creative/video-ad-structure-frameworks"
+  },
+  "aida": {
+   "label": "AIDA: Attention, Interest, Desire, Action",
+   "best_for": "30-60 s considered purchases",
+   "evidence": "mixed (45 s seconds sourced, converted)",
+   "segments": [
+    [
+     "Attention",
+     11,
+     "H",
+     "RC"
+    ],
+    [
+     "Interest",
+     29,
+     "M",
+     "MC"
+    ],
+    [
+     "Desire",
+     38,
+     "H",
+     "MC"
+    ],
+    [
+     "Action",
+     22,
+     "M",
+     "LH"
+    ]
+   ],
+   "scaling": "30 s: compress Interest and Desire. 15 s: drop Interest. 60-90 s: stretch Desire with testimonials.",
+   "example": "classic brand ads",
+   "mistakes": "a slow Attention beat; TikTok wants the proposition within 3 s",
+   "source": "https://benly.ai/learn/ad-creative/video-ad-structure-frameworks"
+  },
+  "bab": {
+   "label": "BAB: Before, After, Bridge",
+   "best_for": "transformations: fitness, home, beauty",
+   "evidence": "mixed",
+   "segments": [
+    [
+     "Before",
+     27,
+     "M",
+     "MC"
+    ],
+    [
+     "After",
+     40,
+     "H",
+     "MC"
+    ],
+    [
+     "Bridge",
+     23,
+     "M",
+     "MC"
+    ],
+    [
+     "CTA",
+     10,
+     "M",
+     "LH"
+    ]
+   ],
+   "scaling": "15 s: Before as a 2 s flash, After first (reverse). 60 s: add a time-lapse middle.",
+   "example": "makeover and fitness ads",
+   "mistakes": "no visible difference between before and after",
+   "source": "https://benly.ai/learn/ad-creative/video-ad-structure-frameworks"
+  },
+  "ugc": {
+   "label": "UGC testimonial flow",
+   "best_for": "21-45 s social ads",
+   "evidence": "mixed",
+   "segments": [
+    [
+     "Personal hook",
+     13,
+     "H",
+     "MC"
+    ],
+    [
+     "Problem / context",
+     27,
+     "M",
+     "MC"
+    ],
+    [
+     "Discovery / product",
+     33,
+     "M",
+     "MC"
+    ],
+    [
+     "Result / proof",
+     17,
+     "H",
+     "MC"
+    ],
+    [
+     "Recommendation",
+     10,
+     "M",
+     "LH"
+    ]
+   ],
+   "scaling": "15 s: drop Problem. 60 s: add a second proof beat.",
+   "example": "creator review ads",
+   "mistakes": "a polished brand look; TikTok recommends real people, DIY feel",
+   "source": "TikTok creative best practices + https://benly.ai/learn/ad-creative/video-ad-structure-frameworks"
+  },
+  "demo": {
+   "label": "Product demo",
+   "best_for": "SaaS, gadgets, 30-60 s",
+   "evidence": "mixed",
+   "segments": [
+    [
+     "Feature hook",
+     17,
+     "H",
+     "RC"
+    ],
+    [
+     "Walkthrough",
+     43,
+     "M",
+     "MC"
+    ],
+    [
+     "Differentiation",
+     20,
+     "M",
+     "MC"
+    ],
+    [
+     "Social proof + CTA",
+     20,
+     "M",
+     "LH"
+    ]
+   ],
+   "scaling": "15 s: hook + one feature + CTA. 60 s: two features.",
+   "example": "SaaS feature clips",
+   "mistakes": "walking through the UI before the hook",
+   "source": "https://benly.ai/learn/ad-creative/video-ad-structure-frameworks"
+  },
+  "tiktok_native": {
+   "label": "TikTok native: hook, selling points, CTA",
+   "best_for": "15-30 s native-feel ads",
+   "evidence": "sourced order, % inferred",
+   "segments": [
+    [
+     "Hook with value proposition",
+     15,
+     "H",
+     "RC"
+    ],
+    [
+     "USP stack",
+     65,
+     "M",
+     "MC"
+    ],
+    [
+     "CTA",
+     20,
+     "M",
+     "LH"
+    ]
+   ],
+   "scaling": "Hook within 3 s, whole hook window 6 s; on-screen text 5-10 words/s.",
+   "example": "TikTok-style ads",
+   "mistakes": "slow intro; muted-unfriendly (use sound)",
+   "source": "https://ads.tiktok.com/help/article/creative-best-practices"
+  },
+  "hook_story_offer": {
+   "label": "Hook, story, offer",
+   "best_for": "creator-style promos",
+   "evidence": "inferred",
+   "segments": [
+    [
+     "Hook",
+     10,
+     "H",
+     "RC"
+    ],
+    [
+     "Story / demonstration",
+     60,
+     "M",
+     "MC"
+    ],
+    [
+     "Offer",
+     20,
+     "M",
+     "MC"
+    ],
+    [
+     "Loop-back CTA",
+     10,
+     "M",
+     "LH"
+    ]
+   ],
+   "scaling": "15 s = 2/9/3/1 s. 90 s: add a second proof story.",
+   "example": "creator promos",
+   "mistakes": "an offer with no story",
+   "source": "https://www.opus.pro/blog/youtube-shorts-hook-formulas"
+  },
+  "reverse": {
+   "label": "Reverse structure (payoff first)",
+   "best_for": "transformation, cooking, makeover, any result-first idea",
+   "evidence": "mixed",
+   "segments": [
+    [
+     "Payoff flash",
+     5,
+     "H",
+     "RC"
+    ],
+    [
+     "Setup",
+     25,
+     "M",
+     "MC"
+    ],
+    [
+     "Process",
+     50,
+     "H",
+     "RC"
+    ],
+    [
+     "Full reveal",
+     20,
+     "H",
+     "LH"
+    ]
+   ],
+   "scaling": "15 s: 1 s flash, 4 setup, 6 process, 4 reveal. Longer: more process steps, same flash.",
+   "example": "cooking and makeover shorts",
+   "mistakes": "the flash and the final reveal being identical",
+   "source": "https://www.opus.pro/blog/youtube-shorts-hook-formulas"
+  },
+  "problem_solution": {
+   "label": "Problem to solution explainer",
+   "best_for": "30-90 s explainers",
+   "evidence": "inferred",
+   "segments": [
+    [
+     "Hook claim or question",
+     8,
+     "H",
+     "RC"
+    ],
+    [
+     "Why it matters",
+     17,
+     "M",
+     "MC"
+    ],
+    [
+     "Mechanism in 2-3 steps",
+     50,
+     "M",
+     "MC"
+    ],
+    [
+     "Proof or number",
+     15,
+     "M",
+     "MC"
+    ],
+    [
+     "Takeaway / CTA",
+     10,
+     "L",
+     "LH"
+    ]
+   ],
+   "scaling": "15 s: keep one step. 90 s: three steps with one cutaway each.",
+   "example": "explainer shorts",
+   "mistakes": "burying the payoff (a payoff at 15-20 s reportedly loses about 70% of viewers, weak source)",
+   "source": "https://www.opus.pro/blog/youtube-shorts-hook-formulas"
+  },
+  "curiosity_loop": {
+   "label": "Curiosity-gap loop explainer",
+   "best_for": "facts and why-does-X-happen",
+   "evidence": "inferred",
+   "segments": [
+    [
+     "Open question",
+     10,
+     "H",
+     "RC"
+    ],
+    [
+     "Context",
+     20,
+     "M",
+     "MC"
+    ],
+    [
+     "Partial answer",
+     30,
+     "M",
+     "MC"
+    ],
+    [
+     "Complication",
+     20,
+     "H",
+     "MC"
+    ],
+    [
+     "Answer + new question",
+     20,
+     "M",
+     "MC"
+    ]
+   ],
+   "scaling": "The last beat loops back to the first frame.",
+   "example": "fact shorts",
+   "mistakes": "answering fully in the first half",
+   "source": "https://dev.to/bulkdl/hook-engineering-the-science-of-the-first-3-seconds-in-short-form-video-2026-2jp9"
+  },
+  "micro_story": {
+   "label": "Micro four-beat story",
+   "best_for": "30-90 s story shorts",
+   "evidence": "beats sourced, % inferred",
+   "segments": [
+    [
+     "Hook image",
+     5,
+     "H",
+     "RC"
+    ],
+    [
+     "Catalyst",
+     15,
+     "M",
+     "MC"
+    ],
+    [
+     "Midpoint turn",
+     25,
+     "H",
+     "MC"
+    ],
+    [
+     "Low point",
+     20,
+     "L",
+     "LH"
+    ],
+    [
+     "Finale",
+     25,
+     "H",
+     "MC"
+    ],
+    [
+     "Final image",
+     10,
+     "L",
+     "LH"
+    ]
+   ],
+   "scaling": "15 s: catalyst, low, finale at 5/5/5. 90 s: add a debate beat before the midpoint. Full Save the Cat (15 beats) is overkill under 5 min.",
+   "example": "any story short",
+   "mistakes": "beats that cost more shots than they give",
+   "source": "https://hackernoon.com/your-five-minute-ai-film-does-not-need-a-15-beat-structure"
+  },
+  "freytag": {
+   "label": "Freytag pyramid (short-form scaled)",
+   "best_for": "story with a clear rise and fall",
+   "evidence": "inferred (source gives no %)",
+   "segments": [
+    [
+     "Exposition",
+     10,
+     "L",
+     "LH"
+    ],
+    [
+     "Rising action",
+     50,
+     "M",
+     "MC"
+    ],
+    [
+     "Climax",
+     15,
+     "H",
+     "RC"
+    ],
+    [
+     "Falling action",
+     15,
+     "M",
+     "MC"
+    ],
+    [
+     "Denouement",
+     10,
+     "L",
+     "LH"
+    ]
+   ],
+   "scaling": "15 s: merge exposition into the first rising shot.",
+   "example": "tragedy-shaped shorts",
+   "mistakes": "a long falling action; shorts lose the viewer after the climax",
+   "source": "https://www.studiobinder.com/blog/what-is-freytags-pyramid/"
+  },
+  "cold_open_loop": {
+   "label": "Cold open + loop",
+   "best_for": "series-style shorts and horror",
+   "evidence": "inferred",
+   "segments": [
+    [
+     "Cold open mini-scene",
+     20,
+     "H",
+     "RC"
+    ],
+    [
+     "Title or sting",
+     5,
+     "M",
+     "LH"
+    ],
+    [
+     "Body",
+     65,
+     "M",
+     "MC"
+    ],
+    [
+     "Return to the opening image",
+     10,
+     "L",
+     "LH"
+    ]
+   ],
+   "scaling": "Loop: match the last frame, movement and sound to the first; repeat the idea, not the sentence.",
+   "example": "series teasers",
+   "mistakes": "a visible jump at the loop point",
+   "source": "https://www.studiobinder.com/blog/what-is-a-cold-open/"
+  },
+  "rule_of_three": {
+   "label": "Rule of three (escalating gag)",
+   "best_for": "15-30 s comedy",
+   "evidence": "roles sourced, % inferred",
+   "segments": [
+    [
+     "Setup beat",
+     30,
+     "M",
+     "MC"
+    ],
+    [
+     "Pattern beat (heightened echo)",
+     30,
+     "M",
+     "MC"
+    ],
+    [
+     "Subversion / punchline",
+     25,
+     "H",
+     "RC"
+    ],
+    [
+     "Button / tag",
+     15,
+     "M",
+     "LH"
+    ]
+   ],
+   "scaling": "15 s = 4/4/5/2 s. 60-90 s: two or three rounds of three, then a callback.",
+   "example": "Back to the Future 1.21 GW",
+   "mistakes": "only two items (no pattern) or four (boring)",
+   "source": "https://nofilmschool.com/john-vorhaus-comedy-writing-tools"
+  },
+  "sitcom_gag": {
+   "label": "Sitcom gag + tag",
+   "best_for": "self-contained jokes",
+   "evidence": "inferred",
+   "segments": [
+    [
+     "Gag setup",
+     20,
+     "M",
+     "MC"
+    ],
+    [
+     "Escalation",
+     55,
+     "M",
+     "MC"
+    ],
+    [
+     "Tag",
+     25,
+     "M",
+     "LH"
+    ]
+   ],
+   "scaling": "15 s: skip the tag, end on the punchline.",
+   "example": "sitcom cold opens",
+   "mistakes": "tag that explains the joke",
+   "source": "https://www.studiobinder.com/blog/what-is-a-cold-open/"
+  },
+  "jumpscare": {
+   "label": "Build, release, aftermath (jump-scare short)",
+   "best_for": "15-60 s horror",
+   "evidence": "mixed (two sources conflict: slow build vs compressed)",
+   "segments": [
+    [
+     "Normal / anomaly",
+     10,
+     "L",
+     "LH"
+    ],
+    [
+     "Slow build",
+     60,
+     "L",
+     "LH"
+    ],
+    [
+     "Release scare",
+     5,
+     "H",
+     "RC"
+    ],
+    [
+     "Lingering aftermath / cliffhanger",
+     25,
+     "L",
+     "LH"
+    ]
+   ],
+   "scaling": "15 s: build 8-9 s, scare 1 s, aftermath 4 s. Shorts have no room for a slow build: one problem, escalated, abrupt end.",
+   "example": "Lights Out (short)",
+   "mistakes": "predictable scare timing; show the monster fully",
+   "source": "https://www.accesscreative.ac.uk/blog/how-to-make-a-horror-short-film/ and https://www.cined.com/?p=444038"
+  },
+  "trailer": {
+   "label": "Hollywood trailer (three acts + sting)",
+   "best_for": "30-90 s teasers, game trailers",
+   "evidence": "structure sourced, % inferred",
+   "segments": [
+    [
+     "Cold open",
+     7,
+     "H",
+     "RC"
+    ],
+    [
+     "Act one lull",
+     20,
+     "L",
+     "LH"
+    ],
+    [
+     "Act two complication",
+     30,
+     "M",
+     "MC"
+    ],
+    [
+     "Act three escalation",
+     25,
+     "H",
+     "RC"
+    ],
+    [
+     "Silence / cut to black",
+     3,
+     "L",
+     "LH"
+    ],
+    [
+     "Title card",
+     8,
+     "M",
+     "LH"
+    ],
+    [
+     "Stinger",
+     7,
+     "M",
+     "LH"
+    ]
+   ],
+   "scaling": "30 s: act one becomes one shot. 15 s: hook, 5 s montage, title, sting. Never resolve the story.",
+   "example": "Dragon Tattoo trailer (about 90 s)",
+   "mistakes": "resolving the story",
+   "source": "https://trailertrash.pages.dev/anatomy-of-a-trailer/ and https://www.studiobinder.com/blog/how-to-make-a-movie-trailer/"
+  },
+  "montage": {
+   "label": "Montage (time, travel, progress)",
+   "best_for": "time compression, travel, comedy",
+   "evidence": "structure sourced, % inferred",
+   "segments": [
+    [
+     "Anchor shot",
+     10,
+     "M",
+     "LH"
+    ],
+    [
+     "Accelerating run",
+     70,
+     "H",
+     "RC"
+    ],
+    [
+     "Payoff / reveal shot",
+     20,
+     "H",
+     "LH"
+    ]
+   ],
+   "scaling": "Shot length shrinks through the run; cut on the music beat.",
+   "example": "training montages",
+   "mistakes": "even cutting with no rhythm; mixed screen direction",
+   "source": "https://www.studiobinder.com/blog/how-to-write-a-montage/"
+  },
+  "music_video": {
+   "label": "Music video / chorus-driven cut",
+   "best_for": "music-driven shorts, mood edits",
+   "evidence": "mixed",
+   "segments": [
+    [
+     "Intro",
+     10,
+     "L",
+     "LH"
+    ],
+    [
+     "Verse",
+     30,
+     "M",
+     "MC"
+    ],
+    [
+     "Chorus",
+     30,
+     "H",
+     "RC"
+    ],
+    [
+     "Bridge",
+     10,
+     "L",
+     "LH"
+    ],
+    [
+     "Final chorus",
+     20,
+     "H",
+     "RC"
+    ]
+   ],
+   "scaling": "15 s: one chorus only.",
+   "example": "chorus-cut videos",
+   "mistakes": "constant rapid cutting with no breathing room",
+   "source": "https://www.highonfilms.com/cinema-in-three-minutes-how-music-videos-borrow-the-language-of-film/"
+  },
+  "travel_ladder": {
+   "label": "Travel reveal ladder",
+   "best_for": "travel, places",
+   "evidence": "inferred",
+   "segments": [
+    [
+     "Stunning reveal frame",
+     8,
+     "H",
+     "LH"
+    ],
+    [
+     "Montage ladder",
+     60,
+     "H",
+     "RC"
+    ],
+    [
+     "Hero moment",
+     20,
+     "H",
+     "LH"
+    ],
+    [
+     "Loop-back to the first frame",
+     12,
+     "L",
+     "LH"
+    ]
+   ],
+   "scaling": "15 s: reveal, 3-4 quick cuts, hero.",
+   "example": "destination reels",
+   "mistakes": "same shot size all the way",
+   "source": "inferred"
+  },
+  "product_reveal": {
+   "label": "Product reveal",
+   "best_for": "product launches",
+   "evidence": "inferred",
+   "segments": [
+    [
+     "Teaser flash",
+     10,
+     "H",
+     "RC"
+    ],
+    [
+     "Detail macro cuts",
+     40,
+     "M",
+     "MC"
+    ],
+    [
+     "Use in context",
+     30,
+     "M",
+     "MC"
+    ],
+    [
+     "Hero + CTA",
+     20,
+     "M",
+     "LH"
+    ]
+   ],
+   "scaling": "15 s: teaser, two details, hero.",
+   "example": "gadget launches",
+   "mistakes": "hiding the product until the last second",
+   "source": "inferred"
+  }
+ },
+ "cut_classes": {
+  "LH": "hold",
+  "MC": "mid",
+  "RC": "short"
+ },
+ "short_form_numbers": {
+  "hook": "proposition within 3 s, hook window 6 s (TikTok official); 1.4-2.3 s scroll decision (weak, author data)",
+  "text": "5-10 words/s on screen (TikTok); narration about 2.5-3.3 words/s",
+  "asl": "no sourced ASL for viral shorts; TV ads under 2 s per shot in 1991 (MacLachlan and Logan); our daily cap 2.5 s",
+  "loop": "no official guidance; match last frame, motion and sound to the first",
+  "length": "under 1 min averages 52% engagement (Wistia); a payoff buried at 15-20 s loses about 70% of viewers (weak)"
+ },
+ "terms": {
+  "EWS": "extreme wide: tiny figure in the place. isolation, awe, overwhelmed. 14-24mm.",
+  "WS": "wide: full body + setting. how the person fits the place; shows technique in a fight. 24-35mm.",
+  "MS": "medium, waist up: intimacy with the room still visible; buffer before a CU. 35-50mm.",
+  "MCU": "chest up: face favoured, some distance kept. 50-85mm.",
+  "CU": "face: emotion and reaction at key moments. 85mm+.",
+  "INSERT": "extreme close-up of one detail (hand on hilt, eyes, object): intense focus, tension. 85-100mm macro look.",
+  "eye": "eye-level: neutral, real life.",
+  "low": "low angle: power, dominance; a blow looks stronger.",
+  "high": "high angle: small, vulnerable, losing. In a fight: start low on whoever loses control, move to eye level as they take over.",
+  "dutch": "tilted horizon: wrongness, disorientation. Use ONCE at the pivot after straight frames; overuse kills it. (engine cannot render roll)",
+  "POV": "what the character sees; sits between a look shot and a reaction shot.",
+  "OTS": "over-the-shoulder: orients space, implies connection. Speaker gets ~2/3 of the frame. Moving out of OTS into a single marks a shift or isolation.",
+  "push": "push in: tension or intimacy, hints at inner thought; commitment.",
+  "pull": "pull out: reveals context; isolation, detachment, consequence.",
+  "track": "lateral track / truck: follows the subject, fluid, immersive; shows footwork in a fight.",
+  "follow": "tracking behind the subject: observing or trapped (constant distance).",
+  "orbit": "orbit/arc: menace, rising tension, spatial awareness.",
+  "whip": "whip pan: energy; can link two people without a cut; good place to hide a clip join.",
+  "tilt up": "tilt up: scale, dominance, awe.",
+  "crane": "crane: grandeur, establishing; rise = payoff or consequence.",
+  "handheld": "handheld: raw, immersive, chaos; overused in fights, can hide weak choreography.",
+  "steadicam": "steadicam/gimbal: smooth; shows choreography most cleanly.",
+  "dolly zoom": "dolly zoom: disorientation, internal conflict (sources disagree). engine cannot render.",
+  "rack": "rack focus: moves attention inside one shot (speaker to listener, person to object); hold a beat after it lands.",
+  "locked": "locked-off: meditative or cold; time feels present; best for standoffs and stillness.",
+  "drift": "slow drift: calm aftermath, no new information.",
+  "14-24mm": "wide: deep DOF, distortion, exaggerates movement; dread in empty rooms, awe, intense close faces.",
+  "28-35mm": "spacious, near human vision: master shots, neutral default.",
+  "50mm": "natural, comfortable distance: normal dialogue, calm.",
+  "85-100mm": "flattering; detached observer OR tender and lonely (both true): portraits, thinking, loneliness at wide aperture.",
+  "135-200mm": "compression, isolation, subjects bigger, bodies closer: duel two-shots, suspicion, distance.",
+  "shallow": "shallow DOF isolates one person (thinking, vulnerability); risky in fights.",
+  "deep": "deep focus: all sharp; wide scenes, moving camera, fights."
+ }
+}

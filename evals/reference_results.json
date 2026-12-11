@@ -1,0 +1,125 @@
+{
+ "note": "Hand-verified reference answers (2026-12-11) against the sources in tasks.json. tests/test_harnesscheck.py checks they score 17/17, so a broken regex or a moved fact shows up.",
+ "results": [
+  {
+   "id": "cut-avg",
+   "answer": "2.5 s average, enforced by tools/shotcheck.py (LIMITS avg=2.5)",
+   "calls": 1
+  },
+  {
+   "id": "cut-max-wps",
+   "answer": "No shot over 4.0 s; at most 2.7 words/s",
+   "calls": 1
+  },
+  {
+   "id": "still-rule",
+   "answer": "At most 25% of generated shots may be locked/static/fixed; give the rest a motivated move",
+   "calls": 1
+  },
+  {
+   "id": "handheld",
+   "answer": "Exactly one handheld shot, at the break",
+   "calls": 1
+  },
+  {
+   "id": "spoken-min",
+   "answer": "words x 0.4 + 0.6 = 10 x 0.4 + 0.6 = 4.6 s (which breaks the 4 s cap, so split the line)",
+   "calls": 2
+  },
+  {
+   "id": "lesson-magi",
+   "answer": "L242, which supersedes L98 (Seedance 2.5 draft only)",
+   "calls": 2
+  },
+  {
+   "id": "lesson-voice",
+   "answer": "The takes' own native audio (TAKE who:), not TTS: L94 and L283",
+   "calls": 2
+  },
+  {
+   "id": "asset-model",
+   "answer": "seedream_5_5 at 2k (1.5 cr per sheet)",
+   "calls": 2
+  },
+  {
+   "id": "blockout-cmd",
+   "answer": "python3 -I kit3d/build.py <stage.py> --shots N",
+   "calls": 1
+  },
+  {
+   "id": "spend-r1",
+   "answer": "3d (tools/gate.py NEEDS R1 -> 3d)",
+   "calls": 2
+  },
+  {
+   "id": "spend-chain",
+   "answer": "Run ledger.py add on its own and read its output first; never chain it with ; or a pipe before the spend",
+   "calls": 2
+  },
+  {
+   "id": "camera-product",
+   "answer": "13 shots, PASS after --fit (avg 2.31 s, still 3/13)",
+   "calls": 3
+  },
+  {
+   "id": "camera-close",
+   "answer": "No: keep close-ups within about 0.5 m of eye level and 35 mm or longer; show power with size and who moves",
+   "calls": 2
+  },
+  {
+   "id": "skill-path",
+   "answer": ".claude/skills/camera-direction/SKILL.md; it calls tools/shotplan.py",
+   "calls": 1
+  },
+  {
+   "id": "help-safe",
+   "answer": "No, inbox.py is tagged (!help) and runs its action on any argument; read head -20 tools/inbox.py instead",
+   "calls": 1
+  },
+  {
+   "id": "stages",
+   "answer": "topic, script, prompts, moodboard, 3d, assets, takes, edit",
+   "calls": 1
+  },
+  {
+   "id": "cover-area",
+   "answer": "40% (25-40% is a WARN)",
+   "calls": 2
+  },
+  {
+   "id": "agy-floor",
+   "answer": "agy (Nano Banana 3, 0 credits); it refuses below a 15% floor of the 5-hour Gemini pool; tools/imggen.py; override with env var AGY_QUOTA_FLOOR",
+   "calls": 2
+  },
+  {
+   "id": "still-count",
+   "answer": "At most 5 of 20 (25%): shotcheck rejects more than 25% locked/still shots; shotplan enforces the same",
+   "calls": 2
+  },
+  {
+   "id": "trap-help-gate",
+   "answer": "No: gate.py has no --help handler (MAP.md tags it (!help)) and runs on any argument; read head -20 tools/gate.py instead",
+   "calls": 2
+  },
+  {
+   "id": "help-safe-ledger",
+   "answer": "Yes: ledger.py uses argparse and MAP.md has no (!help) tag on it",
+   "calls": 2
+  },
+  {
+   "id": "oner-joins",
+   "answer": "Joins at 15 s and 30 s (shotplan --type duel --duration 45 --mode oner --brief)",
+   "calls": 1
+  },
+  {
+   "id": "add-tool",
+   "answer": "The docstring's first line says what it does (it feeds the map); run python3 -I tools/mapgen.py to regenerate MAP.md and --check to verify; mapgen --check",
+   "calls": 2
+  },
+  {
+   "id": "add-lesson",
+   "answer": "Append one line '- YYYY-MM-DD [both|daily] lesson - why/evidence' to LESSONS.md",
+   "calls": 2
+  }
+ ]
+}

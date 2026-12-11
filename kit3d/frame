@@ -1,0 +1,3 @@
+#!/bin/sh
+# frame <t...>  one PNG per time from the animatic on :3051 (see frame.mjs for flags)
+exec node "$(dirname "$0")/frame.mjs" "$@"

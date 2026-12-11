@@ -1,0 +1,35 @@
+/* @kit-draft premium — PStat (src/components/kit/premium/stat.tsx). Promoted from foundry p-stat version A. Figures never exceed 44px. */
+.kp-stat { container: kp-stat / inline-size; display: grid; gap: 28px; }
+.kp-stat-head { display: grid; gap: 8px; }
+.kp-stat-lead { margin: 0; font-size: 15px; color: var(--p-a70); }
+
+.kp-stat-fig { font-weight: 500; letter-spacing: -1.4px; line-height: 1; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.kp-stat-label { font-size: 14px; color: var(--p-a70); line-height: 1.3; }
+.kp-stat-est { margin-left: 6px; font: 500 12px var(--k-font-mono); letter-spacing: 0; color: var(--p-a60); white-space: nowrap; }
+.kp-stat-unit { font-size: .5em; letter-spacing: -.3px; color: var(--p-a60); margin-left: 2px; }
+.kp-stat-delta { font-size: 13px; }
+.kp-stat-note { color: var(--p-a60); }
+
+.kp-stat-row { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); border-top: 1px solid var(--p-a12); }
+.kp-stat-plain { display: grid; gap: 10px; align-content: start; padding: 24px 24px 24px 0; min-height: 132px; position: relative; }
+.kp-stat-plain + .kp-stat-plain { padding-left: 24px; border-left: 1px solid var(--p-a08); }
+.kp-stat-plain .kp-stat-fig { font-size: 44px; }
+.kp-stat-plain .kp-stat-tag { display: block; }
+.kp-stat-plain::before { content: ""; position: absolute; left: 0; top: -1px; height: 1px; width: 0; background: var(--fx-hue); transition: width var(--fx-draw) var(--fx-pen); }
+.kp-stat-plain + .kp-stat-plain::before { left: 24px; }
+@media (hover: hover) { .kp-stat-plain:hover::before { width: 40px; } }
+@container kp-stat (max-width: 760px) {
+  .kp-stat-row { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .kp-stat-plain:nth-child(odd) { padding-left: 0; border-left: 0; }
+  .kp-stat-plain:nth-child(n+3) { border-top: 1px solid var(--p-a08); }
+}
+@container kp-stat (max-width: 420px) {
+  .kp-stat-plain .kp-stat-tag { display: grid; gap: 2px; }
+  .kp-stat-plain .kp-stat-est { margin-left: 0; font-size: 11px; }
+  .kp-stat-plain .kp-stat-fig { font-size: 36px; }
+  .kp-stat-plain .kp-stat-label { font-size: 13px; }
+  .kp-stat-plain, .kp-stat-plain + .kp-stat-plain { padding-inline: 0 12px; }
+  .kp-stat-plain:nth-child(even) { padding-left: 16px; }
+}
+@media (prefers-reduced-motion: reduce) { .kp-stat-plain::before { transition: none; } }
+[data-motion="none"] .kp-stat-plain::before { transition: none; }

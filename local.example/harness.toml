@@ -1,0 +1,32 @@
+# Per-machine settings read by tools/hconf.py. Every key is optional.
+# Precedence: environment variable > this file > built-in default.
+# Delete the leading # to change a value.
+
+[paths]
+# Machine state: venvs, ledgers, model cache, studio build. Env: HARNESS_HOME
+# home = "~/.daily-harness"
+# Design kit folder (fonts, tokens, components). Env: HARNESS_KIT
+# design_kit = "local/design-kit"
+
+[tools]
+# Blender binary, needed only for level 3 (3D vref). Env: BLENDER
+# blender = "/usr/bin/blender"
+
+[studio]
+# Patched Hyperframes Studio build (installed by the doctor). Env: HF_STUDIO_CLI
+# cli = "~/.daily-harness/studio-fork/packages/cli/bin/hyperframes.mjs"
+# Host name other devices use to open previews, e.g. "my-box.LAN/VPN.ts.net". Empty = this machine only. Env: HARNESS_PUBLIC_HOST
+# public_host = ""
+# Bind address. Use 0.0.0.0 only behind your own VPN or auth. Env: HARNESS_BIND
+# bind = "127.0.0.1"
+
+[comments]
+# "file" writes comments to inbox/INBOX.md and projects/<slug>/reviews/comments.jsonl.
+# "claude" also sends them into your Claude Code chat. Env: HARNESS_COMMENT_MODE
+# mode = "file"
+# Port of the comment inbox. Env: HARNESS_INBOX_PORT
+# inbox_port = 3055
+
+[profile]
+# How messages address you. Env: HARNESS_OWNER
+# name = "you"

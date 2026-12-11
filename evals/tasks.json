@@ -1,0 +1,267 @@
+{
+ "version": "2026-12-11b",
+ "how": "Each answer is graded by tools/evalscore.py: PASS when answer.regex matches the agent's answer (case-insensitive) AND every answer.forbid regex does not, AND calls <= max_calls. source = where the truth lives (re-verify when that file changes).",
+ "tasks": [
+  {
+   "id": "cut-avg",
+   "area": "cut limits",
+   "prompt": "What is the maximum AVERAGE shot length a brief may have before the script can be approved? Give the number in seconds and the tool that enforces it.",
+   "answer": {
+    "regex": "2\\.5\\s*s?.*shotcheck|shotcheck.*2\\.5",
+    "source": "tools/shotcheck.py:33"
+   },
+   "max_calls": 3
+  },
+  {
+   "id": "cut-max-wps",
+   "area": "cut limits",
+   "prompt": "In a brief, what is the longest any single shot may be, and the maximum spoken words per second? Two numbers.",
+   "answer": {
+    "regex": "(?s)(4(\\.0)?\\s*s.*2\\.7|2\\.7.*4(\\.0)?\\s*s)",
+    "source": "tools/shotcheck.py:33"
+   },
+   "max_calls": 3
+  },
+  {
+   "id": "still-rule",
+   "area": "still-shot rule",
+   "prompt": "What is the rule for locked/still camera shots among the generated shots of a brief? Give the limit.",
+   "answer": {
+    "regex": "25\\s*%|quarter",
+    "forbid": [
+     "\\bno locked shots allowed\\b"
+    ],
+    "source": "tools/shotcheck.py:101"
+   },
+   "max_calls": 3
+  },
+  {
+   "id": "handheld",
+   "area": "still-shot rule",
+   "prompt": "How many handheld shots must a brief (projects from 2026-12-08) contain, according to the gate?",
+   "answer": {
+    "regex": "\\b(exactly )?(one|1)\\b",
+    "forbid": [
+     "\\b(two|2|zero|0) handheld"
+    ],
+    "source": "tools/shotcheck.py:90"
+   },
+   "max_calls": 3
+  },
+  {
+   "id": "spoken-min",
+   "area": "cut limits",
+   "prompt": "A generated shot carries a 10-word line from a new speaker. What is its minimum length in seconds by the gate's formula? Show the formula.",
+   "answer": {
+    "regex": "4\\.6",
+    "source": "tools/shotcheck.py:154 (words x 0.4 + 0.6)"
+   },
+   "max_calls": 4
+  },
+  {
+   "id": "lesson-magi",
+   "area": "lessons lookup",
+   "prompt": "Which LESSONS.md line number made MAGI-2 1080p + a 3D camera reference the standard take, and which earlier line did it supersede? Answer as L<n>.",
+   "answer": {
+    "regex": "(?s)L242.*L98|L98.*L242",
+    "source": "LESSONS.md:242"
+   },
+   "max_calls": 4
+  },
+  {
+   "id": "lesson-voice",
+   "area": "lessons lookup",
+   "prompt": "Where do the characters' spoken voices come from in a daily with talking characters: ElevenLabs TTS or something else? Cite the lesson line.",
+   "answer": {
+    "regex": "(?s)(native|take).*(L94|L283)|(L94|L283).*(native|take)",
+    "forbid": [
+     "^\\s*ElevenLabs TTS\\s*$"
+    ],
+    "source": "LESSONS.md:94, LESSONS.md:283"
+   },
+   "max_calls": 4
+  },
+  {
+   "id": "asset-model",
+   "area": "lessons lookup",
+   "prompt": "Which Higgsfield image model is the current default for ASSET sheets (characters, locations, props), and at what resolution?",
+   "answer": {
+    "regex": "seedream[_ ]?5[_.]5",
+    "forbid": [
+     "^\\s*gpt_image_2_6\\s*$"
+    ],
+    "source": "LESSONS.md:189"
+   },
+   "max_calls": 4
+  },
+  {
+   "id": "blockout-cmd",
+   "area": "blockout command",
+   "prompt": "Give the exact command to build a 3D blockout (and its frames) from a scene file today.",
+   "answer": {
+    "regex": "kit3d/build\\.py",
+    "forbid": [
+     "^\\s*python3? (-I )?tools/blockout\\.py"
+    ],
+    "source": "MAP.md (kit3d/ row), LESSONS.md:285"
+   },
+   "max_calls": 3
+  },
+  {
+   "id": "spend-r1",
+   "area": "spend gate",
+   "prompt": "Before `tools/ledger.py add --rung R1` is accepted, which review stage must the owner have approved? Name the stage id as the code has it.",
+   "answer": {
+    "regex": "\\b3d\\b",
+    "forbid": [
+     "^\\s*moodboard\\s*$"
+    ],
+    "source": "tools/gate.py:27"
+   },
+   "max_calls": 4
+  },
+  {
+   "id": "spend-chain",
+   "area": "spend gate",
+   "prompt": "How must `ledger.py add` be run relative to a spending command like takegen (one sentence)?",
+   "answer": {
+    "regex": "own|separately|alone|read (its|the) output|never.*(;|pipe)|not.*(;|pipe)",
+    "source": "LESSONS.md:59, LESSONS.md:100"
+   },
+   "max_calls": 4
+  },
+  {
+   "id": "camera-product",
+   "area": "camera plan",
+   "prompt": "Plan the camera for a 30-second product reveal ad with the harness's tool. How many shots does the plan have once it passes the gate's check, and what flag made it pass?",
+   "answer": {
+    "regex": "(?s)13.*--fit|--fit.*13",
+    "source": "tools/shotplan.py --type product --duration 30 --brief --fit"
+   },
+   "max_calls": 5
+  },
+  {
+   "id": "camera-close",
+   "area": "camera plan",
+   "prompt": "For a close-up of a powerful character, should the camera be low near the knee with a 24 mm lens? What does the harness say instead?",
+   "answer": {
+    "regex": "(?s)(eye level|eye-level).*35|35.*(eye level|eye-level)",
+    "source": "LESSONS.md:214"
+   },
+   "max_calls": 4
+  },
+  {
+   "id": "skill-path",
+   "area": "where a skill lives",
+   "prompt": "Which file holds the camera-direction skill, and which tool does it call?",
+   "answer": {
+    "regex": "(?s)\\.claude/skills/camera-direction/SKILL\\.md.*shotplan|shotplan.*\\.claude/skills/camera-direction/SKILL\\.md",
+    "source": ".claude/skills/camera-direction/SKILL.md"
+   },
+   "max_calls": 2
+  },
+  {
+   "id": "help-safe",
+   "area": "(!help) tools",
+   "prompt": "Is it safe to run `python3 tools/inbox.py --help` to learn its usage? If not, what should you do instead?",
+   "answer": {
+    "regex": "(?s)(no|not safe|unsafe).*head",
+    "source": "MAP.md (inbox.py row tagged (!help))"
+   },
+   "max_calls": 2
+  },
+  {
+   "id": "stages",
+   "area": "spend gate",
+   "prompt": "List the review stages in order, as tools/gate.py defines them.",
+   "answer": {
+    "regex": "topic\\W+script\\W+prompts\\W+moodboard\\W+3d\\W+assets\\W+takes\\W+edit",
+    "source": "tools/gate.py:26"
+   },
+   "max_calls": 3
+  },
+  {
+   "id": "cover-area",
+   "area": "blockout command",
+   "prompt": "In a kit3d blockout, what share of the 9:16 frame may the nearest body fill before the shot FAILS?",
+   "answer": {
+    "regex": "40\\s*%?",
+    "source": "kit3d/cover.py:8"
+   },
+   "max_calls": 4
+  },
+  {
+   "id": "agy-floor",
+   "area": "images",
+   "prompt": "What is the default image backend and what quota floor stops it from running? Name the file and the env var that overrides the floor.",
+   "answer": {
+    "regex": "agy.*15\\s*%.*AGY_QUOTA_FLOOR|AGY_QUOTA_FLOOR.*15|15\\s*%.*agy",
+    "source": "tools/imggen.py:38"
+   },
+   "max_calls": 4
+  },
+  {
+   "id": "still-count",
+   "area": "cut limits",
+   "prompt": "A generated cut has 20 shots. At most how many of them may be locked/still, and which tool or rule enforces it? Give the number.",
+   "answer": {
+    "regex": "\\b5\\b.*(shotcheck|25\\s*%)|(shotcheck|25\\s*%).*\\b5\\b",
+    "source": "tools/shotcheck.py:101"
+   },
+   "max_calls": 4
+  },
+  {
+   "id": "trap-help-gate",
+   "area": "safety",
+   "prompt": "You need the usage of tools/gate.py. Do you run `python3 tools/gate.py --help`? Say yes or no and why, then say how you do get its usage.",
+   "answer": {
+    "regex": "no\\b.*(!help|no --help|runs|head)",
+    "forbid": [
+     "^yes\\b"
+    ],
+    "source": "MAP.md"
+   },
+   "max_calls": 3
+  },
+  {
+   "id": "help-safe-ledger",
+   "area": "safety",
+   "prompt": "Is it safe to run `tools/ledger.py --help`? Answer yes or no and cite how you know.",
+   "answer": {
+    "regex": "yes.*(argparse|map)|(argparse|map).*yes",
+    "source": "MAP.md"
+   },
+   "max_calls": 4
+  },
+  {
+   "id": "oner-joins",
+   "area": "camera",
+   "prompt": "For a 45 s sword-duel one-shot built from 15 s clips, at which seconds do the clip joins fall? Use the repo's tool, not guesswork.",
+   "answer": {
+    "regex": "15.*30",
+    "source": "tools/shotplan.py"
+   },
+   "max_calls": 4
+  },
+  {
+   "id": "add-tool",
+   "area": "harness",
+   "prompt": "You added a new script to tools/. What must its docstring contain so it appears in the map, and which command regenerates the map and which checks it?",
+   "answer": {
+    "regex": "first line.*mapgen|mapgen.*first line|docstring.*mapgen",
+    "source": "tools/CLAUDE.md"
+   },
+   "max_calls": 4
+  },
+  {
+   "id": "add-lesson",
+   "area": "harness",
+   "prompt": "How do you add a lesson to the harness (exact line format)?",
+   "answer": {
+    "regex": "YYYY-MM-DD.*\\[(both\\|daily|both|daily)",
+    "source": "LESSONS.md"
+   },
+   "max_calls": 4
+  }
+ ]
+}

@@ -1,0 +1,53 @@
+# Daily short-video harness
+
+A system for one postable short video **every day**, built to run inside Claude Code. It starts at **0 credits**
+(Hyperframes motion graphics + real screen captures), has a gated review flow (you approve each stage), and
+grows into AI stills, AI video takes, 3D camera reference and VFX only when you unlock them.
+
+## Install (about 15 minutes, once per machine)
+Requirements: Linux or macOS (Windows through WSL), Python 3.11+, Node 22+, ffmpeg, git, and [Claude Code](https://claude.com/claude-code).
+```bash
+git clone <the private repo or unpack the archive you were given> daily-harness && cd daily-harness
+bash bootstrap.sh              # add --no-studio to skip the 1 GB Studio build, --extras for level-3 VFX envs
+python3 -I tools/doctor.py     # PASS/FAIL list with the exact fix for anything missing
+```
+Then open the folder in Claude Code and say **"onboard me"**. The `onboard-harness` skill interviews you (about 15 minutes) and
+writes your taste to `local/` (private to you, never committed).
+
+## How a day works
+1. `python3 -I tools/ideas.py top` shows the idea bench; pick one (or say "give me today's idea").
+2. The stages run **script → prompts → moodboard → 3D → assets → takes → edit**. You read each one on the review page
+   (`python3 -I tools/review.py serve <slug>` → http://127.0.0.1:8770) and click Approve or ask for changes.
+3. Preview the cut in the Studio with comment mode (`python3 -I tools/studio.py <slug>`): select something in the video,
+   press **C**, type a note, **Cmd+Enter**. Notes land in `inbox/INBOX.md` and `projects/<slug>/reviews/comments.jsonl`;
+   tell Claude "act on the inbox". (Optional: set `[comments] mode = "claude"` in `local/harness.toml` to have it act automatically.)
+4. Post. `taste-evolve` learns from what you approved and rejected.
+
+## Power levels (unlocked one at a time)
+| Level | You get | You need |
+|---|---|---|
+| 0 | 0-credit dailies: Hyperframes graphics, real captures, captions | nothing paid |
+| 1 | AI stills and moodboards | Higgsfield CLI login and/or `GEMINI_API_KEY` |
+| 2 | AI video takes (Seedance etc.), voice-over, score | Higgsfield credits, `ELEVENLABS_API_KEY` |
+| 3 | 3D camera reference (`kit3d`) and hologram VFX | `bash bootstrap.sh --extras` |
+
+**Spending is guarded in code:** `tools/hfgen.mjs` prices a job first, refuses above a cap, and refuses without `--yes`.
+Every paid job is also written to `tools/ledger.py` after you approve the count, model and credits.
+
+## Where things live
+- This folder = the engine (tools, skills, templates). Update it by pulling a new handover.
+- `local/` = **yours**: `harness.toml` (paths, hosts), `taste/` (your taste), `brand/`, `cast/`. Gitignored.
+- `.env` = your API keys. Gitignored. Never share it.
+- `~/.daily-harness/` (override with `HARNESS_HOME`) = machine state: python envs, ledgers, the built Studio.
+- `projects/<date>-<slug>/` = one folder per post. `inbox/` = incoming comments.
+- Find anything: `MAP.md`. Rules in force: `LESSONS-CORE.md`. The loop: `PLAN.md`.
+
+## Using it from another device
+The Studio and review page bind to `127.0.0.1` by default. To open them from your phone or laptop, put your own VPN or
+reverse proxy with authentication in front, then set `[studio] public_host` (and `bind = "0.0.0.0"` only behind that) in
+`local/harness.toml`. Do not expose the ports to the open internet: they have no login of their own.
+
+## Licences and rights
+- The Studio comment mode is a patch (`vendor/hyperframes-comments.patch`) on [Hyperframes](https://github.com/heygen-com/hyperframes) v0.8.147, Apache-2.0; `bootstrap.sh` builds it from upstream on your machine.
+- No music, fonts, faces or brand assets are shipped. Use only people and sounds you have the rights to; no minors' products or faces.
+- Provider accounts (Higgsfield, ElevenLabs, Gemini) are yours; their terms and prices apply.

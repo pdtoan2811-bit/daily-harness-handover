@@ -1,0 +1,14 @@
+/* Dark-ground tokens the pane layers read. Values copied from the design kit (source lines in kit/README.md):
+   css/tokens.css (dark ground :397+), styles/premium.css (--p-* alpha steps, dark --p-surface), css/fx.css (--fx-*).
+   ONE deliberate departure: --fx-up / --fx-hue (the kit's "line that went up" colour is marketing green) = the hologram's single
+   amber accent, so the pane keeps one accent. kitcheck.py allows exactly these values. */
+:root{
+  --k-bg:#0b0e12; --k-paper:#161b23; --k-ink:#ffffff;
+  --k-font-sans:'Inter',ui-sans-serif,system-ui,-apple-system,sans-serif; --k-font-mono:'JetBrains Mono','SF Mono',ui-monospace,monospace;
+  --p-a06:color-mix(in srgb,var(--k-ink) 6%,transparent); --p-a08:color-mix(in srgb,var(--k-ink) 8%,transparent); --p-a12:color-mix(in srgb,var(--k-ink) 12%,transparent);
+  --p-a16:color-mix(in srgb,var(--k-ink) 16%,transparent); --p-a60:color-mix(in srgb,var(--k-ink) 60%,transparent); --p-a70:color-mix(in srgb,var(--k-ink) 70%,transparent); --p-a80:color-mix(in srgb,var(--k-ink) 80%,transparent);
+  --p-surface:color-mix(in srgb,var(--k-ink) 3%,var(--k-bg)); --p-field:color-mix(in srgb,var(--k-ink) 5%,transparent); --p-lift:none; --p-lift-lg:none;
+  --fx-pen:cubic-bezier(.4,0,.2,1); --fx-fast:160ms; --fx-base:300ms; --fx-draw:1100ms;
+  --fx-up:#ffb766; --fx-hue:#ffb766;
+  --fx-line-glow:drop-shadow(0 0 8px color-mix(in srgb,var(--fx-up) 55%,transparent));
+}

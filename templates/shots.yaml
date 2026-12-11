@@ -1,0 +1,23 @@
+# projects/<slug>/shots.yaml  — one generation per `generation`; shots keep their storyboard numbers
+project: <slug>
+aspect: "16:9"
+generations:
+  - id: g1
+    location: loc_bathroom
+    total_seconds: 30
+    refs: [char_hero, loc_bathroom, prop_tube_closed, prop_tube_open, prop_towel_dull, prop_towel_white]
+    shots:
+      - id: 1
+        seconds: [0, 2.17]
+        size: WS            # ECU/CU/MCU/MS/WS/EWS
+        fov: 63             # 8/12/18/29/47/63/84/107
+        camera: "handheld breath, chest height, inside room, beside vanity, looking back at doorway"
+        cut_in: hard        # hard | match | time-cut (state changes only across these)
+        start_state: "hero in doorway, arms raised in stretch; tube closed on counter front-left"
+        action:             # physical order, one hand action per beat
+          - "walks diagonally toward camera and sink; arms lower"
+        end_state: "hero at sink near camera, arms lowered, ready to take the paste"
+        eyeline: "toward sink"
+        props_in_frame: [prop_tube_closed]
+        state_change: none  # none | across_cut
+        risk: []            # failure IDs (F06, F09 …)

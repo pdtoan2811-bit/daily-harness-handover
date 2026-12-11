@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="en" data-resolution="portrait">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=1080, height=1920">
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.14.2/dist/gsap.min.js"></script>
+<style>
+@font-face{font-family:'Inter';font-weight:600;src:url(fonts/inter-0.woff2) format('woff2');unicode-range:U+0000-00FF,U+2000-206F,U+2122,U+2191,U+2193,U+2212,U+2215}
+@font-face{font-family:'Inter';font-weight:800;src:url(fonts/inter-0.woff2) format('woff2');unicode-range:U+0000-00FF,U+2000-206F,U+2122,U+2191,U+2193,U+2212,U+2215}
+@font-face{font-family:'IBM Plex Mono';font-weight:500;src:url(fonts/ibmplexmono-5.woff2) format('woff2')}
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{width:1080px;height:1920px;overflow:hidden;background:#0b0f14}
+:root{--ink:#141a21;--bg:#f7f9fb;--paper:#fff;--accent:#1F4FE0;--accent-soft:#e9edfc;--accent-line:#ced8f8;--accent2:#6FE3FF;
+ --lift:0 1px 2px rgba(20,26,33,.05),0 4px 10px -4px rgba(20,26,33,.06),0 24px 48px -24px rgba(20,26,33,.14);
+ --lift-lg:0 2px 4px rgba(20,26,33,.04),0 32px 64px -24px rgba(20,26,33,.22)}
+#root{position:relative;width:100%;height:100%;font-family:'Inter',system-ui,sans-serif;overflow:hidden}
+.fill{position:absolute;inset:0;width:1080px;height:1920px;object-fit:cover}
+/* captions on footage */
+.cap{position:absolute;left:0;right:0;text-align:center;color:#fff;font-weight:800;letter-spacing:-.03em;line-height:1.05;
+ text-shadow:0 4px 24px rgba(0,0,0,.55),0 1px 2px rgba(0,0,0,.6);padding:0 70px}
+.cap .w{display:inline-block;margin:0 .12em}
+.cap.sm{font-size:64px}.cap.md{font-size:92px}.cap.lg{font-size:132px}
+.cap.acc .w:last-child{color:#fff;font-family:'Instrument Serif',serif;font-style:italic;font-weight:400;font-size:1.12em}
+/* light premium scenes */
+.light{position:absolute;inset:0;background:radial-gradient(1000px 800px at 85% 92%,rgba(255,170,90,.20),transparent 60%),radial-gradient(1100px 900px at 8% 4%,rgba(103,135,234,.20),transparent 60%),#0d262c;color:#fff}
+.dots{display:none;position:absolute;inset:0;background-image:radial-gradient(rgba(20,26,33,.10) 2.2px,transparent 2.6px);background-size:36px 36px;-webkit-mask-image:radial-gradient(ellipse at 50% 45%,#000 10%,transparent 72%);mask-image:radial-gradient(ellipse at 50% 45%,#000 10%,transparent 72%)}
+.kick{position:absolute;left:0;right:0;text-align:center;font-weight:600;font-size:34px;letter-spacing:.14em;text-transform:uppercase;color:var(--accent)}
+.card{position:absolute;left:90px;right:90px;background:var(--paper);border-radius:32px;box-shadow:var(--lift-lg);border:1px solid rgba(20,26,33,.08)}
+.fig{font-weight:800;letter-spacing:-.05em;line-height:1;color:#fff;text-align:center}
+.sub{font-weight:600;font-size:40px;letter-spacing:-.02em;color:rgba(255,255,255,.7);text-align:center}
+.pill{display:inline-block;padding:14px 28px;border-radius:999px;background:var(--accent-soft);color:var(--accent);font-weight:600;font-size:32px;border:1px solid var(--accent-line)}
+.dot{position:absolute;width:44px;height:44px;border-radius:50%;background:rgba(20,26,33,.14)}
+.dot.win{background:var(--accent)}
+#swipe{position:absolute;top:-100px;bottom:-100px;width:1500px;background:#12171d;transform:skewX(-14deg);left:-3200px}
+.node{position:absolute;width:110px;height:110px;border-radius:50%;background:#dfe5ec;box-shadow:0 0 0 18px rgba(255,255,255,.1)}
+.lab{position:absolute;font-weight:800;font-size:56px;letter-spacing:-.03em;color:#fff;text-align:center;width:360px}
+@font-face{font-family:'Instrument Serif';font-style:italic;font-weight:400;src:url(fonts/instrumentserif-4.woff2) format('woff2')}
+.wcard{position:absolute;border-radius:28px;box-shadow:0 2px 6px rgba(0,0,0,.4),0 60px 120px -30px rgba(0,0,0,.7),0 0 0 1px rgba(255,255,255,.06);object-fit:cover}
+.card3d{position:absolute;border-radius:36px;box-shadow:0 2px 4px rgba(20,26,33,.06),0 40px 90px -30px rgba(20,26,33,.45);object-fit:cover}
+.lcap{position:absolute;left:0;right:0;top:1430px;text-align:center;font-weight:600;font-size:96px;letter-spacing:-.04em;color:#fff;text-shadow:0 4px 30px rgba(0,0,0,.6)}
+.lcap i{font-family:'Instrument Serif',serif;font-weight:400;color:#ff5a4d;font-size:1.12em;letter-spacing:-.02em}
+.kc{position:absolute;left:0;right:0;top:1560px;text-align:center;font-weight:800;font-size:92px;letter-spacing:-.045em;color:#fff;text-shadow:0 4px 30px rgba(0,0,0,.7),0 1px 2px rgba(0,0,0,.8)}
+.kc i{font-family:'Instrument Serif',serif;font-weight:400;font-size:1.1em;letter-spacing:-.02em}
+.scene{position:absolute;inset:0;overflow:hidden;color:#f3efe6;background:radial-gradient(1000px 1200px at 92% -10%,rgba(255,170,92,.34),transparent 62%),radial-gradient(900px 1000px at -5% 105%,rgba(64,118,138,.30),transparent 60%),#08171b}
+.scene .cam{position:absolute;inset:0;transform-origin:50% 50%}
+.vig{position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at 50% 46%,transparent 52%,rgba(0,0,0,.6) 100%)}
+.grain{position:absolute;inset:0;z-index:50;pointer-events:none;opacity:.10;mix-blend-mode:overlay;background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='300' height='300'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 .9 0'/></filter><rect width='300' height='300' filter='url(%23n)'/></svg>")}
+.mono{font-family:'IBM Plex Mono',ui-monospace,monospace;font-weight:500;letter-spacing:.16em;text-transform:uppercase}
+.serif{font-family:'Instrument Serif',serif;font-style:italic;font-weight:400;letter-spacing:-.02em}
+.eyebrow{position:absolute;left:80px;font-size:24px;color:rgba(243,239,230,.6)}
+.amber{color:#ffb766}
+.rule{position:absolute;left:80px;right:80px;height:1px;background:rgba(243,239,230,.22)}
+.print{position:absolute;background:#f4efe4;padding:14px 14px 0;box-shadow:0 2px 3px rgba(0,0,0,.4),0 34px 60px -18px rgba(0,0,0,.75),0 0 0 1px rgba(255,255,255,.05)}
+.print img{display:block;width:100%;object-fit:cover}
+.tape{position:absolute;width:120px;height:34px;background:rgba(236,222,180,.55);top:-16px;left:50%;margin-left:-60px;transform:rotate(-3deg);box-shadow:0 2px 6px rgba(0,0,0,.25)}
+.tag{background:#f4efe4;color:#14181c;position:relative;padding:14px 16px 16px}
+.bw{display:inline-block}
+</style>
+</head>
+<body>
+<div id="root" data-composition-id="main" data-start="0" data-duration="{{duration}}" data-width="1080" data-height="1920">
+<!-- NATIVE SCENES: lamp-lit evidence look, full-res HTML, hard cuts on the 128 bpm grid -->
+<div id="sA" class="clip scene" data-start="0" data-duration="2.8" data-track-index="4"><div class="cam" id="camA">
+  <div class="eyebrow mono" style="top:96px">{{brand_domain}}</div>
+  <div class="eyebrow mono amber" id="aLab" style="top:700px;left:0;right:0;text-align:center">{{kicker}}</div>
+  <div class="serif" id="aType" style="position:absolute;top:760px;left:0;right:0;text-align:center;font-size:226px;line-height:1;color:#fbf6ea;white-space:nowrap"><span id="aTxt"></span><span id="aCaret" style="display:inline-block;width:8px;height:170px;background:#ffb766;margin-left:14px;vertical-align:-14px;box-shadow:0 0 30px rgba(255,183,102,.9)"></span></div>
+  <div id="aRule" class="rule" style="top:1040px;left:130px;right:130px;background:rgba(255,183,102,.6);transform-origin:0 50%"></div>
+  <div id="aSub" class="mono" style="position:absolute;top:1078px;left:130px;font-size:22px;color:rgba(243,239,230,.55)">Reading the store · products · ads · traffic</div>
+  <div class="print pa" style="left:150px;top:1360px;width:250px;transform:rotate(-5deg)"><img src="media/{{ad_img1}}" style="height:340px"><div style="height:16px"></div><div class="tape"></div></div>
+  <div class="print pa" style="left:420px;top:1400px;width:230px;transform:rotate(2deg)"><img src="media/{{ad_img2}}" style="height:320px"><div style="height:16px"></div><div class="tape"></div></div>
+  <div class="print pa" style="left:670px;top:1370px;width:240px;transform:rotate(6deg)"><img src="media/{{ad_img3}}" style="height:330px"><div style="height:16px"></div><div class="tape"></div></div>
+</div><div class="vig"></div><div class="grain"></div></div>
+
+<div id="sB" class="clip scene" data-start="2.9" data-duration="3.1" data-track-index="4"><div class="cam" id="camB">
+  <div class="eyebrow mono" style="top:96px">01 — What sells</div>
+  <div class="serif" id="bHead" style="position:absolute;top:140px;left:80px;font-size:132px;line-height:.95;color:#fbf6ea"><span class="bw">three</span> <span class="bw">products,</span><br><span class="bw amber">one</span> <span class="bw amber">store.</span></div>
+  <div id="gridB"></div>
+  <div class="mono" style="position:absolute;left:80px;top:1130px;font-size:19px;color:rgba(243,239,230,.55)">Range on one scale · $0 — $60K</div>
+  <div id="rulerB" style="position:absolute;left:80px;top:1180px;width:920px"></div>
+  <div id="bRule" class="rule" style="top:1360px;transform-origin:0 50%"></div>
+  <div class="mono" style="position:absolute;top:1388px;left:80px;font-size:22px;color:rgba(243,239,230,.6)">Top three · est. / month</div>
+  <div class="serif" id="bBig" style="position:absolute;top:1410px;left:70px;font-size:400px;line-height:1;color:#fbf6ea">{{total}}</div>
+  <div class="mono" id="bFoot" style="position:absolute;bottom:90px;left:80px;right:80px;font-size:20px;color:rgba(243,239,230,.5);display:flex;justify-content:space-between"><span>Range {{range}}</span><span>Modelled, not measured</span></div>
+</div><div class="vig"></div><div class="grain"></div></div>
+
+<div id="sC" class="clip scene" data-start="6.1" data-duration="2.8" data-track-index="4"><div class="cam" id="camC">
+  <div class="eyebrow mono" style="top:96px">02 — The receipts</div>
+  <div class="serif" id="cHead" style="position:absolute;top:140px;left:80px;font-size:132px;line-height:.95;color:#fbf6ea"><span class="bw">click</span> <span class="bw">a</span> <span class="bw">number.</span><br><span class="bw amber">see</span> <span class="bw amber">the</span> <span class="bw amber">receipts.</span></div>
+  <div class="print" id="cardC" style="left:70px;top:640px;width:940px;padding:0;background:#f4efe4;color:#14181c">
+    <div class="tape" style="left:50%"></div>
+    <div style="padding:46px 52px 20px" class="mono"><div style="font-size:20px;color:rgba(20,24,28,.55)">Where this number comes from</div></div>
+    <div id="rowsC" style="padding:0 52px 40px"></div>
+    <div style="padding:22px 52px 34px;border-top:1px solid rgba(20,24,28,.18)" class="mono"><div style="font-size:17px;color:rgba(20,24,28,.55);line-height:1.7">Source · public storefront and ad signals<br>Modelled, not measured · low · mid · high</div></div>
+  </div>
+  <div id="cRing" style="position:absolute;width:90px;height:90px;border-radius:50%;border:3px solid #ffb766;left:830px;top:816px;opacity:0"></div>
+  <svg id="cCur" width="64" height="64" viewBox="0 0 24 24" style="position:absolute;left:880px;top:1240px;z-index:30;filter:drop-shadow(0 8px 10px rgba(0,0,0,.5))"><path d="M5 3l14 8-6 2 4 7-3 1.5-4-7-5 4z" fill="#fbf6ea" stroke="#14181c" stroke-width="1.2"/></svg>
+</div><div class="vig"></div><div class="grain"></div></div>
+
+<div id="sD" class="clip scene" data-start="9.0" data-duration="3.3" data-track-index="4"><div class="cam" id="camD">
+  <div class="eyebrow mono" style="top:96px">03 — The ads</div>
+  <div class="mono" style="position:absolute;top:150px;left:80px;font-size:24px;color:rgba(243,239,230,.6)">Copies of one creative</div>
+  <div class="serif" id="dBig" style="position:absolute;top:190px;left:60px;font-size:520px;line-height:1;color:#fbf6ea;letter-spacing:-.04em">{{ad_big}}</div>
+  <div class="print dp" id="dP1" style="left:96px;top:760px;width:384px;transform:rotate(-2deg)"><img src="media/{{ad_img1}}" style="height:576px"><div style="height:18px"></div><div class="tape"></div></div>
+  <div class="mono dp" id="dTag" style="position:absolute;left:96px;top:1394px;font-size:22px;padding:12px 18px;background:#ffb766;color:#14181c;transform:rotate(-2deg);box-shadow:0 10px 20px rgba(0,0,0,.4)">{{ad_tag}}</div>
+  <div class="print dp" style="left:560px;top:830px;width:250px;transform:rotate(3deg)"><img src="media/{{ad_img2}}" style="height:375px"><div style="height:14px"></div><div class="tape"></div></div>
+  <div class="mono dp" style="position:absolute;left:560px;top:1246px;font-size:20px;color:rgba(243,239,230,.8);transform:rotate(3deg)">{{ad2}}</div>
+  <div class="print dp" style="left:850px;top:900px;width:150px;transform:rotate(-4deg);padding:10px 10px 0"><img src="media/{{ad_img3}}" style="height:225px"><div style="height:10px"></div></div>
+  <div class="mono dp" style="position:absolute;left:850px;top:1150px;font-size:18px;color:rgba(243,239,230,.8)">{{ad3}}</div>
+  <div class="print dp" style="left:610px;top:1330px;width:120px;transform:rotate(5deg);padding:8px 8px 0"><img src="media/{{ad_img4}}" style="height:180px"><div style="height:8px"></div></div>
+  <div class="print dp" style="left:760px;top:1360px;width:120px;transform:rotate(-3deg);padding:8px 8px 0"><img src="media/{{ad_img5}}" style="height:180px"><div style="height:8px"></div></div>
+  <div class="mono dp" style="position:absolute;left:610px;top:1560px;font-size:18px;color:rgba(243,239,230,.8)">{{ad45}}</div>
+  <div id="dRule" class="rule" style="top:1690px;transform-origin:0 50%"></div>
+  <div class="serif" id="dLine" style="position:absolute;top:1720px;left:80px;font-size:92px;line-height:1;color:#fbf6ea">{{live_line}}</div>
+</div><div class="vig"></div><div class="grain"></div></div>
+
+
+<img id="s3bg" class="clip fill" data-start="12.3" data-duration="3.8" data-track-index="1" src="media/{{plate}}" style="filter:brightness(.55) saturate(.8)" />
+<div id="s3" class="clip" data-start="12.3" data-duration="3.8" data-track-index="2" style="position:absolute;inset:0;background:linear-gradient(0deg,rgba(8,23,27,0) 40%,rgba(5,10,12,.9) 100%),radial-gradient(900px 900px at 92% 0%,rgba(255,170,92,.22),transparent 60%)">
+  <div id="rule" class="rule" style="top:210px;left:80px;right:80px;background:rgba(243,239,230,.45);transform-origin:0 50%"></div>
+  <div id="labs" class="mono" style="position:absolute;top:240px;left:80px;right:80px;font-size:24px;color:rgba(243,239,230,.7);display:flex;justify-content:space-between"><span>Winning products</span><span>Creative</span><span>Ads</span></div>
+  <div id="logo" style="position:absolute;top:330px;left:74px;font-weight:600;font-size:176px;letter-spacing:-.06em;line-height:1;color:#fbf6ea">{{brand_name}}<span style="color:rgba(251,246,234,.5)">.{{brand_tld}}</span><span id="adot" style="display:inline-block;width:24px;height:24px;border-radius:50%;background:#ffb766;margin-left:14px;box-shadow:0 0 28px rgba(255,183,102,.8)"></span></div>
+  <div id="tag" class="serif" style="position:absolute;top:560px;left:80px;font-size:78px;color:rgba(251,246,234,.92)">{{tagline}}</div>
+  <div class="vig"></div><div class="grain"></div>
+</div>
+
+</div>
+<script>
+const tl=gsap.timeline({paused:true});
+// ---- native scene data (real Cupshe estimates; girls' product excluded) ----
+const DATA={{data_json}};
+const P=DATA.products.map(p=>[p.img,p.name,p.price,p.est,p.lo,p.hi,p.rot]);
+const K=n=>'$'+Math.round(n/1000)+'K';
+const g=document.getElementById('gridB');
+P.forEach((p,i)=>{const x=64+i*330,y=470+(i==1?40:0);
+ g.insertAdjacentHTML('beforeend',`<div class="print pb" style="left:${x}px;top:${y}px;width:310px;transform:rotate(${p[6]}deg);padding:11px 11px 0">
+  <div class="tape" style="width:96px;margin-left:-48px"></div><img src="media/${p[0]}" style="height:300px;object-position:center 28%">
+  <div class="tag" style="padding:12px 2px 16px"><div style="font-weight:600;font-size:20px;line-height:1.2;letter-spacing:-.02em;height:48px;overflow:hidden">${p[1]}</div>
+  <div class="serif" style="font-size:84px;line-height:1;margin-top:6px">${K(p[3])}</div><div class="mono" style="font-size:15px;color:rgba(20,24,28,.55);margin-top:2px">$${p[2].toFixed(2)} · per month, est.</div></div></div>`);});
+const rb=document.getElementById('rulerB'),RW=920;
+P.forEach((p,i)=>{rb.insertAdjacentHTML('beforeend',`<div style="position:relative;height:46px"><div style="position:absolute;left:0;top:21px;width:${RW}px;height:2px;background:rgba(243,239,230,.2)"></div>
+ <div class="rbar" style="position:absolute;top:15px;height:14px;border-radius:7px;background:rgba(255,183,102,.85);transform-origin:0 50%;left:${p[4]/60000*RW}px;width:${(p[5]-p[4])/60000*RW}px"></div>
+ <div class="rtick" style="position:absolute;top:8px;width:3px;height:28px;background:#fbf6ea;left:${p[3]/60000*RW}px"></div></div>`);});
+const rc=document.getElementById('rowsC'),mx=56435;
+P.forEach((p,i)=>{rc.insertAdjacentHTML('beforeend',`<div class="rowc" id="rowc${i}" style="display:flex;align-items:center;gap:26px;padding:34px 0;border-bottom:1px solid rgba(20,24,28,.12)">
+ <img src="media/${p[0]}" style="width:128px;height:128px;object-fit:cover;object-position:center 30%">
+ <div style="flex:1"><div style="font-weight:600;font-size:23px;letter-spacing:-.02em;line-height:1.2">${p[1].slice(0,34)}</div>
+  <div style="position:relative;height:30px;margin-top:12px"><div style="position:absolute;left:0;right:0;top:13px;height:3px;background:rgba(20,24,28,.15)"></div>
+   <div class="cbar" style="position:absolute;top:8px;height:13px;border-radius:7px;background:rgba(20,24,28,.55);transform-origin:0 50%;left:${p[4]/mx*100}%;width:${(p[5]-p[4])/mx*100}%"></div>
+   <div style="position:absolute;top:2px;width:3px;height:25px;background:#14181c;left:${p[3]/mx*100}%"></div></div></div>
+ <div style="text-align:right"><div class="serif cnum" style="font-size:54px;line-height:1">${K(p[3])}</div><div class="mono" style="font-size:15px;color:rgba(20,24,28,.5);margin-top:4px">${K(p[4])} — ${K(p[5])}</div><div style="font-size:15px;letter-spacing:4px;margin-top:4px">●●●</div></div></div>`);});
+// ---- native scenes: long dissolves, eased settles, no hard cuts ----
+const SC={A:0,B:2.9,C:6.1,D:9.0},SD={A:2.8,B:3.1,C:2.8,D:3.3},FI=.7,FO=.45;
+const E='power3.out',E2='power2.inOut';
+// dissolve: each scene fades in over the one before it and drifts out; incoming has a soft blur-to-sharp
+Object.keys(SC).forEach(k=>{const t=SC[k],d=SD[k],id='#s'+k,cam='#cam'+k,to=SC[k]+d-FO;
+  tl.fromTo(id,{opacity:0},{opacity:1,duration:FI,ease:'power2.out',immediateRender:false},t);
+  tl.to(id,{opacity:0,duration:FO,ease:'power2.in'},to);
+});
+// A: type the store, rule draws, prints settle upward
+const aTxt=document.getElementById('aTxt'),word=DATA.store,ac={n:0};
+tl.fromTo(ac,{n:0},{n:word.length,duration:.95,ease:'none',immediateRender:false,onUpdate:()=>{aTxt.textContent=word.slice(0,Math.round(ac.n));}},0.6);
+tl.fromTo('#aLab',{opacity:0,y:-16},{opacity:1,y:0,duration:.6,ease:E,immediateRender:false},0.4);
+tl.fromTo('#aRule',{scaleX:0},{scaleX:1,duration:.8,ease:'power3.inOut',immediateRender:false},1.5);
+tl.fromTo('#aSub',{opacity:0,x:-24},{opacity:1,x:0,duration:.6,ease:E,immediateRender:false},1.7);
+tl.fromTo('.pa',{y:260,opacity:0},{y:0,opacity:1,duration:.9,stagger:.18,ease:E,immediateRender:false},1.4);
+tl.fromTo('#camA',{scale:1.0,y:0},{scale:1.07,y:-20,duration:2.8,ease:'none',immediateRender:false},0.);
+// B
+tl.fromTo('#bHead .bw',{y:60,opacity:0},{y:0,opacity:1,duration:.7,stagger:.1,ease:E,immediateRender:false},3.25);
+tl.fromTo('.pb',{y:420,opacity:0},{y:0,opacity:1,duration:.95,stagger:.2,ease:E,immediateRender:false},3.7);
+tl.fromTo('.rbar',{scaleX:0},{scaleX:1,duration:.8,stagger:.15,ease:'power3.inOut',immediateRender:false},4.6);
+tl.fromTo('.rtick',{opacity:0},{opacity:1,duration:.4,stagger:.15,ease:E,immediateRender:false},5.);
+tl.fromTo('#bRule',{scaleX:0},{scaleX:1,duration:.7,ease:'power3.inOut',immediateRender:false},4.9);
+tl.fromTo('#bBig',{opacity:0,y:40},{opacity:1,y:0,duration:1.0,ease:E,immediateRender:false},5.05);
+tl.fromTo('#bFoot',{opacity:0},{opacity:1,duration:.6,immediateRender:false},5.6);
+tl.fromTo('#camB',{scale:1.0,y:0},{scale:1.06,y:-24,duration:3.1,ease:'none',immediateRender:false},2.9);
+// C
+tl.fromTo('#cHead .bw',{y:60,opacity:0},{y:0,opacity:1,duration:.7,stagger:.08,ease:E,immediateRender:false},6.45);
+tl.fromTo('#cardC',{y:700,rotation:-4},{y:0,rotation:-1,duration:1.1,ease:'power3.out',immediateRender:false},6.7);
+tl.fromTo('.rowc',{opacity:0,x:-50},{opacity:1,x:0,duration:.6,stagger:.15,ease:E,immediateRender:false},7.4);
+tl.fromTo('.cbar',{scaleX:0},{scaleX:1,duration:.8,stagger:.15,ease:'power3.inOut',immediateRender:false},7.6);
+tl.fromTo('#cCur',{x:140,y:420,opacity:0},{x:-30,y:-420,opacity:1,duration:1.0,ease:'power2.inOut',immediateRender:false},7.4);
+tl.fromTo('#cCur',{scale:1},{scale:.82,duration:.1,yoyo:true,repeat:1,immediateRender:false},8.45);
+tl.fromTo('#cRing',{opacity:.95,scale:.3},{opacity:0,scale:1.9,duration:.7,ease:'power2.out',immediateRender:false},22.);
+tl.fromTo('#rowc0',{backgroundColor:'rgba(255,183,102,0)'},{backgroundColor:'rgba(255,183,102,.28)',duration:.4,immediateRender:false},22.);
+tl.fromTo('#rowc0 .cnum',{scale:1},{scale:1.18,transformOrigin:'100% 50%',duration:.5,ease:'power3.out',immediateRender:false},22.);
+tl.fromTo('#camC',{scale:1.0,transformOrigin:'80% 60%'},{scale:1.1,duration:1.4,ease:E2,immediateRender:false},8.3);
+// D
+tl.fromTo('#dBig',{opacity:0,y:50},{opacity:1,y:0,duration:1.1,ease:E,immediateRender:false},9.45);
+tl.fromTo('#dP1',{y:140,opacity:0,scale:1.04},{y:0,opacity:1,scale:1,duration:1.0,ease:E,immediateRender:false},9.9);
+tl.fromTo('#dTag',{x:-120,opacity:0},{x:0,opacity:1,duration:.7,ease:E,immediateRender:false},24.);
+tl.fromTo('.dp:not(#dP1):not(#dTag)',{y:90,opacity:0},{y:0,opacity:1,duration:.8,stagger:.1,ease:E,immediateRender:false},10.3);
+tl.fromTo('#dRule',{scaleX:0},{scaleX:1,duration:.8,ease:'power3.inOut',immediateRender:false},11.2);
+tl.fromTo('#dLine',{opacity:0,y:30},{opacity:1,y:0,duration:.8,ease:E,immediateRender:false},11.35);
+tl.fromTo('#camD',{scale:1.0,transformOrigin:'30% 40%'},{scale:1.08,duration:3.6,ease:'none',immediateRender:false},9.);
+// END CARD: dissolves up out of the payoff footage, lamp-lit wordmark settles
+tl.fromTo('#s3bg',{scale:1.0},{scale:1.06,duration:3.8,ease:'none',immediateRender:false},12.3);
+tl.fromTo('#s3bg',{opacity:0},{opacity:1,duration:.9,ease:'power2.inOut',immediateRender:false},12.3);
+tl.fromTo('#s3',{opacity:0},{opacity:1,duration:.9,ease:'power2.inOut',immediateRender:false},12.3);
+tl.fromTo('#rule',{scaleX:0},{scaleX:1,duration:1.0,ease:'power3.inOut',immediateRender:false},12.9);
+tl.fromTo('#labs span',{opacity:0,y:14},{opacity:1,y:0,duration:.6,stagger:.18,ease:E,immediateRender:false},13.2);
+tl.fromTo('#logo',{opacity:0,y:30},{opacity:1,y:0,duration:1.1,ease:'power3.out',immediateRender:false},13.5);
+tl.fromTo('#adot',{scale:0},{scale:1,duration:.7,ease:'back.out(2)',immediateRender:false},14.4);
+tl.fromTo('#tag',{opacity:0,y:20},{opacity:1,y:0,duration:.9,ease:E,immediateRender:false},14.6);
+window.__timelines=window.__timelines||{};window.__timelines["main"]=tl;tl.seek(0);
+</script>
+</body></html>

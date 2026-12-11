@@ -1,0 +1,144 @@
+/* @kit-draft premium
+   =====================================================================
+   FX — the premium pages' polish, as one layer (draft, premium edition).
+
+   Lifted 2026-12-02 from the effects the brand's homepage and use-cases
+   pages actually ship (35 catalogued, the reusable ones here; file:line
+   in reports/2026-12-02-premium-fx.md). A foundry piece puts a class on
+   an element and the effect, its dark/light relighting, its hover gate
+   and its reduced-motion fallback come with it. Three fixes over the
+   originals: every hover effect is gated by (hover: hover), every effect
+   has a reduced-motion state, and no rule needs !important.
+
+   State hooks (set by the foundry hooks, never by hand):
+     [data-on]      the box has been seen (useOnce)
+     --i            item index, for stagger
+     --heat         0…1, a tile's share of the hottest value
+     --rx --ry      lean in deg; --gx --gy glare position (useTilt)
+     --j --aj       a peeked image's offset from the middle and |offset|
+   ===================================================================== */
+
+[data-style="premium"] {
+  /* motion tokens: the counts behind them are in the report */
+  --fx-out: cubic-bezier(.2, .8, .2, 1);      /* house default, 59 uses */
+  --fx-pen: cubic-bezier(.4, 0, .2, 1);       /* a line drawing itself */
+  --fx-spring: cubic-bezier(.3, 1.6, .4, 1);  /* dots, rings, a peek */
+  --fx-step: 45ms;                             /* stagger step */
+  --fx-fast: 160ms; --fx-base: 300ms; --fx-reveal: 700ms; --fx-draw: 1100ms;
+
+  /* relit values, dark first */
+  --fx-glare: color-mix(in srgb, var(--k-ink) 16%, transparent);
+  --fx-heat: 34%;
+  --fx-lit: 22%;
+  --fx-tile-base: var(--k-bg);
+  --fx-hover-shadow: 0 30px 50px -24px var(--k-bg), inset 0 0 0 1px var(--p-a16);
+  --fx-img-shadow: 0 16px 30px -12px var(--k-bg), 0 0 0 1px var(--p-a12);
+  --fx-sheen: color-mix(in srgb, var(--k-ink) 22%, transparent);
+  --fx-blur: blur(8px);
+  /* The marketing accent is a bright GREEN (owner, 2026-11-27, all marketing 2026-12-01): the homepage re-points the
+     dawn tokens from --k-positive (home-parts.module.css .green). Lit tiles, rises and lit lines take it; the brand
+     accent (blue) stays the ask. */
+  --k-dawn-spark: oklch(from var(--k-positive) 0.84 0.21 h);
+  --k-dawn-1: oklch(from var(--k-positive) 0.76 0.19 h);
+  --fx-hue: var(--k-dawn-spark);
+  --fx-up: var(--k-dawn-spark);
+  --fx-down: var(--k-negative);
+  --fx-line-glow: drop-shadow(0 0 8px color-mix(in srgb, var(--k-dawn-1) 55%, transparent));
+}
+[data-style="premium"][data-ground="light"],
+[data-style="premium"] [data-ground="light"] {
+  --fx-glare: color-mix(in srgb, var(--fx-hue) 7%, transparent);
+  --fx-heat: 7%;
+  --fx-lit: 9%;
+  --fx-tile-base: var(--k-paper);
+  --fx-hover-shadow: 0 2px 4px color-mix(in srgb, var(--k-ink) 4%, transparent), 0 32px 64px -24px color-mix(in srgb, var(--k-ink) 22%, transparent), inset 0 0 0 1px var(--p-a12);
+  --fx-img-shadow: 0 2px 4px color-mix(in srgb, var(--k-ink) 6%, transparent), 0 24px 44px -20px color-mix(in srgb, var(--k-ink) 28%, transparent), 0 0 0 1px var(--k-paper);
+  --fx-line-glow: none;
+  --fx-blur: blur(0);
+  /* bright green fails contrast on paper: rises and lit lines take the deeper positive */
+  --fx-hue: var(--k-positive);
+  --fx-up: var(--k-positive);
+}
+
+/* ---- 1 reveal: rise 16px once seen; pop: scale in. Stagger with --i ---- */
+.fx-rise { opacity: 0; transform: translateY(16px); transition: opacity 500ms ease calc(var(--i, 0) * var(--fx-step)), transform var(--fx-reveal) var(--fx-out) calc(var(--i, 0) * var(--fx-step)); }
+.fx-pop  { opacity: 0; transform: scale(.96); transition: opacity 600ms ease calc(var(--i, 0) * var(--fx-step)), transform var(--fx-reveal) var(--fx-out) calc(var(--i, 0) * var(--fx-step)); }
+.fx-blurup { opacity: 0; transform: translateY(8px); filter: var(--fx-blur); transition: opacity 520ms var(--fx-out), transform 520ms var(--fx-out), filter 520ms var(--fx-out); transition-delay: calc(var(--i, 0) * var(--fx-step)); }
+[data-on] .fx-rise, [data-on].fx-rise, [data-on] .fx-pop, [data-on].fx-pop, [data-on] .fx-blurup, [data-on].fx-blurup { opacity: 1; transform: none; filter: none; }
+
+/* ---- 2 heat tint: fill follows --heat (squared, so the top stands out); lit = accent tint ---- */
+.fx-heat { background: color-mix(in srgb, var(--k-ink) calc(3% + var(--heat, 0) * var(--heat, 0) * var(--fx-heat)), var(--fx-tile-base)); transition: background var(--fx-base); }
+@media (hover: hover) { .fx-heat:hover { background: color-mix(in srgb, var(--k-ink) calc(5% + var(--heat, 0) * var(--heat, 0) * var(--fx-heat)), var(--fx-tile-base)); } }
+.fx-heat[data-lit] { background: color-mix(in srgb, var(--fx-hue) var(--fx-lit), var(--fx-tile-base)); }
+
+/* ---- 3 tilt: lift 4px, lean to the hand, glare follows (useTilt sets the vars) ---- */
+.fx-tilt-stage { perspective: 1200px; }
+.fx-tilt { position: relative; transform-style: flat; }
+.fx-tilt::after { content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; opacity: 0; transition: opacity var(--fx-base);
+  background: radial-gradient(circle at var(--gx, 50%) var(--gy, 0%), var(--fx-glare), transparent 55%); }
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .fx-tilt:hover { transform: translateY(-4px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)) scale(1.015); transition: transform var(--fx-fast) ease-out, background var(--fx-base), box-shadow var(--fx-base); box-shadow: var(--fx-hover-shadow); z-index: 2; }
+  .fx-tilt:hover::after { opacity: 1; }
+}
+
+/* ---- 4 peek: real creatives fan out of a tile on hover, on a spring ---- */
+.fx-peek { position: absolute; left: 50%; bottom: 0; width: 0; height: 46%; pointer-events: none; }
+.fx-peek img { position: absolute; left: 0; bottom: 10px; width: var(--peek-w, 96px); height: calc(var(--peek-w, 96px) * 1.25); max-width: none; object-fit: cover; border-radius: 10px;
+  box-shadow: var(--fx-img-shadow); opacity: 0; transform: translate(-50%, 70%); transform-origin: 50% 120%;
+  transition: opacity 250ms, transform 650ms var(--fx-spring); transition-delay: calc((var(--j, 0) + 1) * 60ms); }
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  :hover > .fx-peek img, :hover > * > .fx-peek img { opacity: 1; transform: translate(calc(-50% + var(--j, 0) * 62%), calc(var(--aj, 0) * 8px)) rotate(calc(var(--j, 0) * 9deg)); }
+}
+@media (max-width: 720px) { .fx-peek { display: none; } }
+
+/* ---- 5 lines: pen draw once seen; retrace under the hand; glow on dark only ---- */
+.fx-draw { stroke-dasharray: 1; stroke-dashoffset: 1; transition: stroke-dashoffset var(--fx-draw) var(--fx-pen) calc(var(--i, 0) * var(--fx-step)); }
+[data-on] .fx-draw { stroke-dashoffset: 0; }
+/* A line with vector-effect: non-scaling-stroke can't use pathLength dashes (they come out dashed: WORKSHOP.md trap).
+   Wipe it in with a clip instead: fx-wipe on the <svg> or a <g>. */
+.fx-wipe { clip-path: inset(0 100% 0 0); transition: clip-path var(--fx-draw) var(--fx-pen) calc(var(--i, 0) * var(--fx-step)); }
+[data-on] .fx-wipe, [data-on].fx-wipe { clip-path: inset(0 0 0 0); }
+.fx-glow { filter: var(--fx-line-glow); }
+@keyframes fx-trace { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0 0 0 0); } }
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  :hover > .fx-trace, :hover > * > .fx-trace { animation: fx-trace 900ms var(--fx-pen); }
+}
+
+/* ---- 6 live dot: end cap springs in; sonar rings; breathing head ---- */
+.fx-cap { transform: scale(.4); opacity: 0; transform-box: fill-box; transform-origin: center; transition: transform 500ms var(--fx-spring) var(--cap-delay, 1200ms), opacity 200ms ease var(--cap-delay, 1200ms); }
+[data-on] .fx-cap { transform: none; opacity: 1; }
+@keyframes fx-sonar { from { transform: scale(1); opacity: .8; } to { transform: scale(5); opacity: 0; } }
+.fx-sonar { transform-box: fill-box; transform-origin: center; animation: fx-sonar 2.6s var(--fx-out) infinite; }
+.fx-sonar + .fx-sonar { animation-delay: 1.3s; }
+@keyframes fx-breathe { 0%, 100% { box-shadow: 0 0 0 6px color-mix(in srgb, currentColor 18%, transparent); } 50% { box-shadow: 0 0 0 12px color-mix(in srgb, currentColor 6%, transparent); } }
+.fx-breathe { animation: fx-breathe 2.4s ease-in-out infinite; }
+
+/* ---- 7 sheen: one diagonal highlight crosses a card once seen ---- */
+.fx-sheen { position: relative; overflow: hidden; }
+.fx-sheen::before { content: ""; position: absolute; inset: 0; pointer-events: none; transform: translateX(-120%);
+  background: linear-gradient(105deg, transparent 35%, var(--fx-sheen) 50%, transparent 65%); }
+@keyframes fx-sheen { to { transform: translateX(120%); } }
+[data-on] .fx-sheen::before, [data-on].fx-sheen::before { animation: fx-sheen 1.1s ease 300ms 1 both; }
+
+/* ---- 8 drift: a column or strip of creatives that never stops, slowly ---- */
+@keyframes fx-drift-y { from { transform: translateY(0); } to { transform: translateY(var(--drift, -640px)); } }
+@keyframes fx-drift-x { from { transform: translateX(0); } to { transform: translateX(var(--drift, -50%)); } }
+.fx-drift-y { animation: fx-drift-y var(--drift-s, 80s) linear infinite alternate; will-change: transform; }
+.fx-drift-x { animation: fx-drift-x var(--drift-s, 90s) linear infinite alternate; will-change: transform; }
+.fx-fade-x { mask-image: linear-gradient(90deg, transparent, #000 10%, #000 90%, transparent); }
+.fx-fade-y { mask-image: linear-gradient(180deg, #000 70%, transparent); }
+
+/* ---- 9 small affordances ---- */
+.fx-nudge { transition: transform 200ms var(--fx-out); }
+@media (hover: hover) { :hover > .fx-nudge { transform: translateX(3px); } }
+.fx-up { color: var(--fx-up); }
+.fx-down { color: var(--fx-down); }
+
+/* Reduced motion and ?still: the finished frame, nothing moving. */
+@media (prefers-reduced-motion: reduce) {
+  .fx-rise, .fx-pop, .fx-blurup, .fx-draw, .fx-cap, .fx-heat, .fx-wipe { transition: none; opacity: 1; transform: none; filter: none; stroke-dashoffset: 0; clip-path: none; }
+  .fx-sonar, .fx-breathe, .fx-drift-y, .fx-drift-x, .fx-sheen::before { animation: none; }
+  .fx-sonar { opacity: 0; }
+}
+[data-motion="none"] .fx-rise, [data-motion="none"] .fx-pop, [data-motion="none"] .fx-blurup, [data-motion="none"] .fx-draw, [data-motion="none"] .fx-cap, [data-motion="none"] .fx-wipe { transition: none; opacity: 1; transform: none; filter: none; stroke-dashoffset: 0; clip-path: none; }
+[data-motion="none"] .fx-sonar, [data-motion="none"] .fx-breathe, [data-motion="none"] .fx-drift-y, [data-motion="none"] .fx-drift-x, [data-motion="none"] .fx-sheen::before { animation: none; }

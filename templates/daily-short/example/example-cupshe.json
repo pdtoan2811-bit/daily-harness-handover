@@ -1,0 +1,11 @@
+{
+ "store":"cupshe.com","kicker":"Free store check","tagline":"Competitor intelligence for online stores.",
+ "plate":"plateC.jpg",
+ "products":[
+  {"img":"p1.jpg","name":"Tropical Palms Twist-Front High Waisted Bikini","price":9.90,"est":45148,"lo":36119,"hi":56435,"rot":-2},
+  {"img":"p3.jpg","name":"Peachy and Striped Gathered One Piece","price":13.60,"est":35663,"lo":28530,"hi":44578,"rot":1.6},
+  {"img":"p4.jpg","name":"Downy Rib V-Wire Bralette & Cheeky Bikini Set","price":29.99,"est":35069,"lo":28055,"hi":43836,"rot":-1.2}],
+ "ads":["a1.jpg","a2.jpg","a3.jpg","a4.jpg","a5.jpg"],
+ "ad_big":"1,960","ad_tag":"+395 new · 14 d","ad2":"753 copies","ad3":"133","ad45":"14 · 14",
+ "live_line":"1,945 ads live <span class=\"amber\">this fortnight.</span>"
+}

@@ -1,0 +1,17 @@
+{
+  "owner_name": "",
+  "niche": "",
+  "audience": "",
+  "language": "en",
+  "channels": ["tiktok"],
+  "level": 0,
+  "brand": {"name": "Acme", "domain": "acme.example", "say_as": "AK-mee"},
+  "providers": {"higgsfield": false, "gemini": false, "elevenlabs": false, "agy": false},
+  "spend_cap_credits": 0,
+  "limits": {"avg": 2.5, "max_shot": 4.0, "group_max": 15.0, "insert_min": 0.25, "wps": 2.7, "first_max": 1.5},
+  "motion": "calm",
+  "look": {"refs": [], "palette": [], "notes": ""},
+  "voice": {"tone": "", "do": [], "dont": []},
+  "no_go": ["minors", "unsourced numbers"],
+  "updated": ""
+}

@@ -1,0 +1,1827 @@
+diff --git a/FORK.md b/FORK.md
+new file mode 100644
+index 000000000..b611f779c
+--- /dev/null
++++ b/FORK.md
+@@ -0,0 +1,51 @@
++# Comment-mode fork of Hyperframes Studio (from v0.8.147)
++
++**Comments in the Studio, delivered to a Inbox chat — selection first.** Select something on the canvas the normal way,
++then **C** — or right-click → **Comment…**, or the Design panel's _Comment on this element_ (Hyperframes' own "Ask agent"
++box, which with Inbox connected adds a comment carrying the element's source markup instead of copying a prompt).
++With nothing selected, **C** (or _Comment_ in the header) arms click-anywhere mode: click anything in
++the video: playback stops, a numbered pin drops on that spot at that moment, and a note opens — type, **↵** to save,
++click the next thing for the next note. **⌘↵** (or _Send to Inbox_ in the tray, bottom-right of the preview) sends every
++open note as ONE turn to the chat that opened the Studio: moment, scene/beat id, the element, the spot, and a full frame
++at that moment. Pins show around their own moment and as flags on the timeline ruler (click → jump there, note open).
++The tray's dot and status line follow the chat (green idle · amber working · its first reply line).
++
++- client: `packages/studio/src/components/comments/` (store, layer, tray, ruler markers, header button, keys) + small
++  hooks in `StudioHeader`, `PreviewOverlays`, `TimelineRuler`, `appHotkeysDispatch`, `SystemIcons`, `studioShortcuts`
++- server: `packages/studio-server/src/routes/inbox.ts` — `/api/inbox/status`, `/api/inbox/send`; forwards to the
++  dashboard (`/api/fs/paste` for frames, `/api/agent/send` with `key: live:<session>`), so the browser never needs CORS
++  and it works the same over your LAN/VPN
++- bound by env at launch: `INBOX_SESSION`, `INBOX_CWD`, `INBOX_URL`, `INBOX_LABEL`, `INBOX_FOLLOWUP`
++  (Video Studio sets them: `npm run studio:hf <slug>`)
++- rebuild after edits: `bun run --filter @hyperframes/studio-server build && bun run --filter @hyperframes/studio build && bun run --filter @hyperframes/cli build`
++- run: `node packages/cli/bin/hyperframes.mjs preview --background --no-open --port 3002` from a project dir
++
++## Motion links (2026-10-12)
++
++**Front door, simplified** (after "I just want to view pitch and motion page, don't need to list"): the menu is now
++page links only: **Moves**, **Pitches**, and, when something is selected, **This move** and **Pitch alternatives**.
++Lists live on the pages. The earlier version, kept for the record: the header now has a **Motion** button next
++to Comment. It reads "Motion · <move>" when the selection plays one, and "· N" counts the pitches waiting for a pick.
++It opens a menu with three groups:
++
++- the selection: Open move, Pitch alternatives;
++- the open pitches;
++- every kit move, plus "All moves in Kit Studio".
++
++The Design panel also shows a **Motion · design kit** card for a selected move. Lists come from
++`GET /api/inbox/motion`, which forwards to Kit Studio's `/api/motion-pitch/list`. The menu is portaled, because the
++header's segmented group clips anything that hangs below it. Code: `comments/MotionButton.tsx`, `comments/MotionCard.tsx`.
++
++The right-click menu has the same two items. Right-click a selected element on the canvas to reach the design kit's motion pages in Kit Studio (:4323). They open
++on the same host, so the links work over your LAN/VPN on the phone too.
++
++- **Open move · <id>** appears when the element plays a kit move (`[data-move]`). It opens `/moves/<id>` with this
++  moment in the query, and that page's trail links back here at the same second.
++- **Pitch alternatives…** (or **Pitch a motion for this…**) goes to `POST /api/inbox/pitch`. This server forwards it
++  to Kit Studio's `/api/motion-pitch/new`, adding its bound Inbox session and the moment. Kit Studio then either
++  opens the move's open pitch or creates one and hands "write the versions" to that chat. The new tab is opened inside
++  the click, then pointed at the pitch, so popup blockers don't stop it.
++- `GET /api/inbox/where?projectId` returns the episode folder. The project id is whatever `$PWD` the Studio
++  was started in. Video Studio's launcher sets it to the video's folder.
++- The code is in `packages/studio/src/components/comments/motionLinks.ts` and the `CanvasContextMenu.tsx` items.
++  `INBOX_KIT_URL` overrides where Kit Studio is.
+diff --git a/packages/studio-server/src/createStudioApi.ts b/packages/studio-server/src/createStudioApi.ts
+index 3ca2db4d9..04d7744f8 100644
+--- a/packages/studio-server/src/createStudioApi.ts
++++ b/packages/studio-server/src/createStudioApi.ts
+@@ -17,6 +17,7 @@ import { registerSelectionRoutes } from "./routes/selection.js";
+ import { registerMediaRoutes } from "./routes/media.js";
+ import { registerGlobalAssetRoutes } from "./routes/globalAssets.js";
+ import { registerHistoryRoutes } from "./routes/history.js";
++import { registerInboxRoutes } from "./routes/inbox.js";
+ import { replaceWithProjectDirMissing } from "./helpers/projectDirMissing.js";
+ import { folderGone, isProjectRootMissing } from "./helpers/safePath.js";
+ 
+@@ -71,6 +72,7 @@ export function createStudioApi(adapter: StudioApiAdapter): Hono {
+   registerThumbnailRoutes(api, adapter);
+   registerImageThumbnailRoutes(api, adapter);
+   registerSelectionRoutes(api, adapter);
++  registerInboxRoutes(api, adapter);
+   registerMediaRoutes(api, adapter);
+   registerWaveformRoutes(api, adapter);
+   registerFreezeFrameRoutes(api, adapter);
+diff --git a/packages/studio-server/src/routes/inbox.ts b/packages/studio-server/src/routes/inbox.ts
+new file mode 100644
+index 000000000..03a7cc7bb
+--- /dev/null
++++ b/packages/studio-server/src/routes/inbox.ts
+@@ -0,0 +1,242 @@
++import type { Hono } from "hono";
++import type { StudioApiAdapter } from "../types.js";
++
++/**
++ * Inbox bridge (fork-only): Studio comments go straight into the Inbox Dashboard chat session that opened the
++ * Studio. The browser only ever talks to its own Studio; this server forwards to the dashboard on the same machine,
++ * so there is no CORS and the Studio works the same from a phone over your LAN/VPN.
++ *
++ * Bound by env at launch (the launcher reads them from the session that starts the preview):
++ *   INBOX_SESSION   the Claude session id to deliver to          (required — no binding, no Send)
++ *   INBOX_CWD       that session's folder                         (required by the dashboard's send API)
++ *   INBOX_URL       the dashboard                                 (default http://127.0.0.1:3000)
++ *   INBOX_LABEL     what the Studio calls the session             (default "Inbox")
++ *   INBOX_FOLLOWUP  a paragraph appended to every batch — e.g. how that project triages feedback
++ *
++ * GET  /inbox/status → { bound, label, busy, activity, lastReply, kitPort }
++ * POST /inbox/send   { projectId, notes: InboxNote[] } → { ok, delivered, queued }
++ * GET  /inbox/where?projectId → { episode }    the project's folder name (the id is whatever $PWD the Studio started in — usually the folder)
++ * POST /inbox/pitch  { projectId, from?, kind, time, beat?, word? } → Kit Studio's /api/motion-pitch/new, with this
++ *      Studio's session and the moment, so "Pitch alternatives" on a selected word lands as a pitch + a turn in the chat.
++ *
++ * INBOX_KIT_URL  Kit Studio, where moves and motion pitches live (default http://127.0.0.1:4323)
++ */
++interface InboxNote {
++  n: number;
++  time: number;
++  note: string;
++  beat?: string | null;
++  element?: { label?: string; selector?: string; text?: string; tag?: string } | null;
++  point?: { x: number; y: number } | null;
++  context?: string;
++}
++
++const env = () => ({
++  session: process.env.INBOX_SESSION ?? "",
++  cwd: process.env.INBOX_CWD ?? "",
++  url: (process.env.INBOX_URL ?? "http://127.0.0.1:3000").replace(/\/$/, ""),
++  label: process.env.INBOX_LABEL ?? "Inbox",
++  followup: process.env.INBOX_FOLLOWUP ?? "",
++  kit: (process.env.INBOX_KIT_URL ?? "http://127.0.0.1:4323").replace(/\/$/, ""),
++});
++
++const CIRCLED = "①②③④⑤⑥⑦⑧⑨⑩⑪⑫⑬⑭⑮⑯⑰⑱⑲⑳";
++const num = (n: number) => CIRCLED[n - 1] ?? `(${n})`;
++const clock = (t: number) => `${Math.floor(t / 60)}:${(t % 60).toFixed(1).padStart(4, "0")}`;
++
++async function sessionActivity(): Promise<{
++  busy: boolean;
++  activity: string | null;
++  lastReply: string | null;
++} | null> {
++  const { session, url } = env();
++  try {
++    const r = await fetch(`${url}/api/agent/live`, { signal: AbortSignal.timeout(2500) });
++    const d = (await r.json()) as {
++      activity?: Record<string, { busy?: boolean; label?: string; ended?: { text?: string } }>;
++    };
++    const a = d.activity?.[session];
++    if (!a) return { busy: false, activity: null, lastReply: null };
++    return {
++      busy: !!a.busy,
++      activity: a.busy ? (a.label ?? "working") : null,
++      lastReply: a.ended?.text?.split("\n").find((l) => l.trim()) ?? null,
++    };
++  } catch {
++    return null; // dashboard unreachable
++  }
++}
++
++export function registerInboxRoutes(api: Hono, adapter: StudioApiAdapter): void {
++  // Fork-only Inbox/motion glue (FORK.md): refactor if it ever goes upstream.
++  // fallow-ignore-next-line complexity
++  api.get("/inbox/status", async (c) => {
++    const { session, cwd, label } = env();
++    if (!session || !cwd)
++      return c.json({
++        bound: false,
++        label: null,
++        busy: false,
++        activity: null,
++        lastReply: null,
++        reachable: true,
++      });
++    const a = await sessionActivity();
++    return c.json({
++      bound: true,
++      label,
++      reachable: !!a,
++      busy: a?.busy ?? false,
++      activity: a?.activity ?? null,
++      lastReply: a?.lastReply ?? null,
++      kitPort: Number(new URL(env().kit).port) || 4323,
++    });
++  });
++
++  api.get("/inbox/where", async (c) => {
++    const id = c.req.query("projectId") ?? "";
++    const project = id ? await adapter.resolveProject(id) : null;
++    return c.json({
++      episode: project ? project.dir.split("/").filter(Boolean).pop() : null,
++      kitPort: Number(new URL(env().kit).port) || 4323,
++    });
++  });
++
++  api.post("/inbox/pitch", async (c) => {
++    const { session, cwd, kit } = env();
++    let b: {
++      projectId?: string;
++      from?: string;
++      kind?: string;
++      time?: number;
++      beat?: string;
++      word?: string;
++      ask?: string;
++    };
++    try {
++      b = await c.req.json();
++    } catch {
++      return c.json({ error: "invalid json" }, 400);
++    }
++    const project = b.projectId ? await adapter.resolveProject(b.projectId) : null;
++    const origin = {
++      app: "hyperframes",
++      episode: project?.dir.split("/").filter(Boolean).pop(),
++      port: Number(new URL(c.req.url).port) || 80,
++      project: project?.id ?? b.projectId,
++      time: b.time ?? 0,
++      beat: b.beat,
++      word: b.word,
++    };
++    try {
++      const r = await fetch(`${kit}/api/motion-pitch/new`, {
++        method: "POST",
++        headers: { "content-type": "application/json" },
++        body: JSON.stringify({ from: b.from, kind: b.kind, ask: b.ask, origin, session, cwd }),
++      });
++      return c.json(await r.json(), r.status as 200);
++    } catch {
++      return c.json(
++        {
++          error: `Kit Studio isn't running at ${kit} (cd design-kit && NODE_ENV= PORT= npm run studio)`,
++        },
++        502,
++      );
++    }
++  });
++
++  // Fork-only Inbox/motion glue (FORK.md): refactor if it ever goes upstream.
++
++  // fallow-ignore-next-line complexity
++  api.post("/inbox/send", async (c) => {
++    const { session, cwd, url, label, followup } = env();
++    if (!session || !cwd)
++      return c.json(
++        {
++          error:
++            "This Studio isn't connected to a Inbox chat. Open it from a chat (npm run studio:hf).",
++        },
++        409,
++      );
++    let body: { projectId?: string; notes?: InboxNote[] };
++    try {
++      body = await c.req.json();
++    } catch {
++      return c.json({ error: "invalid json" }, 400);
++    }
++    const notes = (body.notes ?? []).filter((n) => typeof n?.time === "number");
++    if (!notes.length) return c.json({ error: "no notes" }, 400);
++    const project = body.projectId ? await adapter.resolveProject(body.projectId) : null;
++    const self = `http://127.0.0.1:${new URL(c.req.url).port || "80"}`; // this Studio, whatever host the browser used
++
++    // one frame per note, at its moment — rendered by this Studio, stored by the dashboard (the path is the payload)
++    const frames = await Promise.all(
++      notes.map(async (n) => {
++        if (!project) return null;
++        try {
++          // over loopback HTTP, as a browser would: the thumbnail renderer builds its page URL from the request origin
++          const res = await fetch(
++            `${self}/api/projects/${encodeURIComponent(project.id)}/thumbnail/index.html?t=${n.time.toFixed(3)}&format=jpeg&output=source`,
++          );
++          if (!res.ok) return null;
++          const up = await fetch(`${url}/api/fs/paste`, {
++            method: "POST",
++            headers: { "content-type": "image/jpeg" },
++            body: await res.arrayBuffer(),
++          });
++          const d = (await up.json()) as { path?: string };
++          return typeof d.path === "string" ? d.path : null;
++        } catch {
++          return null;
++        }
++      }),
++    );
++
++    const name = project ? project.dir.split("/").filter(Boolean).pop() : body.projectId; // the folder: the id can be a parent package's name
++    const lines = [
++      `[Studio comments] ${name ?? "composition"} · Hyperframes Studio · ${notes.length} note${notes.length > 1 ? "s" : ""}`,
++    ];
++    if (project) lines.push(`project: ${project.dir}`);
++    // Fork-only Inbox/motion glue (FORK.md): refactor if it ever goes upstream.
++    // fallow-ignore-next-line complexity
++    notes.forEach((n, i) => {
++      const where = [clock(n.time), n.beat ? `beat ${n.beat}` : null].filter(Boolean).join(" · ");
++      const el = n.element
++        ? [
++            n.element.label || n.element.tag,
++            n.element.text ? `"${n.element.text.slice(0, 80)}"` : null,
++            n.element.selector ? `\`${n.element.selector}\`` : null,
++          ]
++            .filter(Boolean)
++            .join(" ")
++        : "the whole frame";
++      lines.push(
++        "",
++        `${num(n.n)} ${where} — "${n.note.trim() || "look at this"}"`,
++        `   on ${el}${n.point ? ` · at (${Math.round(n.point.x)}, ${Math.round(n.point.y)})` : ""}`,
++      );
++      if (n.context)
++        lines.push(`   source: ${n.context.replace(/\s+/g, " ").trim().slice(0, 400)}`);
++      if (frames[i]) lines.push(`   ${frames[i]}`);
++    });
++    if (followup) lines.push("", followup);
++    const message = lines.join("\n");
++
++    const a = await sessionActivity();
++    if (!a) return c.json({ error: `Can't reach Inbox at ${url}.` }, 502);
++    // a session mid-turn takes it as a queued message (no resume), exactly like the dashboard's own queue
++    const r = await fetch(`${url}/api/agent/send`, {
++      method: "POST",
++      headers: { "content-type": "application/json" },
++      body: JSON.stringify({
++        key: `live:${session}`,
++        cwd,
++        message,
++        ...(a.busy ? {} : { resume: session }),
++      }),
++    });
++    const d = (await r.json().catch(() => ({}))) as { ok?: boolean; error?: string };
++    if (!r.ok || !d.ok) return c.json({ error: d.error ?? `Inbox answered ${r.status}` }, 502);
++    return c.json({ ok: true, delivered: notes.length, queued: a.busy, label });
++  });
++}
+diff --git a/packages/studio-server/src/routes/thumbnail.ts b/packages/studio-server/src/routes/thumbnail.ts
+index 41dd36410..03c4261c2 100644
+--- a/packages/studio-server/src/routes/thumbnail.ts
++++ b/packages/studio-server/src/routes/thumbnail.ts
+@@ -183,7 +183,12 @@ export function registerThumbnailRoutes(api: Hono, adapter: StudioApiAdapter): v
+     const motion = manifestKey(join(project.dir, STUDIO_MOTION_PATH));
+     sourceMtime = Math.max(sourceMtime, manualEdits.mtimeMs, motion.mtimeMs);
+ 
+-    const projectUrl = `http://${c.req.header("host")}/api/projects/${encodeURIComponent(project.id)}`;
++    // fork: render against loopback on the same port, never the browser's Host. Over `tailscale serve` the Host is
++    // <mac>.ts.net:<port> — Tailscale's HTTPS listener — so the capture browser screenshotted "Client sent an HTTP
++    // request to an HTTPS server" and cached it as the frame (every remote thumbnail and Inbox comment frame).
++    const hostPort = (c.req.header("host") ?? "").match(/:(\d+)$/)?.[1];
++    const captureHost = hostPort ? `127.0.0.1:${hostPort}` : c.req.header("host");
++    const projectUrl = `http://${captureHost}/api/projects/${encodeURIComponent(project.id)}`;
+     const previewPath =
+       compPath === "index.html"
+         ? `${projectUrl}/preview`
+diff --git a/packages/studio/src/components/AskAgentModal.tsx b/packages/studio/src/components/AskAgentModal.tsx
+index f29a11c45..d538c5fcc 100644
+--- a/packages/studio/src/components/AskAgentModal.tsx
++++ b/packages/studio/src/components/AskAgentModal.tsx
+@@ -1,3 +1,4 @@
++import { useCommentStore } from "./comments/commentStore";
+ import { useState, useRef, type CSSProperties } from "react";
+ import { useMountEffect } from "../hooks/useMountEffect";
+ import { type AgentModalAnchorPoint, clampNumber } from "../utils/studioHelpers";
+@@ -40,6 +41,7 @@ export function AskAgentModal({
+   onSubmit,
+   onClose,
+ }: AskAgentModalProps) {
++  const bound = useCommentStore((st) => st.bound); // fork: Inbox connected → this box adds a comment
+   const [value, setValue] = useState("");
+   const inputRef = useRef<HTMLTextAreaElement>(null);
+   const containerRef = useRef<HTMLDivElement>(null);
+@@ -75,7 +77,7 @@ export function AskAgentModal({
+         ref={containerRef}
+         role="dialog"
+         aria-modal="true"
+-        aria-label="Copy prompt to AI agent"
++        aria-label={bound ? "Comment for Inbox" : "Copy prompt to AI agent"}
+         tabIndex={-1}
+         className={`w-[480px] rounded-2xl border border-neutral-800 bg-neutral-950 shadow-2xl outline-hidden ${
+           anchorPoint ? "fixed" : ""
+@@ -85,7 +87,9 @@ export function AskAgentModal({
+       >
+         <div className="flex items-center justify-between px-5 py-4 border-b border-neutral-800/60">
+           <div>
+-            <h3 className="text-sm font-medium text-neutral-200">Copy prompt to AI agent</h3>
++            <h3 className="text-sm font-medium text-neutral-200">
++              {bound ? "Comment for Inbox" : "Copy prompt to AI agent"}
++            </h3>
+             <p className="text-xs text-neutral-500 mt-0.5">
+               {selectionLabel.length > 50 ? `${selectionLabel.slice(0, 49)}…` : selectionLabel}
+             </p>
+@@ -135,14 +139,14 @@ export function AskAgentModal({
+         </div>
+         <div className="flex items-center justify-between px-5 py-3 border-t border-neutral-800/60">
+           <span className="text-[11px] text-neutral-600">
+-            {navigator.platform.includes("Mac") ? "⌘" : "Ctrl"}+Enter to copy
++            {navigator.platform.includes("Mac") ? "⌘" : "Ctrl"}+Enter to {bound ? "add" : "copy"}
+           </span>
+           <button
+             className="px-4 py-1.5 rounded-lg bg-accent text-xs font-medium text-on-accent hover:bg-accent-hover disabled:opacity-40 disabled:cursor-not-allowed"
+             disabled={!value.trim()}
+             onClick={handleSubmit}
+           >
+-            Copy prompt
++            {bound ? "Add comment" : "Copy prompt"}
+           </button>
+         </div>
+       </div>
+diff --git a/packages/studio/src/components/StudioHeader.tsx b/packages/studio/src/components/StudioHeader.tsx
+index b452e6178..840dc016d 100644
+--- a/packages/studio/src/components/StudioHeader.tsx
++++ b/packages/studio/src/components/StudioHeader.tsx
+@@ -6,6 +6,8 @@ import { trackStudioEvent } from "../utils/studioTelemetry";
+ import { Button, buttonBase, buttonSizes, buttonVariants, cn, Tooltip } from "./ui";
+ import { Dock } from "./dock/Dock";
+ import { InspectorIcon } from "./icons/InspectorIcon";
++import { CommentButton } from "./comments/CommentButton";
++import { MotionButton } from "./comments/MotionButton";
+ import { OpenInDesktopButton } from "./OpenInDesktopButton";
+ import { HyperframesLogo } from "./ui/HyperframesLogo";
+ import { ShowThemeToggle, ThemeToggle } from "./ThemeToggle";
+@@ -149,6 +151,8 @@ export const StudioHeader = memo(function StudioHeader({
+               Inspector
+             </Button>
+           </Tooltip>
++          <CommentButton />
++          <MotionButton />
+         </div>
+         {showThemeToggle && <ThemeToggle />}
+         <Dock.WindowMenu />
+diff --git a/packages/studio/src/components/comments/CommentButton.tsx b/packages/studio/src/components/comments/CommentButton.tsx
+new file mode 100644
+index 000000000..704c68bf5
+--- /dev/null
++++ b/packages/studio/src/components/comments/CommentButton.tsx
+@@ -0,0 +1,29 @@
++import { Comment } from "../../icons/SystemIcons";
++import { Button, cn, Tooltip } from "../ui";
++import { useCommentStore } from "./commentStore";
++
++/** Header toggle for comment mode (C). Styled like Inspector, its neighbour in the segmented group. */
++export function CommentButton() {
++  const active = useCommentStore((s) => s.active);
++  const open = useCommentStore((s) => s.comments.filter((c) => c.state === "open").length);
++  return (
++    <Tooltip
++      label={active ? "Stop commenting (C)" : "Comment on the video — sent to Inbox (C)"}
++      side="bottom"
++    >
++      <Button
++        variant="ghost"
++        aria-label="Comment"
++        aria-pressed={active}
++        className={cn(
++          "h-full rounded-none",
++          active && "bg-on text-accent-ink enabled:hover:bg-on-hover enabled:hover:text-accent-ink",
++        )}
++        icon={<Comment size={16} />}
++        onClick={() => useCommentStore.getState().setActive(!active)}
++      >
++        Comment{open ? ` · ${open}` : ""}
++      </Button>
++    </Tooltip>
++  );
++}
+diff --git a/packages/studio/src/components/comments/CommentLayer.tsx b/packages/studio/src/components/comments/CommentLayer.tsx
+new file mode 100644
+index 000000000..1006de362
+--- /dev/null
++++ b/packages/studio/src/components/comments/CommentLayer.tsx
+@@ -0,0 +1,238 @@
++import { useEffect, useRef, useState, type MouseEvent as ReactMouseEvent } from "react";
++import { usePreviewOverlayContext } from "../editor/PreviewOverlayProvider";
++import { useStudioShellContext } from "../../contexts/StudioContext";
++import { useDomEditSelectionContext } from "../../contexts/DomEditContext";
++import { useLivePlayheadTime } from "../../hooks/useLivePlayheadTime";
++import { liveTime, usePlayerStore } from "../../player/store/playerStore";
++import { pauseStudioPreviewPlayback } from "../../utils/studioPreviewHelpers";
++import { namedAncestor } from "./commentOnSelection";
++import { useCommentStore, type StudioComment } from "./commentStore";
++import { sendComments } from "./sendComments";
++
++/** a pin shows around its own moment (and always while its note is open) */
++const NEAR_S = 1.25;
++type Box = { x: number; y: number; w: number; h: number };
++type Hit = {
++  el: HTMLElement;
++  box: Box;
++  beat: string | null;
++  element: NonNullable<StudioComment["element"]>;
++};
++
++const SKIP = new Set(["HTML", "BODY", "CANVAS", "AUDIO", "SCRIPT"]);
++// Fork-only Inbox/motion glue (FORK.md): refactor if it ever goes upstream.
++// fallow-ignore-next-line complexity
++function hitTest(iframe: HTMLIFrameElement | null, x: number, y: number): Hit | null {
++  const doc = iframe?.contentDocument;
++  if (!doc) return null;
++  const el = doc
++    .elementsFromPoint(x, y)
++    .find(
++      (e): e is HTMLElement =>
++        e instanceof (doc.defaultView?.HTMLElement ?? HTMLElement) &&
++        !SKIP.has(e.tagName) &&
++        !e.hasAttribute("data-composition-id"),
++    );
++  if (!el) return null;
++  const r = el.getBoundingClientRect();
++  const scene = el.closest<HTMLElement>("[data-start][id]:not([data-composition-id])");
++  // a readable name: the nearest class longer than a letter or two ("said", "card", "news-hl"), else the tag
++  const named = namedAncestor(el);
++  const cls = [...(named ?? el).classList].filter((c) => c.length > 2 && c !== "clip").slice(0, 2);
++  const tag = el.tagName.toLowerCase();
++  const nt = (named ?? el).tagName.toLowerCase();
++  const selector = `${scene ? `#${scene.id} ` : ""}${nt}${cls.map((c) => `.${c}`).join("")}`;
++  const text = (el.innerText || el.getAttribute("alt") || "")
++    .replace(/\s+/g, " ")
++    .trim()
++    .slice(0, 120);
++  return {
++    el,
++    box: { x: r.left, y: r.top, w: r.width, h: r.height },
++    beat: scene?.id ?? null,
++    element: { label: cls[0] ?? tag, selector, text, tag },
++  };
++}
++
++export function CommentLayer() {
++  const { state } = usePreviewOverlayContext();
++  const { previewIframeRef, showToast, projectId } = useStudioShellContext();
++  useEffect(() => {
++    useCommentStore.getState().bind(projectId);
++  }, [projectId]);
++  // keep the comment tools linked to the live iframe and the canvas selection (C / right-click / Ask agent use them)
++  const { domEditSelection } = useDomEditSelectionContext();
++  useEffect(() => {
++    useCommentStore
++      .getState()
++      .setLinks({ iframe: previewIframeRef.current, selection: domEditSelection ?? null });
++  });
++  const rect = state.compositionRect;
++  const active = useCommentStore((s) => s.active);
++  const comments = useCommentStore((s) => s.comments);
++  const editing = useCommentStore((s) => s.editing);
++  const now = useLivePlayheadTime();
++  const [hover, setHover] = useState<Box | null>(null);
++  const layerRef = useRef<HTMLDivElement | null>(null);
++  if (!rect) return null;
++
++  const toComp = (e: ReactMouseEvent) => {
++    const r = layerRef.current!.getBoundingClientRect();
++    return {
++      x: (e.clientX - r.left - rect.left) / rect.scaleX,
++      y: (e.clientY - r.top - rect.top) / rect.scaleY,
++    };
++  };
++  const onMove = (e: ReactMouseEvent) => {
++    const p = toComp(e);
++    setHover(hitTest(previewIframeRef.current, p.x, p.y)?.box ?? null);
++  };
++  // Fork-only Inbox/motion glue (FORK.md): refactor if it ever goes upstream.
++  // fallow-ignore-next-line complexity
++  const onClick = (e: ReactMouseEvent) => {
++    e.preventDefault();
++    e.stopPropagation();
++    const p = toComp(e);
++    if (p.x < 0 || p.y < 0 || p.x > rect.width / rect.scaleX || p.y > rect.height / rect.scaleY)
++      return;
++    // the note is about THIS frame: stop the film where he clicked
++    const paused = pauseStudioPreviewPlayback(previewIframeRef.current);
++    const store = usePlayerStore.getState();
++    store.setIsPlaying(false);
++    const time = paused ?? liveTime.latest() ?? store.currentTime;
++    if (paused != null) {
++      store.setCurrentTime(paused);
++      liveTime.notify(paused);
++    }
++    const hit = hitTest(previewIframeRef.current, p.x, p.y);
++    useCommentStore
++      .getState()
++      .add({ time, x: p.x, y: p.y, beat: hit?.beat ?? null, element: hit?.element ?? null });
++  };
++  const at = (x: number, y: number) => ({
++    left: rect.left + x * rect.scaleX,
++    top: rect.top + y * rect.scaleY,
++  });
++  const visible = comments.filter((c) => c.id === editing || Math.abs(c.time - now) <= NEAR_S);
++
++  return (
++    <div
++      ref={layerRef}
++      className={
++        active
++          ? "pointer-events-auto absolute inset-0 z-50 cursor-crosshair"
++          : "pointer-events-none absolute inset-0 z-50"
++      }
++      onMouseMove={active ? onMove : undefined}
++      onMouseLeave={() => setHover(null)}
++      onMouseDown={active ? onClick : undefined}
++    >
++      {active && hover && (
++        <div
++          className="pointer-events-none absolute rounded-sm border-2 border-accent bg-accent/10 shadow-[0_0_0_1px_rgba(0,0,0,0.35)]"
++          style={{
++            ...at(hover.x, hover.y),
++            width: hover.w * rect.scaleX,
++            height: hover.h * rect.scaleY,
++          }}
++        />
++      )}
++      {visible.map((c) => (
++        <CommentPin
++          key={c.id}
++          c={c}
++          pos={at(c.x, c.y)}
++          open={c.id === editing}
++          flip={c.x * rect.scaleX > rect.width * 0.55}
++          onSendResult={showToast}
++        />
++      ))}
++    </div>
++  );
++}
++
++function CommentPin({
++  c,
++  pos,
++  open,
++  flip,
++  onSendResult,
++}: {
++  c: StudioComment;
++  pos: { left: number; top: number };
++  open: boolean;
++  flip: boolean;
++  onSendResult: (m: string, tone?: "error" | "info") => void;
++}) {
++  const ref = useRef<HTMLTextAreaElement | null>(null);
++  useEffect(() => {
++    if (open) ref.current?.focus();
++  }, [open]);
++  const sent = c.state === "sent";
++  return (
++    <div
++      className="pointer-events-auto absolute"
++      style={{ left: pos.left, top: pos.top }}
++      onMouseDown={(e) => e.stopPropagation()}
++    >
++      <button
++        type="button"
++        onClick={() => useCommentStore.getState().edit(open ? null : c.id)}
++        className={`-translate-x-1/2 -translate-y-1/2 flex h-6 min-w-6 items-center justify-center rounded-full rounded-bl-none px-1.5 text-2xs font-semibold shadow-lg ring-2 ring-white/90 transition-transform hover:scale-110 ${sent ? "bg-neutral-500 text-white" : "bg-accent text-on-accent"}`}
++        aria-label={`Note ${c.n}`}
++      >
++        {sent ? "✓" : c.n}
++      </button>
++      {open && (
++        <div
++          className={`absolute top-3 w-64 rounded-lg border border-border-strong bg-bg-2 p-2 shadow-2xl ${flip ? "right-4" : "left-4"}`}
++        >
++          <textarea
++            ref={ref}
++            value={c.note}
++            rows={3}
++            placeholder="What should change here?"
++            onChange={(e) => useCommentStore.getState().update(c.id, e.target.value)}
++            onKeyDown={(e) => {
++              e.stopPropagation();
++              if (e.key === "Enter" && (e.metaKey || e.ctrlKey)) {
++                e.preventDefault();
++                void sendComments().then((r) => onSendResult(r.message, r.ok ? "info" : "error"));
++                return;
++              }
++              if (e.key === "Enter" && !e.shiftKey) {
++                e.preventDefault();
++                useCommentStore.getState().edit(null);
++                return;
++              }
++              if (e.key === "Escape") {
++                e.preventDefault();
++                useCommentStore.getState().edit(null);
++              }
++            }}
++            className="w-full resize-none rounded-md border border-border-strong bg-bg-1 px-2 py-1.5 text-xs text-text-1 outline-none focus:border-accent"
++          />
++          <div className="mt-1 flex items-center justify-between text-2xs text-text-3">
++            <span>
++              {fmt(c.time)}
++              {c.beat ? ` · ${c.beat}` : ""}
++              {c.element ? ` · ${c.element.label}` : ""}
++            </span>
++            <span className="flex items-center gap-2">
++              <button
++                type="button"
++                className="hover:text-text-1"
++                onClick={() => useCommentStore.getState().remove(c.id)}
++              >
++                Delete
++              </button>
++              <span>↵ save</span>
++            </span>
++          </div>
++        </div>
++      )}
++    </div>
++  );
++}
++
++export const fmt = (t: number) => `${Math.floor(t / 60)}:${(t % 60).toFixed(1).padStart(4, "0")}`;
+diff --git a/packages/studio/src/components/comments/CommentTray.tsx b/packages/studio/src/components/comments/CommentTray.tsx
+new file mode 100644
+index 000000000..9f20cee84
+--- /dev/null
++++ b/packages/studio/src/components/comments/CommentTray.tsx
+@@ -0,0 +1,161 @@
++import { useEffect, useState } from "react";
++import { useStudioShellContext } from "../../contexts/StudioContext";
++import { usePlayerStore } from "../../player/store/playerStore";
++import { studioApiFetch } from "../../utils/studioApiFetch";
++import { useCommentStore } from "./commentStore";
++import { sendComments } from "./sendComments";
++import { fmt } from "./CommentLayer";
++
++interface InboxStatus {
++  bound: boolean;
++  label: string | null;
++  reachable: boolean;
++  busy: boolean;
++  activity: string | null;
++  lastReply: string | null;
++}
++
++/** Poll the bound chat: slowly when idle, every 1.5 s while a sent batch is being worked on. */
++function useInboxStatus(fast: boolean): InboxStatus | null {
++  const [s, setS] = useState<InboxStatus | null>(null);
++  useEffect(() => {
++    let stop = false;
++    const tick = async () => {
++      try {
++        const r = await studioApiFetch("/api/inbox/status");
++        const d = (await r.json()) as InboxStatus;
++        if (!stop) {
++          setS(d);
++          useCommentStore.getState().setLinks({ bound: d.bound });
++        }
++      } catch {
++        /* keep last */
++      }
++    };
++    void tick();
++    const t = setInterval(tick, fast ? 1500 : 10000);
++    return () => {
++      stop = true;
++      clearInterval(t);
++    };
++  }, [fast]);
++  return s;
++}
++
++// Fork-only Inbox/motion glue (FORK.md): refactor if it ever goes upstream.
++
++// fallow-ignore-next-line complexity
++export function CommentTray() {
++  const { showToast } = useStudioShellContext();
++  const active = useCommentStore((s) => s.active);
++  const comments = useCommentStore((s) => s.comments);
++  const sending = useCommentStore((s) => s.sending);
++  const sentAt = useCommentStore((s) => s.sentAt);
++  const error = useCommentStore((s) => s.error);
++  const [open, setOpen] = useState(false);
++  const following = !!sentAt && Date.now() - sentAt < 15 * 60_000;
++  const status = useInboxStatus(following || sending);
++  const pending = comments.filter((c) => c.state === "open");
++  const sent = comments.filter((c) => c.state === "sent");
++  if (!active && !pending.length && !sent.length) return null;
++
++  const send = () => void sendComments().then((r) => showToast(r.message, r.ok ? "info" : "error"));
++  const jump = (id: string, time: number) => {
++    usePlayerStore.getState().requestSeek(time);
++    useCommentStore.getState().edit(id);
++  };
++  const who = status?.label ?? "Inbox";
++  const line = !status
++    ? null
++    : !status.bound
++      ? "Not connected to a Inbox chat — open this Studio from a chat"
++      : !status.reachable
++        ? "Inbox isn't reachable"
++        : following && status.busy
++          ? `${who} is on it · ${status.activity ?? "working"}`
++          : following && sent.length && status.lastReply
++            ? `${who}: ${status.lastReply}`
++            : null;
++
++  return (
++    <div
++      className="pointer-events-auto absolute right-3 bottom-3 z-60 flex max-w-[22rem] flex-col items-end gap-1.5"
++      onMouseDown={(e) => e.stopPropagation()}
++    >
++      {open && (pending.length > 0 || sent.length > 0) && (
++        <ul className="w-80 max-h-64 overflow-auto rounded-lg border border-border-strong bg-bg-2/95 p-1 shadow-2xl backdrop-blur-sm">
++          {[...pending, ...sent].map((c) => (
++            <li key={c.id}>
++              <button
++                type="button"
++                onClick={() => jump(c.id, c.time)}
++                className="flex w-full items-start gap-2 rounded-md px-2 py-1.5 text-left text-xs hover:bg-bg-1"
++              >
++                <span
++                  className={`mt-px flex h-4 min-w-4 items-center justify-center rounded-full text-2xs font-semibold ${c.state === "sent" ? "bg-neutral-600 text-white" : "bg-accent text-on-accent"}`}
++                >
++                  {c.state === "sent" ? "✓" : c.n}
++                </span>
++                <span className="min-w-0 flex-1">
++                  <span className="block truncate text-text-1">
++                    {c.note.trim() || <em className="text-text-3">look at this</em>}
++                  </span>
++                  <span className="block text-2xs text-text-3">
++                    {fmt(c.time)}
++                    {c.beat ? ` · ${c.beat}` : ""}
++                    {c.element ? ` · ${c.element.label}` : ""}
++                  </span>
++                </span>
++              </button>
++            </li>
++          ))}
++          {sent.length > 0 && (
++            <li>
++              <button
++                type="button"
++                onClick={() => useCommentStore.getState().clearSent()}
++                className="w-full rounded-md px-2 py-1 text-left text-2xs text-text-3 hover:text-text-1"
++              >
++                Clear sent notes
++              </button>
++            </li>
++          )}
++        </ul>
++      )}
++      {(line || error) && (
++        <div
++          className={`max-w-full truncate rounded-full border px-2.5 py-1 text-2xs shadow-lg ${error ? "border-red-500/40 bg-red-950/80 text-red-200" : "border-border-strong bg-bg-2/95 text-text-2"}`}
++        >
++          {error ?? line}
++        </div>
++      )}
++      <div className="flex h-8 items-center overflow-hidden rounded-full border border-border-strong bg-bg-2/95 text-xs shadow-xl backdrop-blur-sm">
++        <button
++          type="button"
++          onClick={() => setOpen(!open)}
++          className="flex h-full items-center gap-1.5 px-3 text-text-1 hover:bg-bg-1"
++        >
++          <span
++            className={`h-1.5 w-1.5 rounded-full ${status?.bound && status.reachable ? (status.busy ? "animate-pulse bg-amber-400" : "bg-emerald-400") : "bg-neutral-500"}`}
++          />
++          {pending.length
++            ? `${pending.length} note${pending.length > 1 ? "s" : ""}`
++            : active
++              ? "Click the video to comment"
++              : `${sent.length} sent`}
++        </button>
++        {pending.length > 0 && (
++          <button
++            type="button"
++            onClick={send}
++            disabled={sending}
++            className="flex h-full items-center gap-1.5 border-l border-border-strong bg-accent px-3 font-medium text-on-accent hover:bg-accent-hover disabled:opacity-60"
++          >
++            {sending ? "Sending…" : `Send to ${who}`}
++            {!sending && <kbd className="text-2xs opacity-70">⌘↵</kbd>}
++          </button>
++        )}
++      </div>
++    </div>
++  );
++}
+diff --git a/packages/studio/src/components/comments/MotionButton.tsx b/packages/studio/src/components/comments/MotionButton.tsx
+new file mode 100644
+index 000000000..a435a1772
+--- /dev/null
++++ b/packages/studio/src/components/comments/MotionButton.tsx
+@@ -0,0 +1,110 @@
++import { useEffect, useRef, useState } from "react";
++import { createPortal } from "react-dom";
++import { Button, cn, Tooltip } from "../ui";
++import { menuClasses } from "../ui/menuStyle";
++import { useCommentStore } from "./commentStore";
++import {
++  motionTargetOf,
++  openKit,
++  openMove,
++  pitchMotion,
++  prefetchMotionContext,
++} from "./motionLinks";
++
++/**
++ * Header "Motion" (fork-only) — the front door from the video to the design kit's motion pages in Kit Studio:
++ * Moves, Pitches, and — when the selection plays a move — that move and its alternatives. Pages, not lists: the pages
++ * themselves list things. Reads "Motion · <move>" when the selection plays one. Everything opens with this moment
++ * attached, so each page links back here.
++ */
++export function MotionButton() {
++  const sel = useCommentStore((s) => s.selection);
++  const target = sel ? motionTargetOf(sel) : null;
++  const [open, setOpen] = useState(false);
++  const box = useRef<HTMLDivElement>(null);
++  const menu = useRef<HTMLDivElement>(null);
++  const [at, setAt] = useState<{ top: number; right: number } | null>(null);
++
++  useEffect(() => {
++    if (!open) return;
++    void prefetchMotionContext();
++    const r = box.current?.getBoundingClientRect();
++    if (r) setAt({ top: r.bottom + 4, right: Math.max(8, innerWidth - r.right) });
++    const away = (e: PointerEvent) => {
++      const n = e.target as Node;
++      if (!box.current?.contains(n) && !menu.current?.contains(n)) setOpen(false);
++    };
++    const esc = (e: KeyboardEvent) => {
++      if (e.key === "Escape") setOpen(false);
++    };
++    addEventListener("pointerdown", away, true);
++    addEventListener("keydown", esc);
++    return () => {
++      removeEventListener("pointerdown", away, true);
++      removeEventListener("keydown", esc);
++    };
++  }, [open]);
++
++  const row = `${menuClasses.row} ${menuClasses.rowEnabled} flex items-center justify-between gap-3`;
++  const go = (f: () => void) => () => {
++    f();
++    setOpen(false);
++  };
++  const arrow = <span className="text-neutral-500">↗</span>;
++
++  return (
++    <div ref={box} className="relative h-full">
++      <Tooltip label="Motion — the design kit's moves and pitches (Kit Studio)" side="bottom">
++        <Button
++          variant="ghost"
++          aria-label="Motion"
++          aria-expanded={open}
++          className={cn(
++            "h-full rounded-none",
++            (open || target?.move) &&
++              "bg-on text-accent-ink enabled:hover:bg-on-hover enabled:hover:text-accent-ink",
++          )}
++          onClick={() => setOpen((o) => !o)}
++        >
++          {target?.move ? `Motion · ${target.move}` : "Motion"}
++        </Button>
++      </Tooltip>
++      {open &&
++        at &&
++        createPortal(
++          // portaled: the header's segmented group clips anything that hangs below it
++          <div
++            ref={menu}
++            className={`${menuClasses.panel} fixed z-200 w-[240px]`}
++            style={{ top: at.top, right: at.right }}
++          >
++            <div className={menuClasses.group}>
++              <button type="button" className={row} onClick={go(() => openKit("/moves"))}>
++                <span>Moves</span>
++                {arrow}
++              </button>
++              <button type="button" className={row} onClick={go(() => openKit("/moves/pitch"))}>
++                <span>Pitches</span>
++                {arrow}
++              </button>
++            </div>
++            {sel && target && (
++              <div className={menuClasses.group}>
++                {target.move && (
++                  <button type="button" className={row} onClick={go(() => openMove(sel))}>
++                    <span>This move · {target.move}</span>
++                    {arrow}
++                  </button>
++                )}
++                <button type="button" className={row} onClick={go(() => void pitchMotion(sel))}>
++                  <span>{target.move ? "Pitch alternatives" : "Pitch a motion for this"}</span>
++                  {arrow}
++                </button>
++              </div>
++            )}
++          </div>,
++          document.body,
++        )}
++    </div>
++  );
++}
+diff --git a/packages/studio/src/components/comments/MotionCard.tsx b/packages/studio/src/components/comments/MotionCard.tsx
+new file mode 100644
+index 000000000..3b9219b01
+--- /dev/null
++++ b/packages/studio/src/components/comments/MotionCard.tsx
+@@ -0,0 +1,31 @@
++import { useCommentStore } from "./commentStore";
++import { motionTargetOf, openMove, pitchMotion } from "./motionLinks";
++
++/** Design panel (fork-only): when the selected element plays a kit move, say so where you are already looking —
++ *  the move's name and the two ways on: its page in Kit Studio, or a motion pitch of alternatives. */
++export function MotionCard() {
++  const sel = useCommentStore((s) => s.selection);
++  const t = sel ? motionTargetOf(sel) : null;
++  if (!sel || !t?.move) return null;
++  const btn =
++    "flex-1 rounded border border-neutral-700 px-2 py-1.5 text-[11px] text-neutral-200 hover:bg-neutral-800 cursor-pointer";
++  return (
++    <div className="border-t border-panel-hairline px-4 py-3">
++      <div className="text-[10px] tracking-wider text-neutral-500 uppercase">
++        Motion · design kit
++      </div>
++      <div className="mt-1 text-xs text-neutral-200">
++        <span className="font-semibold">{t.move}</span>
++        {t.word ? <span className="text-neutral-400"> on “{t.word}”</span> : null}
++      </div>
++      <div className="mt-2 flex gap-2">
++        <button type="button" className={btn} onClick={() => openMove(sel)}>
++          Open move ↗
++        </button>
++        <button type="button" className={btn} onClick={() => void pitchMotion(sel)}>
++          Pitch alternatives ↗
++        </button>
++      </div>
++    </div>
++  );
++}
+diff --git a/packages/studio/src/components/comments/TimelineCommentMarkers.tsx b/packages/studio/src/components/comments/TimelineCommentMarkers.tsx
+new file mode 100644
+index 000000000..f9f806150
+--- /dev/null
++++ b/packages/studio/src/components/comments/TimelineCommentMarkers.tsx
+@@ -0,0 +1,29 @@
++import { usePlayerStore } from "../../player/store/playerStore";
++import { useCommentStore } from "./commentStore";
++
++/** Each note's moment on the ruler: a small numbered flag; click it to jump there with the note open. */
++export function TimelineCommentMarkers({ pps }: { pps: number }) {
++  const comments = useCommentStore((s) => s.comments);
++  if (!comments.length) return null;
++  return (
++    <>
++      {comments.map((c) => (
++        <button
++          key={c.id}
++          type="button"
++          title={c.note || "look at this"}
++          onClick={(e) => {
++            e.stopPropagation();
++            usePlayerStore.getState().requestSeek(c.time);
++            useCommentStore.getState().edit(c.id);
++          }}
++          onPointerDown={(e) => e.stopPropagation()}
++          className={`absolute bottom-0.5 z-10 flex h-3.5 min-w-3.5 -translate-x-1/2 items-center justify-center rounded-full rounded-bl-none px-0.5 text-[9px] font-semibold leading-none ring-1 ring-white/80 ${c.state === "sent" ? "bg-neutral-500 text-white" : "bg-accent text-on-accent"}`}
++          style={{ left: c.time * pps }}
++        >
++          {c.state === "sent" ? "✓" : c.n}
++        </button>
++      ))}
++    </>
++  );
++}
+diff --git a/packages/studio/src/components/comments/commentKeys.ts b/packages/studio/src/components/comments/commentKeys.ts
+new file mode 100644
+index 000000000..43e5ff79f
+--- /dev/null
++++ b/packages/studio/src/components/comments/commentKeys.ts
+@@ -0,0 +1,38 @@
++import { STUDIO_PLAIN_KEYS } from "../../player/components/studioShortcuts";
++import { useCommentStore } from "./commentStore";
++import { sendComments } from "./sendComments";
++import { commentOnSelection } from "./commentOnSelection";
++
++/** C with something selected on the canvas comments on THAT (no mode); C with nothing selected toggles comment
++ *  mode (click anything) · Esc closes the note, then leaves comment mode · ⌘↵ sends. Returns true if it took the key. */
++export function dispatchCommentKey(event: KeyboardEvent, key: string): boolean {
++  const s = useCommentStore.getState();
++  if (
++    key === STUDIO_PLAIN_KEYS.comment &&
++    !event.metaKey &&
++    !event.ctrlKey &&
++    !event.altKey &&
++    !event.shiftKey
++  ) {
++    event.preventDefault();
++    if (s.selection && !s.active) commentOnSelection(s.selection);
++    else s.setActive(!s.active);
++    return true;
++  }
++  if (event.key === "Escape" && s.active) {
++    event.preventDefault();
++    if (s.editing) s.edit(null);
++    else s.setActive(false);
++    return true;
++  }
++  if (
++    event.key === "Enter" &&
++    (event.metaKey || event.ctrlKey) &&
++    s.comments.some((c) => c.state === "open")
++  ) {
++    event.preventDefault();
++    void sendComments();
++    return true;
++  }
++  return false;
++}
+diff --git a/packages/studio/src/components/comments/commentOnSelection.ts b/packages/studio/src/components/comments/commentOnSelection.ts
+new file mode 100644
+index 000000000..203ff6b82
+--- /dev/null
++++ b/packages/studio/src/components/comments/commentOnSelection.ts
+@@ -0,0 +1,62 @@
++import { liveTime, usePlayerStore } from "../../player/store/playerStore";
++import { pauseStudioPreviewPlayback } from "../../utils/studioPreviewHelpers";
++import type { DomEditSelection } from "../editor/domEditing";
++import { useCommentStore } from "./commentStore";
++
++/**
++ * Comment on what is SELECTED on the canvas — the way an editor works: select first, then say what's wrong.
++ * Used by C with a selection, right-click → Comment…, and Ask agent (Design panel) when Inbox is connected.
++ * The pin goes on the element's centre at the current moment; with `note` it is saved straight away (Ask agent),
++ * without it the note opens on the pin for typing.
++ */
++export function commentOnSelection(
++  sel: DomEditSelection,
++  opts: { note?: string; context?: string } = {},
++): void {
++  const s = useCommentStore.getState();
++  const paused = pauseStudioPreviewPlayback(s.iframe);
++  const store = usePlayerStore.getState();
++  store.setIsPlaying(false);
++  if (paused != null) {
++    store.setCurrentTime(paused);
++    liveTime.notify(paused);
++  }
++  const time = paused ?? liveTime.latest() ?? store.currentTime;
++  const el = sel.element ?? null;
++  const box = sel.boundingBox; // composition px
++  const beat =
++    el?.closest?.<HTMLElement>("[data-start][id]:not([data-composition-id])")?.id ?? null;
++  // HF labels a word span by its class ("W"); name it by the nearest real class instead ("said", "card", "news-hl")
++  const named = namedAncestor(el);
++  const nice = named ? [...named.classList].find((c) => c.length > 2 && c !== "clip") : undefined;
++  const index = sel.selectorIndex ? ` (match #${sel.selectorIndex + 1})` : "";
++  const id = s.add({
++    time,
++    x: box.x + box.width / 2,
++    y: box.y + Math.min(box.height / 2, 40),
++    beat,
++    element: {
++      label: (sel.label && sel.label.length > 2 ? sel.label : nice) || sel.tagName || "element",
++      selector: `${beat ? `#${beat} ` : ""}${sel.selector ?? sel.tagName ?? ""}${index}`,
++      text: (sel.textContent ?? "").replace(/\s+/g, " ").trim().slice(0, 120),
++      tag: (sel.tagName ?? "").toLowerCase(),
++    },
++    context: opts.context,
++  });
++  if (opts.note != null) {
++    useCommentStore.getState().update(id, opts.note);
++    useCommentStore.getState().edit(null);
++  }
++}
++
++/** HF labels a word span by its class ("W"): the nearest element (≤3 up) with a real class ("said", "card", "news-hl") */
++export function namedAncestor(el: HTMLElement | null): HTMLElement | null {
++  let named: HTMLElement | null = el;
++  for (
++    let i = 0;
++    named && i < 3 && ![...named.classList].some((c) => c.length > 2 && c !== "clip");
++    i++
++  )
++    named = named.parentElement;
++  return named;
++}
+diff --git a/packages/studio/src/components/comments/commentStore.ts b/packages/studio/src/components/comments/commentStore.ts
+new file mode 100644
+index 000000000..912c6af43
+--- /dev/null
++++ b/packages/studio/src/components/comments/commentStore.ts
+@@ -0,0 +1,134 @@
++import { create } from "zustand";
++
++/**
++ * Studio comments (fork-only): notes pinned to a moment and a spot in the composition, sent in one batch to the
++ * Inbox chat that opened this Studio (server: studio-server/src/routes/inbox.ts).
++ *
++ * Behaviour carried over from Inbox's preview comments, where each of these was a real complaint:
++ *  - comment mode stays armed: click the next thing and you're on the next note
++ *  - a note left empty when you move on is dropped; pressing Send keeps it ("look at this" is a comment)
++ *  - notes survive a reload (sessionStorage, per project)
++ */
++export interface StudioComment {
++  id: string;
++  n: number;
++  time: number;
++  note: string;
++  x: number; // composition px
++  y: number;
++  beat: string | null;
++  element: { label: string; selector: string; text: string; tag: string } | null;
++  /** the element's source markup, when the comment came from a selection (Ask agent) — the session can grep it */
++  context?: string;
++  state: "open" | "sent";
++}
++
++interface CommentState {
++  projectId: string | null;
++  active: boolean;
++  comments: StudioComment[];
++  editing: string | null;
++  sending: boolean;
++  sentAt: number | null;
++  error: string | null;
++  /** what the rest of the Studio knows that comments need: the live preview iframe, the canvas selection, and
++   *  whether a Inbox chat is connected (the tray's status poll sets it) */
++  iframe: HTMLIFrameElement | null;
++  selection: import("../editor/domEditing").DomEditSelection | null;
++  bound: boolean;
++  setLinks: (links: Partial<Pick<CommentState, "iframe" | "selection" | "bound">>) => void;
++  bind: (projectId: string) => void;
++  setActive: (on: boolean) => void;
++  add: (c: Omit<StudioComment, "id" | "n" | "state" | "note">) => string;
++  update: (id: string, note: string) => void;
++  remove: (id: string) => void;
++  edit: (id: string | null) => void;
++  setSending: (sending: boolean, error?: string | null) => void;
++  markSent: () => void;
++  clearSent: () => void;
++}
++
++const key = (projectId: string) => `hf-studio-comments:${projectId}`;
++const save = (s: Pick<CommentState, "projectId" | "comments">) => {
++  if (!s.projectId) return;
++  try {
++    sessionStorage.setItem(key(s.projectId), JSON.stringify(s.comments));
++  } catch {
++    /* quota — words survive in memory */
++  }
++};
++const renumber = (cs: StudioComment[]) => {
++  let n = 0;
++  return cs.map((c) => (c.state === "open" ? { ...c, n: ++n } : c));
++};
++
++export const useCommentStore = create<CommentState>((set, get) => ({
++  projectId: null,
++  active: false,
++  comments: [],
++  editing: null,
++  sending: false,
++  sentAt: null,
++  error: null,
++  iframe: null,
++  selection: null,
++  bound: false,
++  setLinks: (links) => set(links),
++  bind: (projectId) => {
++    if (get().projectId === projectId) return;
++    let comments: StudioComment[] = [];
++    try {
++      comments = JSON.parse(sessionStorage.getItem(key(projectId)) ?? "[]");
++    } catch {
++      /* fresh */
++    }
++    set({ projectId, comments });
++  },
++  setActive: (active) => {
++    // leaving comment mode closes the open note the same way moving on does
++    if (!active) get().edit(null);
++    set({ active });
++  },
++  add: (c) => {
++    get().edit(null);
++    const id = `c${Date.now().toString(36)}${Math.random().toString(36).slice(2, 5)}`;
++    const comments = renumber([...get().comments, { ...c, id, n: 0, note: "", state: "open" }]);
++    set({ comments, editing: id, error: null });
++    save(get());
++    return id;
++  },
++  update: (id, note) => {
++    set({ comments: get().comments.map((c) => (c.id === id ? { ...c, note } : c)) });
++    save(get());
++  },
++  remove: (id) => {
++    set({
++      comments: renumber(get().comments.filter((c) => c.id !== id)),
++      editing: get().editing === id ? null : get().editing,
++    });
++    save(get());
++  },
++  edit: (id) => {
++    const prev = get().editing;
++    const left = prev && prev !== id ? get().comments.find((c) => c.id === prev) : null;
++    // moving on from an untouched note drops it
++    if (left && left.state === "open" && !left.note.trim()) {
++      set({ comments: renumber(get().comments.filter((c) => c.id !== prev)) });
++      save(get());
++    }
++    set({ editing: id });
++  },
++  setSending: (sending, error = null) => set({ sending, error }),
++  markSent: () => {
++    set({
++      comments: get().comments.map((c) => (c.state === "open" ? { ...c, state: "sent" } : c)),
++      editing: null,
++      sentAt: Date.now(),
++    });
++    save(get());
++  },
++  clearSent: () => {
++    set({ comments: get().comments.filter((c) => c.state !== "sent") });
++    save(get());
++  },
++}));
+diff --git a/packages/studio/src/components/comments/motionLinks.ts b/packages/studio/src/components/comments/motionLinks.ts
+new file mode 100644
+index 000000000..b72eba291
+--- /dev/null
++++ b/packages/studio/src/components/comments/motionLinks.ts
+@@ -0,0 +1,140 @@
++import { liveTime, usePlayerStore } from "../../player/store/playerStore";
++import { studioApiFetch } from "../../utils/studioApiFetch";
++import type { DomEditSelection } from "../editor/domEditing";
++import { useCommentStore } from "./commentStore";
++
++/**
++ * Motion links (fork-only): from what is selected on the canvas straight to the design kit's motion pages.
++ *   Open move     — the word/element plays a kit move ([data-move]): its page in Kit Studio (knobs, notes, every video
++ *                   that uses it), carrying this moment so the page links back here.
++ *   Pitch …       — start a motion pitch for it (alternatives to its move, or a first motion for a plain element); the
++ *                   Studio server hands "write the versions" to this Studio's Inbox chat and the pitch page opens.
++ * Kit Studio is on the same host as this Studio (localhost, or your LAN/VPN on the phone), on its own port.
++ */
++let ctx: { episode: string | null; kitPort: number } | null = null;
++let loading: Promise<void> | null = null;
++
++/** call when the menu opens, so the click itself can usually open the tab synchronously (popup blockers) */
++export function prefetchMotionContext(): Promise<void> {
++  const projectId = useCommentStore.getState().projectId;
++  if (ctx) return Promise.resolve();
++  if (loading) return loading;
++  if (!projectId) return Promise.resolve();
++  loading = studioApiFetch(`/api/inbox/where?projectId=${encodeURIComponent(projectId)}`)
++    .then((r) => r.json())
++    .then((d: { episode?: string | null; kitPort?: number }) => {
++      ctx = { episode: d.episode ?? null, kitPort: d.kitPort ?? 4323 };
++    })
++    .catch(() => {
++      /* leave ctx unset: the next menu tries again */
++    })
++    .finally(() => {
++      loading = null;
++    });
++  return loading;
++}
++
++export type MotionTarget = {
++  move: string | null;
++  kind: "text" | "element";
++  word: string | null;
++  beat: string | null;
++};
++
++/** what kit move (if any) the selection plays, and what kind of thing it is */
++export function motionTargetOf(sel: DomEditSelection): MotionTarget {
++  const el = sel.element ?? null;
++  const host = el?.closest?.<HTMLElement>("[data-move]") ?? null;
++  const beat =
++    el?.closest?.<HTMLElement>("[data-start][id]:not([data-composition-id])")?.id ?? null;
++  const textish =
++    !!el &&
++    (el.tagName === "SPAN" ||
++      el.tagName === "B" ||
++      el.tagName === "I" ||
++      !!el.closest(".said, .line, .lineIn"));
++  const word =
++    host?.dataset.word ??
++    (textish ? (el?.textContent ?? "").replace(/\s+/g, " ").trim().slice(0, 40) || null : null);
++  return { move: host?.dataset.move ?? null, kind: textish ? "text" : "element", word, beat };
++}
++
++const now = () => liveTime.latest() ?? usePlayerStore.getState().currentTime ?? 0;
++const kitBase = () => `${location.protocol}//${location.hostname}:${ctx?.kitPort ?? 4323}`;
++
++export function openMove(sel: DomEditSelection): void {
++  const t = motionTargetOf(sel);
++  if (!t.move) return;
++  openKit(`/moves/${t.move}`, {
++    ...(t.beat ? { beat: t.beat } : {}),
++    ...(t.word ? { word: t.word } : {}),
++  });
++}
++
++// the menu has no toast: a failure is said in the tab that was opened for the pitch
++const say = (tab: Window | null, msg: string) => {
++  if (tab)
++    tab.document.body.innerHTML = `<p style="font:14px system-ui;padding:24px;color:#b00">${msg.replace(/</g, "&lt;")}</p>`;
++};
++
++export async function pitchMotion(
++  sel: DomEditSelection,
++): Promise<{ ok: boolean; message: string }> {
++  const t = motionTargetOf(sel);
++  const tab = window.open("", "_blank"); // now, inside the click — a tab opened after the await is blocked
++  tab?.document.write(
++    "<p style='font:14px system-ui;padding:24px;color:#666'>Starting the motion pitch…</p>",
++  );
++  try {
++    const r = await studioApiFetch("/api/inbox/pitch", {
++      method: "POST",
++      headers: { "content-type": "application/json" },
++      body: JSON.stringify({
++        projectId: useCommentStore.getState().projectId,
++        from: t.move ?? undefined,
++        kind: t.move ? undefined : t.kind,
++        time: now(),
++        beat: t.beat,
++        word: t.word,
++      }),
++    });
++    const d = (await r.json()) as {
++      path?: string;
++      error?: string;
++      delivered?: boolean;
++      existed?: boolean;
++      why?: string;
++    };
++    if (!r.ok || !d.path) {
++      say(tab, d.error ?? `Pitch failed (${r.status})`);
++      return { ok: false, message: d.error ?? `Pitch failed (${r.status})` };
++    }
++    if (tab) tab.location.href = `${kitBase()}${d.path}`;
++    return {
++      ok: true,
++      message: d.existed
++        ? "Opened the existing pitch"
++        : d.delivered
++          ? "Pitch started — Inbox is writing the versions"
++          : `Pitch started — ${d.why ?? "no chat to write the versions"}`,
++    };
++  } catch {
++    say(tab, "Couldn't reach the Studio server.");
++    return { ok: false, message: "Couldn't reach the Studio server." };
++  }
++}
++
++/** any Kit Studio page, carrying this moment (?episode&port&project&t) so its trail links back to it */
++export function openKit(path: string, extra: Record<string, string> = {}): void {
++  const time = now();
++  const url = () =>
++    `${kitBase()}${path}${path.includes("?") ? "&" : "?"}${new URLSearchParams({ episode: ctx?.episode ?? "", port: location.port, project: useCommentStore.getState().projectId ?? "", t: time.toFixed(3), ...extra })}`;
++  if (ctx) {
++    window.open(url(), "_blank");
++    return;
++  }
++  const tab = window.open("", "_blank"); // the context isn't in yet: open now (inside the click), point it once it is
++  void prefetchMotionContext().then(() => {
++    if (tab) tab.location.href = url();
++  });
++}
+diff --git a/packages/studio/src/components/comments/sendComments.ts b/packages/studio/src/components/comments/sendComments.ts
+new file mode 100644
+index 000000000..de086a73c
+--- /dev/null
++++ b/packages/studio/src/components/comments/sendComments.ts
+@@ -0,0 +1,52 @@
++import { useCommentStore } from "./commentStore";
++import { studioApiFetch } from "../../utils/studioApiFetch";
++
++/** Send every open note to the bound Inbox chat in one batch. Returns a sentence for the toast. */
++export async function sendComments(): Promise<{ ok: boolean; message: string }> {
++  const s = useCommentStore.getState();
++  if (s.sending) return { ok: false, message: "Already sending…" };
++  s.edit(null);
++  // pressing Send keeps an untouched note: a pin with no words still means "look at this"
++  const batch = useCommentStore.getState().comments.filter((c) => c.state === "open");
++  if (!batch.length)
++    return { ok: false, message: "Nothing to send — click the video to leave a note first." };
++  s.setSending(true);
++  try {
++    const r = await studioApiFetch("/api/inbox/send", {
++      method: "POST",
++      headers: { "content-type": "application/json" },
++      body: JSON.stringify({
++        projectId: s.projectId,
++        notes: batch.map((c) => ({
++          n: c.n,
++          time: c.time,
++          note: c.note,
++          beat: c.beat,
++          element: c.element,
++          point: { x: c.x, y: c.y },
++          context: c.context,
++        })),
++      }),
++    });
++    const d = (await r.json().catch(() => ({}))) as {
++      ok?: boolean;
++      error?: string;
++      queued?: boolean;
++      label?: string;
++    };
++    if (!r.ok || !d.ok) {
++      useCommentStore.getState().setSending(false, d.error ?? `Send failed (${r.status})`);
++      return { ok: false, message: d.error ?? `Send failed (${r.status})` };
++    }
++    useCommentStore.getState().markSent();
++    useCommentStore.getState().setSending(false);
++    const n = batch.length;
++    return {
++      ok: true,
++      message: `${n} note${n > 1 ? "s" : ""} sent to ${d.label ?? "Inbox"}${d.queued ? " — queued after the current turn" : ""}`,
++    };
++  } catch {
++    useCommentStore.getState().setSending(false, "Couldn't reach the Studio server.");
++    return { ok: false, message: "Couldn't reach the Studio server." };
++  }
++}
+diff --git a/packages/studio/src/components/editor/CanvasContextMenu.tsx b/packages/studio/src/components/editor/CanvasContextMenu.tsx
+index 1c13c50e4..cc637ba94 100644
+--- a/packages/studio/src/components/editor/CanvasContextMenu.tsx
++++ b/packages/studio/src/components/editor/CanvasContextMenu.tsx
+@@ -34,6 +34,12 @@ import {
+   type ZOrderPatch,
+ } from "./canvasContextMenuZOrder";
+ import { menuClasses } from "../ui/menuStyle";
++import {
++  motionTargetOf,
++  openMove,
++  pitchMotion,
++  prefetchMotionContext,
++} from "../comments/motionLinks";
+ 
+ interface CanvasContextMenuProps {
+   /** Viewport x of the right-click event. */
+@@ -42,6 +48,8 @@ interface CanvasContextMenuProps {
+   y: number;
+   selection: DomEditSelection;
+   onClose: () => void;
++  /** fork: comment on this element → the Inbox comment tray (components/comments) */
++  onComment?: (selection: DomEditSelection) => void;
+   /**
+    * Called with the resolved z-order patch list and the menu action that
+    * produced it (the action feeds the undo coalesce key, so two DIFFERENT
+@@ -137,6 +145,9 @@ const Z_ACTIONS: Array<{ action: ZAction; label: string }> = [
+   { action: "send-to-back", label: "Send to back" },
+ ];
+ 
++// Fork-only Inbox/motion glue (FORK.md): refactor if it ever goes upstream.
++
++// fallow-ignore-next-line complexity
+ export const CanvasContextMenu = memo(function CanvasContextMenu({
+   x,
+   y,
+@@ -145,6 +156,7 @@ export const CanvasContextMenu = memo(function CanvasContextMenu({
+   onApplyZIndex,
+   onZOrderCrossed,
+   onDelete,
++  onComment,
+ }: CanvasContextMenuProps) {
+   const menuRef = useContextMenuDismiss(onClose);
+ 
+@@ -167,6 +179,9 @@ export const CanvasContextMenu = memo(function CanvasContextMenu({
+   const adjustedY = overflowY > 0 ? y - overflowY - 8 : y;
+ 
+   const el = selection.element;
++  // fork: motion links ride with Comment (both need the Inbox binding's project); see comments/motionLinks.ts
++  const motion = onComment ? motionTargetOf(selection) : null;
++  if (motion) void prefetchMotionContext();
+ 
+   function handleZAction(action: ZAction) {
+     if (!onApplyZIndex) return;
+@@ -191,7 +206,7 @@ export const CanvasContextMenu = memo(function CanvasContextMenu({
+     onClose();
+   }
+ 
+-  if (!hasZActions && !hasDelete) return null;
++  if (!hasZActions && !hasDelete && !onComment) return null;
+ 
+   // The menu is portaled to document.body, but in the React tree it is still a
+   // child of the DomEditOverlay <div>. React synthetic events bubble through the
+@@ -221,6 +236,60 @@ export const CanvasContextMenu = memo(function CanvasContextMenu({
+         e.stopPropagation();
+       }}
+     >
++      {onComment && (
++        <button
++          type="button"
++          className="w-full flex items-center justify-between px-3 py-1.5 text-xs text-left text-neutral-200 hover:bg-neutral-800 cursor-pointer"
++          onPointerDown={(e) => {
++            if (e.button !== 0) return;
++            e.preventDefault();
++            e.stopPropagation();
++            onComment(selection);
++            onClose();
++          }}
++        >
++          <span>Comment…</span>
++          <span className="text-neutral-500 text-[10px] ml-3">C</span>
++        </button>
++      )}
++      {motion && (
++        <>
++          <div className={menuClasses.divider} />
++          {motion.move && (
++            <button
++              type="button"
++              className="w-full flex items-center justify-between px-3 py-1.5 text-xs text-left text-neutral-200 hover:bg-neutral-800 cursor-pointer"
++              title="Its page in Kit Studio: knobs, notes, every moment it plays"
++              onPointerDown={(e) => {
++                if (e.button !== 0) return;
++                e.preventDefault();
++                e.stopPropagation();
++                openMove(selection);
++                onClose();
++              }}
++            >
++              <span>Open move · {motion.move}</span>
++              <span className="text-neutral-500 text-[10px] ml-3">↗</span>
++            </button>
++          )}
++          <button
++            type="button"
++            className="w-full flex items-center justify-between px-3 py-1.5 text-xs text-left text-neutral-200 hover:bg-neutral-800 cursor-pointer"
++            title="Versions side by side on one clock; Inbox writes them"
++            onPointerDown={(e) => {
++              if (e.button !== 0) return;
++              e.preventDefault();
++              e.stopPropagation();
++              void pitchMotion(selection);
++              onClose();
++            }}
++          >
++            <span>{motion.move ? "Pitch alternatives…" : "Pitch a motion for this…"}</span>
++            <span className="text-neutral-500 text-[10px] ml-3">↗</span>
++          </button>
++        </>
++      )}
++      {onComment && (hasZActions || hasDelete) && <div className={menuClasses.divider} />}
+       {hasZActions &&
+         Z_ACTIONS.map(({ action, label }) => {
+           const enabled = isZOrderActionEnabled(el, action);
+diff --git a/packages/studio/src/components/editor/DomEditOverlay.tsx b/packages/studio/src/components/editor/DomEditOverlay.tsx
+index 6408546ad..545f8da6d 100644
+--- a/packages/studio/src/components/editor/DomEditOverlay.tsx
++++ b/packages/studio/src/components/editor/DomEditOverlay.tsx
+@@ -31,6 +31,7 @@ import { useCropOverlay } from "../../hooks/useCropOverlay";
+ import { readDomEditSelectionShapeStyles, resolveBoxChromeClass } from "./domEditOverlayShape";
+ import { useDomEditCompositionRect } from "./useDomEditCompositionRect";
+ import { CanvasContextMenu } from "./CanvasContextMenu";
++import { commentOnSelection } from "../comments/commentOnSelection";
+ import { useInlineTextEditing } from "./useInlineTextEditing";
+ import { usePreviewReadOnly } from "./previewReadOnlyContext";
+ import { useMountEffect } from "../../hooks/useMountEffect";
+@@ -561,6 +562,7 @@ export const DomEditOverlay = memo(function DomEditOverlay({
+           y={contextMenu.y}
+           selection={contextMenu.sel}
+           onClose={closeContextMenu}
++          onComment={(sel) => commentOnSelection(sel)}
+           onDelete={
+             onDeleteSelection && !readOnly
+               ? (sel) => {
+diff --git a/packages/studio/src/components/editor/PropertyPanelFlat.tsx b/packages/studio/src/components/editor/PropertyPanelFlat.tsx
+index f2778b4e9..ed0a76910 100644
+--- a/packages/studio/src/components/editor/PropertyPanelFlat.tsx
++++ b/packages/studio/src/components/editor/PropertyPanelFlat.tsx
+@@ -12,6 +12,7 @@ import { resolveAudioGroups } from "@hyperframes/core/audio-groups";
+ import { usePanelHiddenToggle } from "./usePanelHiddenToggle";
+ import { PropertyPanelFlatHeader } from "./PropertyPanelFlatHeader";
+ import { PropertyPanelFlatFooter } from "./PropertyPanelFlatFooter";
++import { MotionCard } from "../comments/MotionCard";
+ import { closedGroupHeader, isSelectionHidden } from "./propertyPanelFlatClosedGroup";
+ import { FlatGroupHeader } from "./propertyPanelFlatPrimitives";
+ import { FlatTextSection } from "./propertyPanelFlatTextSection";
+@@ -574,6 +575,7 @@ export function PropertyPanelFlat({
+           )}
+           {afterOpen.map(renderClosedGroup)}
+         </div>
++        <MotionCard />
+         <DesignPanelInputProvider section="footer">
+           <PropertyPanelFlatFooter
+             onAskAgent={onAskAgent}
+diff --git a/packages/studio/src/components/editor/PropertyPanelFlatFooter.tsx b/packages/studio/src/components/editor/PropertyPanelFlatFooter.tsx
+index cf8765626..3c43017d7 100644
+--- a/packages/studio/src/components/editor/PropertyPanelFlatFooter.tsx
++++ b/packages/studio/src/components/editor/PropertyPanelFlatFooter.tsx
+@@ -1,3 +1,4 @@
++import { useCommentStore } from "../comments/commentStore";
+ import { useTrackDesignInput } from "../../contexts/DesignPanelInputContext";
+ 
+ export function PropertyPanelFlatFooter({
+@@ -12,6 +13,7 @@ export function PropertyPanelFlatFooter({
+   onToggleRecording?: () => void;
+ }) {
+   const track = useTrackDesignInput();
++  const bound = useCommentStore((st) => st.bound); // fork: Inbox connected → this is the comment entry
+   const recording = recordingState === "recording";
+   const recordTitle = recording
+     ? `Stop recording ${(recordingDuration ?? 0).toFixed(1)}s`
+@@ -44,7 +46,7 @@ export function PropertyPanelFlatFooter({
+         >
+           <path d="M8 1l1.4 4.6L14 7l-4.6 1.4L8 13l-1.4-4.6L2 7l4.6-1.4z" />
+         </svg>
+-        Ask agent about this element
++        {bound ? "Comment on this element  (C)" : "Ask agent about this element"}
+       </button>
+       {onToggleRecording && (
+         <button
+diff --git a/packages/studio/src/components/nle/PreviewOverlays.tsx b/packages/studio/src/components/nle/PreviewOverlays.tsx
+index a0e865d15..d5ac3c19b 100644
+--- a/packages/studio/src/components/nle/PreviewOverlays.tsx
++++ b/packages/studio/src/components/nle/PreviewOverlays.tsx
+@@ -6,6 +6,8 @@ import { TopologyLens } from "../editor/TopologyLens";
+ import { MotionPathOverlay } from "../editor/MotionPathOverlay";
+ import { SnapToolbar } from "../editor/SnapToolbar";
+ import { GridOverlay } from "../editor/GridOverlay";
++import { CommentLayer } from "../comments/CommentLayer";
++import { CommentTray } from "../comments/CommentTray";
+ import { usePreviewReadOnly } from "../editor/previewReadOnlyContext";
+ import { useCompositionDimensions } from "../../hooks/useCompositionDimensions";
+ import { useStudioPlaybackContext, useStudioShellContext } from "../../contexts/StudioContext";
+@@ -148,6 +150,8 @@ export function PreviewOverlays({
+         />
+       )}
+       {gestureOverlay}
++      <CommentLayer />
++      <CommentTray />
+       {captionModelPresent && captionDismissed && (
+         <button
+           type="button"
+diff --git a/packages/studio/src/hooks/appHotkeysDispatch.ts b/packages/studio/src/hooks/appHotkeysDispatch.ts
+index f7dae3523..11dd72822 100644
+--- a/packages/studio/src/hooks/appHotkeysDispatch.ts
++++ b/packages/studio/src/hooks/appHotkeysDispatch.ts
+@@ -1,3 +1,4 @@
++import { dispatchCommentKey } from "../components/comments/commentKeys";
+ import { automationOwnsKey } from "./useAutomationSelectionKeyboard";
+ import { usePlayerStore } from "../player";
+ import type { TimelineElement } from "../player";
+@@ -66,6 +67,8 @@ export function dispatchModifierKey(
+   key: string,
+   cb: HotkeyCallbacks,
+ ): boolean {
++  if (key === "enter" && !ownsPlainKeys(event.target) && dispatchCommentKey(event, key))
++    return true;
+   if (
+     !shouldIgnoreHistoryShortcut(event.target) &&
+     handleUndoRedoKey(
+@@ -156,6 +159,7 @@ export function dispatchModifierKey(
+  *  be asserted without standing up the whole hook. */
+ export function dispatchPlainKey(event: KeyboardEvent, key: string, cb: HotkeyCallbacks): void {
+   if (ownsPlainKeys(event.target)) return;
++  if (dispatchCommentKey(event, key)) return;
+   if (key === STUDIO_PLAIN_KEYS.fullscreen && !event.shiftKey && !event.altKey) {
+     event.preventDefault();
+     if (document.fullscreenElement) void document.exitFullscreen();
+diff --git a/packages/studio/src/hooks/useAskAgentModal.ts b/packages/studio/src/hooks/useAskAgentModal.ts
+index 1493303a3..6a2ac64cc 100644
+--- a/packages/studio/src/hooks/useAskAgentModal.ts
++++ b/packages/studio/src/hooks/useAskAgentModal.ts
+@@ -8,6 +8,8 @@ import { liveMarkupWithoutPreviewMarks } from "../utils/authoredSource";
+ import { buildElementAgentPrompt, type DomEditSelection } from "../components/editor/domEditing";
+ import { usePlayerStore } from "../player";
+ import { studioApiFetch } from "../utils/studioApiFetch";
++import { useCommentStore } from "../components/comments/commentStore";
++import { commentOnSelection } from "../components/comments/commentOnSelection";
+ 
+ // ── Types ──
+ 
+@@ -103,6 +105,17 @@ export function useAskAgentModal({
+         sourceFilePath: toProjectAbsolutePath(projectDir, targetPath),
+       });
+ 
++      // fork: with a Inbox chat connected, the box is a COMMENT on this element (batched in the comment tray,
++      // sent with ⌘↵), not a prompt on the clipboard. The source markup rides along so the chat can grep it.
++      if (useCommentStore.getState().bound) {
++        commentOnSelection(domEditSelection, { note: userInstruction, context: tagSnippet });
++        setAgentModalOpen(false);
++        setAgentPromptSelectionContext(undefined);
++        setAgentModalAnchorPoint(null);
++        const n = useCommentStore.getState().comments.filter((c) => c.state === "open").length;
++        showToast(`Comment ${n} added — ⌘↵ sends ${n > 1 ? `all ${n}` : "it"} to Inbox`, "info");
++        return;
++      }
+       const copied = await copyTextToClipboard(prompt);
+       if (!copied) {
+         showToast("Could not copy prompt to clipboard.", "error");
+diff --git a/packages/studio/src/icons/SystemIcons.tsx b/packages/studio/src/icons/SystemIcons.tsx
+index d74aed85f..fd5fddc96 100644
+--- a/packages/studio/src/icons/SystemIcons.tsx
++++ b/packages/studio/src/icons/SystemIcons.tsx
+@@ -27,6 +27,7 @@ import {
+   Image as PhImage,
+   BezierCurve,
+   FolderSimple,
++  ChatCircleText as PhChatCircleText,
+ } from "@phosphor-icons/react";
+ import type { Icon as PhosphorIcon, IconProps as PhosphorIconProps } from "@phosphor-icons/react";
+ 
+@@ -81,3 +82,4 @@ export const Trash = makeIcon(PhTrash);
+ export const ImageIcon = makeIcon(PhImage);
+ export const Vector = makeIcon(BezierCurve);
+ export const Folder = makeIcon(FolderSimple);
++export const Comment = makeIcon(PhChatCircleText);
+diff --git a/packages/studio/src/player/components/TimelineRuler.tsx b/packages/studio/src/player/components/TimelineRuler.tsx
+index 5d944c5c8..f1ba20d5b 100644
+--- a/packages/studio/src/player/components/TimelineRuler.tsx
++++ b/packages/studio/src/player/components/TimelineRuler.tsx
+@@ -7,6 +7,7 @@ import { usePlayerStore } from "../store/playerStore";
+ import { secondsToFrame } from "../lib/time";
+ import type { MusicBeatAnalysis } from "@hyperframes/core/beats";
+ import type { TimelineTimeRange } from "../lib/timelineClipIndex";
++import { TimelineCommentMarkers } from "../../components/comments/TimelineCommentMarkers";
+ 
+ interface TimelineRulerProps {
+   major: number[];
+@@ -201,6 +202,7 @@ export const TimelineRuler = memo(function TimelineRuler({
+               <div className="w-px" style={{ height: RULER_H, background: theme.tickMajor }} />
+             </div>
+           ))}
++          <TimelineCommentMarkers pps={pps} />
+           {scrollRef && (
+             <HeaderSlicedLabelMask
+               scrollRef={scrollRef}
+diff --git a/packages/studio/src/player/components/studioShortcuts.ts b/packages/studio/src/player/components/studioShortcuts.ts
+index cf46c724c..a1d047417 100644
+--- a/packages/studio/src/player/components/studioShortcuts.ts
++++ b/packages/studio/src/player/components/studioShortcuts.ts
+@@ -5,6 +5,7 @@ export const STUDIO_PLAIN_KEYS = {
+   record: "r",
+   addKeyframe: "k",
+   audioGain: "g",
++  comment: "c",
+ } as const;
+ 
+ export interface ShortcutHint {

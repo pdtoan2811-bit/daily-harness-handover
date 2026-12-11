@@ -1,0 +1,118 @@
+/* holo pane CSS (tools/holo/data/pane.css). Placeholders: __OPACITY_VARS__ __FEATHER__ __POOL__ . Scoped to .pa so it can live inside a sub-composition. */
+.pa{position:absolute;left:0;top:0;width:640px;height:400px;transform-origin:0 0;transform:matrix3d(var(--m0),var(--m3),0,var(--m6),var(--m1),var(--m4),0,var(--m7),0,0,1,0,var(--m2),var(--m5),0,1)}
+.pa .pi{position:absolute;inset:0;transform-origin:50% 100%}
+.pa .rot{position:absolute;inset:0}
+.pa .lightfx{position:absolute;left:0;top:0;width:640px;height:400px;pointer-events:none;overflow:visible}
+.pa .beam{position:absolute;opacity:0;background:linear-gradient(to top,rgba(255,196,120,.85),rgba(255,183,102,.28) 55%,rgba(255,183,102,0));filter:blur(7px)}
+.pa .bloom{position:absolute;opacity:0;border-radius:50%;background:radial-gradient(closest-side,rgba(255,230,180,.95),rgba(255,183,102,.55) 45%,rgba(255,183,102,0));filter:blur(5px)}
+.pa .spill{position:absolute;opacity:0}
+.pa .glass{position:absolute;inset:0;border:0;background:none;overflow:visible}
+.pa .gm{position:absolute;inset:0;overflow:hidden;background:radial-gradient(ellipse at 50% 48%,color-mix(in srgb,var(--holo-accent) 9%,transparent),transparent 70%),linear-gradient(160deg,color-mix(in srgb,var(--holo-scrim) calc(var(--holo-opacity) * var(--holo-scrim-k) * 100%),transparent),color-mix(in srgb,var(--holo-scrim) calc(var(--holo-opacity) * var(--holo-scrim-k) * 100%),transparent));
+  --f:__FEATHER_X__; --g:__FEATHER_Y__;
+  -webkit-mask-image:var(--f),var(--g);-webkit-mask-composite:source-in;mask-image:var(--f),var(--g);mask-composite:intersect}
+.pa .gm::after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(0deg,color-mix(in srgb,var(--holo-ink) 5.5%,transparent) 0 1px,transparent 1px 4px);pointer-events:none}
+.pa .sweep{position:absolute;top:-10%;bottom:-10%;width:34%;left:0;opacity:0;background:linear-gradient(100deg,rgba(255,225,170,0),rgba(255,225,170,.55),rgba(255,225,170,0));pointer-events:none;z-index:3}
+.pa .face{position:absolute;left:0;right:0;top:0;bottom:0;color:var(--holo-ink);text-shadow:0 0 2px color-mix(in srgb,var(--holo-scrim) 70%,transparent),0 1px 7px color-mix(in srgb,var(--holo-scrim) 65%,transparent),0 0 14px var(--holo-accent-glow);transform:scale(__CONTENT_SCALE__);transform-origin:50% 50%;opacity:var(--holo-text);font-family:var(--k-font-sans)}
+.pa .lay{position:absolute;left:0;top:0;width:640px;height:400px}
+.pa .wan{position:absolute;opacity:var(--holo-media-opacity)}
+.pa .hdr{position:absolute;left:34px;right:34px;top:24px;display:flex;justify-content:space-between;align-items:baseline}
+.pa .ttl{font:500 28px var(--k-font-sans);letter-spacing:-.9px;color:var(--k-ink)}
+.pa .lay .kp-stat-label{font-size:19px}
+.pa .ill2{position:absolute;right:34px;bottom:18px;font-size:15px}
+.pa .tag{font-size:17px}
+.pa .lcat .kp-cf-median{stroke-width:__L1__}
+.pa .lcat .kp-cf-lit{stroke-width:__L2__}
+.pa .lcat svg{position:absolute;left:0;top:0}
+.pa .resrow .kp-stat-label{font-size:16px}
+.pa .resrow{position:absolute;left:34px;right:34px;top:112px;grid-template-columns:repeat(3,minmax(0,1fr))}
+.pa .resrow .kp-stat-plain{min-height:0;padding:22px 18px 18px 22px;gap:12px}
+.pa .resrow .kp-stat-plain:first-child{padding-left:0;border-left:0}
+.pa .resrow .kp-stat-fig{font-size:56px;font-style:italic;display:inline-block}
+.pa .resrow .kp-stat-delta{font-size:17px}
+.pa .sbar{position:absolute;left:34px;right:34px;top:92px;height:64px}
+.pa .sbar .kp-sf-field{font:500 24px var(--k-font-sans);letter-spacing:-.5px;color:var(--k-ink)}
+.pa .sbar .kp-sf-lens{color:var(--holo-ink-soft);display:grid;place-items:center}
+.pa .res{position:absolute;left:34px;right:34px;top:196px;display:flex;gap:20px;align-items:center}
+.pa .resx{display:grid;gap:6px}
+.pa .rname{font:500 30px var(--k-font-sans);letter-spacing:-.8px;color:var(--k-ink)}
+.pa .brands{font-size:16px}
+.pa .fx-glow{filter:var(--fx-line-glow)}
+/* creator profile (state P): mark + name + handle, three PStat figures, one hairline accent. Big type: this is read on a phone */
+.pa .pf-head{position:absolute;left:34px;top:30px;display:flex;align-items:center;gap:26px}
+.pa .pf-av{width:108px;height:108px;font-size:48px}
+.pa .pf-id{display:grid;gap:8px}
+.pa .lprof .rname{font-size:58px;letter-spacing:-1.6px}
+.pa .lprof .pf-id .kp-stat-label{font-size:32px}
+.pa .lprof .resrow{top:178px}
+.pa .lprof .resrow::after{content:"";position:absolute;z-index:-1;left:-4%;right:-4%;top:6%;bottom:-6%;background:radial-gradient(ellipse closest-side at 50% 55%,color-mix(in srgb,var(--holo-scrim) calc(var(--holo-scrim-k) * 40%),transparent) 0%,color-mix(in srgb,var(--holo-scrim) calc(var(--holo-scrim-k) * 30%),transparent) 60%,transparent 100%)}
+.pa .lprof .resrow .kp-stat-plain{padding:30px 10px 0 22px;gap:10px}
+.pa .lprof .resrow .kp-stat-plain:first-child{padding-left:0}
+.pa .lprof .resrow .kp-stat-fig{font-size:68px}
+.pa .lprof .resrow .kp-stat-label{font-size:28px}
+.pa .lprof .kp-stat-delta{display:none}
+.pa .lprof .kp-stat-plain::before{width:0}
+.pa .lprof .kp-stat-plain:first-child::before{width:64px}
+.pa .lprof .ill2{font-size:22px;bottom:14px}
+.pa .lsold .kp-stat-fig{font-size:35px}
+.pa .lsold .resrow .kp-stat-label{font-size:19px}
+.pa .lest .hdr{flex-direction:column;align-items:flex-start;gap:8px;top:26px}
+.pa .lest .ttl{font-size:30px}
+.pa .lest .hdr .kp-stat-label{font-size:21px}
+/* product popup layout: gallery (main image + two thumbnails) left, the two exact figures stacked right */
+.pa .lest .gal{position:absolute;left:34px;top:108px;width:256px;height:216px;display:flex;gap:10px}
+.pa .lest .th{display:block;object-fit:cover;border-radius:10px;filter:sepia(.3) saturate(.9) contrast(1.05);box-shadow:0 0 0 1px color-mix(in srgb,var(--holo-ink) 22%,transparent)}
+.pa .lest .th1{width:156px;height:216px}
+.pa .lest .thc{display:flex;flex-direction:column;gap:10px}
+.pa .lest .thc .th{width:90px;height:103px}
+.pa .lest .resrow{grid-template-columns:1fr;left:318px;right:20px;top:100px}
+.pa .lest .resrow .kp-stat-plain{display:grid;grid-template-columns:1fr;grid-template-areas:"fig" "tag" "note";align-items:start;row-gap:2px;padding:4px 0 6px 0;border-left:0;min-height:0}
+.pa .lest .resrow .kp-stat-plain::before{display:none}
+.pa .lest .resrow .kp-stat-fig{grid-area:fig;font-size:64px;line-height:1.05}
+.pa .lest .resrow .kp-stat-tag{grid-area:tag}
+.pa .lest .resrow .kp-stat-delta{grid-area:note;font-size:17px;white-space:nowrap}
+.pa .lest .resrow .kp-stat-label{font-size:22px}
+.pa .lest .resrow .r2{border-top:1px solid var(--p-a12);margin-top:10px;padding-top:12px}
+.pa .avi{width:100%;height:100%;object-fit:cover;border-radius:50%;display:block}
+/* HOLOGRAM AVATAR (tools/holo/core.py av(); params = holo-style.json "avatar"): projected light. Layers: glow (additive bloom around + under) / disc (portrait, duotone-leaning tint, scanlines, shimmer; edge + bottom feathered by mask) / rim (feathered luminous edge). No border, no ring, no box-shadow. */
+.pa .kp-initial.holo-av{position:relative;overflow:visible;padding:0;border-radius:50%;background:none;box-shadow:none;border:0;display:block}
+.pa .holo-av .av-glow{position:absolute;inset:-26% -26% -40% -26%;border-radius:50%;pointer-events:none;mix-blend-mode:screen;opacity:__AV_GLOW__;filter:blur(7px);background:radial-gradient(closest-side at 50% 48%,__ACCENT_GLOW__ 52%,rgba(255,183,102,0) 100%),radial-gradient(closest-side at 50% 100%,__ACCENT_GLOW__,rgba(255,183,102,0)) 50% 100%/70% 40% no-repeat}
+.pa .holo-av .av-disc{position:absolute;inset:0;border-radius:50%;overflow:hidden;isolation:isolate;-webkit-mask-image:radial-gradient(closest-side,#000 70%,rgba(0,0,0,.5) 87%,transparent 100%),linear-gradient(to bottom,#000 64%,rgba(0,0,0,calc(1 - __AV_BFADE__)) 100%);-webkit-mask-composite:source-in;mask-image:radial-gradient(closest-side,#000 70%,rgba(0,0,0,.5) 87%,transparent 100%),linear-gradient(to bottom,#000 64%,rgba(0,0,0,calc(1 - __AV_BFADE__)) 100%);mask-composite:intersect}
+.pa .holo-av .avi{width:100%;height:100%;object-fit:cover;border-radius:50%;display:block;filter:saturate(.8) contrast(1.06) brightness(1.1)}
+.pa .holo-av .av-tint{position:absolute;inset:0;mix-blend-mode:color;opacity:__AV_TINT__;background:linear-gradient(165deg,__INK_SOFT__,__ACCENT__)}
+.pa .holo-av .av-scan{position:absolute;inset:0;opacity:__AV_SCAN__;background:repeating-linear-gradient(0deg,var(--holo-scrim) 0 1px,transparent 1px __AV_PITCH__px)}
+.pa .holo-av .av-lift{position:absolute;inset:0;mix-blend-mode:screen;background:radial-gradient(closest-side at 50% 40%,color-mix(in srgb,var(--holo-accent) 22%,transparent),transparent)}
+.pa .holo-av .av-sweep{position:absolute;top:-10%;bottom:-10%;width:38%;left:0;opacity:0;mix-blend-mode:screen;background:linear-gradient(100deg,rgba(255,225,170,0),rgba(255,225,170,.9),rgba(255,225,170,0))}
+.pa .holo-av .av-rim{position:absolute;inset:-3%;border-radius:50%;pointer-events:none;mix-blend-mode:screen;opacity:__AV_RIM__;background:radial-gradient(closest-side,transparent 80%,__ACCENT_GLOW__ 93%,transparent 100%)}
+.pa .lsrch .sv{width:84px;height:84px;flex:none}
+.pa .lcre .resrow{grid-template-columns:1fr;top:96px}
+.pa .lcre .resrow .kp-stat-plain{display:grid;grid-template-columns:70px 1fr;grid-template-areas:"fig tag" "fig note";align-items:center;column-gap:18px;row-gap:2px;padding:10px 0;border-left:0;border-top:1px solid var(--p-a12);min-height:0}
+.pa .lcre .resrow .kp-stat-plain:first-child{border-top:0}
+.pa .lcre .kp-stat-fig{grid-area:fig;font-size:58px;line-height:1}
+.pa .lcre .kp-stat-tag{grid-area:tag}
+.pa .lcre .kp-stat-delta{grid-area:note}
+.pa .lcre .resrow .kp-stat-label{font-size:26px}
+.pa .lcre .resrow .kp-stat-delta{font-size:18px}
+.pa .ghost svg{position:absolute;left:0;top:0}
+.pa .ghost .jlt{font-size:14px}
+.pa .ghost .mer{stroke:var(--fx-up);stroke-width:2.5}
+.pa .ghost .jfill{filter:var(--fx-line-glow)}
+.pa .sgn{display:grid;place-items:center;align-content:center}
+.pa .sgn .sl{position:relative;font:700 150px/1 var(--k-font-sans);letter-spacing:6px;color:color-mix(in srgb,var(--holo-accent) 12%,var(--holo-ink));text-shadow:0 0 5px var(--fx-up),0 0 16px var(--fx-up),0 0 38px var(--fx-up)}
+.pa .sgn .l2{font-size:132px;letter-spacing:14px}
+.pa .sgn .halo{position:absolute;left:-10%;right:-10%;top:-20%;bottom:-20%;background:radial-gradient(ellipse closest-side at 50% 50%,color-mix(in srgb,var(--holo-scrim) 62%,transparent) 0%,color-mix(in srgb,var(--holo-scrim) 40%,transparent) 55%,transparent 100%),radial-gradient(ellipse closest-side at 50% 50%,color-mix(in srgb,var(--fx-up) 34%,transparent) 0%,color-mix(in srgb,var(--fx-up) 12%,transparent) 55%,transparent 100%)}
+.pa .sgn .gl{display:inline-block}
+.pa{--holo-opacity:__OP_BODY__;--holo-media-opacity:__OP_MEDIA__;--holo-text:__OP_TEXT__}
+/* COLOUR SYSTEM (style.colour): light emitted on glass. Ink is light + warm, labels a softer tint of it, one amber accent; the plate is only a scrim.
+   The kit's derived tokens are re-pointed here (a var() in :root is resolved at :root, so overriding --k-ink alone would not reach --p-a*). */
+.pa{--holo-ink:__INK__;--holo-ink-soft:__INK_SOFT__;--holo-accent:__ACCENT__;--holo-accent-glow:__ACCENT_GLOW__;--holo-scrim:__SCRIM__;--holo-scrim-k:__SCRIM_K__;
+  --k-ink:var(--holo-ink);--fx-up:var(--holo-accent);--fx-hue:var(--holo-accent);--k-bg:var(--holo-scrim);
+  --p-a06:color-mix(in srgb,var(--holo-ink) 6%,transparent);--p-a08:color-mix(in srgb,var(--holo-ink) 8%,transparent);--p-a12:color-mix(in srgb,var(--holo-ink) 12%,transparent);--p-a16:color-mix(in srgb,var(--holo-ink) 18%,transparent);
+  --p-a60:color-mix(in srgb,var(--holo-ink-soft) 88%,transparent);--p-a70:var(--holo-ink-soft);--p-a80:color-mix(in srgb,var(--holo-ink) 92%,transparent);
+  --p-surface:color-mix(in srgb,var(--holo-ink) 6%,transparent);--p-field:color-mix(in srgb,var(--holo-ink) 6%,transparent);
+  --fx-line-glow:drop-shadow(0 0 8px var(--holo-accent-glow));color:var(--holo-ink)}
+.pa .kp-initial{background:var(--p-surface);box-shadow:none;color:var(--holo-ink)}
+.pa .kp-stat-fig,.pa .rname,.pa .ttl,.pa .ill2{color:var(--holo-ink)}
+.pa .kp-stat-label,.pa .kp-stat-note,.pa .kp-stat-delta,.pa .tag,.pa .brands{color:var(--holo-ink-soft)}
+.pa .ghost .jlt{fill:var(--holo-ink-soft)}
+
+.pa .kp-stat-delta,.pa .kp-stat-note,.pa .lcre .kp-stat-label{font-weight:500}

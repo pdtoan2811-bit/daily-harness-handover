@@ -1,0 +1,25 @@
+{
+ "look": {
+  "bg": "#14262b",
+  "fog": "#27393d",
+  "fogd": 0.028,
+  "sky": "#b8c8c9",
+  "ground": "#3a2e24",
+  "amb": 2.5
+ },
+ "shades": {
+  "cobble": "#2e3638",
+  "brick": "#3d3430",
+  "bill": "#e6d391",
+  "smiley": "#f2c418",
+  "boards": "#4a3a2c",
+  "wallpaper": "#2c3b36",
+  "ceil": "#1b1d1f",
+  "plaster": "#5d5b52",
+  "walnut": "#4a2f1e",
+  "brass": "#b08a3e",
+  "leather": "#3a2420",
+  "brickint": "#4d3e34",
+  "tin": "#8d9297"
+ }
+}
