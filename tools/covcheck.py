@@ -72,6 +72,7 @@ else:
             if not (used & ids): errs.append(f"{n} shot {m.group(1)}: names no camera position from coverage.md ({', '.join(sorted(ids)) or 'none'})")
             elif used - ids: errs.append(f"{n} shot {m.group(1)}: unknown camera {', '.join(sorted(used - ids))}")
             act = re.sub(r"Camera move:[^.]*\.", "", ln)  # camera moves and eyelines are not hand actions
+            act = re.sub(r'"[^"]*"', "", act)  # spoken dialogue inside quotes is not a hand-object action
             act = re.sub(r"(?i)\b(dolly|push(?:es)?|pull(?:s)?) (in|out|up|down)\b|\beyes (lift|lifts)\b|\bholds? (his|her|the) (gaze|breath)\b|\b(physical|slow) (push|pull)\b", "", act)
             if HANDS.search(act):
                 iu = set(re.findall(r"\b(I\d+)\b", ln))
@@ -102,6 +103,11 @@ for tag, (fl, _) in sorted(rmap.items()):
 if "--plan" in sys.argv:
     for fl in sorted(propsheets | roomsheets | set(re.findall(r"^INTERACTION SHEET\s+(\S+)", cov, re.M))):
         if not os.path.isfile(os.path.join(D, fl)) and fl not in planned: errs.append(f"sheet {fl} declared in coverage.md but no prompt block in asset-prompts.md")
+    if os.path.isfile(os.path.join(D, "assets", "blockout", "animatic.json")):
+        for fl in sorted(roomsheets):
+            m = re.search(r"^## SHEET \d+ — " + re.escape(fl) + r"[^\n]*\n((?:(?:REFS|IMAGES):[^\n]*\n)*)", ap, re.M)
+            if m and "layout_sheet" not in m.group(1):
+                errs.append(f"room sheet {fl} must bind 'IMAGES: assets/blockout/layout_sheet*.png' (run kit3d/build.py --blender first and repaint the 3D layout sheet, never freehand)")
 for w in warns: print("WARN ", w)
 for e in errs: print("ERROR", e)
 print(f"-- {len(errs)} error(s), {len(warns)} warning(s)"); sys.exit(1 if errs else 0)

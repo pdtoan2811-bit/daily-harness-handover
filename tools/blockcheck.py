@@ -355,7 +355,7 @@ def words_spec(w, table_top):
     m = re.search(r"([\d.]+) m from (?:him|her)", w)
     if m: s["from"] = float(m.group(1))
     mv = []
-    for pat, kind in ((r"push(?:es)? (?:in |down )?([\d.]+) m", "trans"), (r"pull(?:s)? back ([\d.]+) m", "trans"), (r"track(?: of)? ([\d.]+) m", "trans"),
+    for pat, kind in ((r"push(?:es)? (?:in |down )?([\d.]+) m", "trans"), (r"pull(?:s)? back ([\d.]+) m", "trans"), (r"track(?: of)? ([\d.]+) m", "trans"), (r"drift(?:s)?(?: of)? ([\d.]+) m", "trans"),
                       (r"dolly (?:in |back |out )?([\d.]+) m", "trans"), (r"drops ([\d.]+) m", "trans"), (r"rotation of (\d+) degrees|(\d+)° rotation", "roll"), (r"cranes? (?:down|up) ([\d.]+) m", "crane"), (r"(\d+)° orbit|(\d+)-degree orbit", "orbit"),
                       (r"(\d+)° tilt|tilts? (\d+)°", "tilt"), (r"(\d+)° whip-pan|(\d+)-degree whip", "whip")):
         for mm in re.finditer(pat, w):

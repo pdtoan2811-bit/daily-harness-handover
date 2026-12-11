@@ -44,3 +44,20 @@ Pick the highest scorer, list its generation cost (generated seconds, props, han
 
 ## Done when
 Brief fits one page, every list is filled or explicitly "none", the owner confirmed arc + product truth. Next: `rv-storyboard`.
+
+
+## Coverage note
+Name each location and each camera direction the idea needs in the brief; `assets/coverage.md` is the next file after script approval (tools/covcheck.py).
+
+## Shot table and Characters (the owner, 2026-12-04; enforced by tools/shotcheck.py)
+- Shot table columns: `| # | s | grp | picture | line | camera | move | emotion |`. Plan the camera grammar FIRST with skill `camera-direction` (`python3 -I tools/shotplan.py --type <scene> --duration <s> --brief --fit`, record `SHOTPLAN: <type>` at the top of `brief.md`). Every generated shot fills **camera** (shot size + angle + ONE lens in mm), **move** (ONE motivated move with numbers or `drift`/`locked`/`rack`/`tilt` matching the shotplan recipe; calm motion is for real-screen inserts and cards only) and **emotion** (what the viewer feels in that shot, or the character's inner state). Inserts (I) may fill them too.
+- A `## Characters` section before the shot list: who is in it, role in THIS story, how they are **dressed** (one outfit for the whole film, raccord), hands/handedness/props, and the emotion arc. A masked or faceless character (a faceless character) acts with the body only; write which body beats carry his feeling.
+
+## Reference first (the owner 2026-12-05)
+Before staging any action, light or prop in words, pull REAL reference images with `tools/refboard.py` (Pexels, film stills, Pinterest), write what they show (`refs/<topic>/observation.md`) and pick ≥3. Staging words come from the observation. Picked refs go to every storyboard, moodboard and asset generation as `--image-references` (composition, gesture, light; never faces or logos). Audit sheets and takes against them. Lights get heights in metres. Full step: `research/DIGEST-reference-first.md`; the prompts gate runs `refboard.py check`.
+
+## Shots timed from the talk (the owner 2026-12-05; research/DIGEST-dialogue.md; enforced by tools/shotcheck.py)
+- The brief's TAKE lines, in order, equal story.md `## DIALOGUE` (numbers may be digits in the brief). Change the talk there first.
+- One speaker per generated shot; cut on every speaker change. A line may run over two shots of the same take when no other mouth is visible.
+- Shot length >= words x 0.4 + 0.3 s of its own line (numbers count as spoken words), plus 0.6-0.8 s before a new speaker.
+- Groups = continuous conversation in story order (A = lines 1-3, B = 4-8 ...). Never lines from different story moments in one take. A speaker in another room gets their own group (e.g. T, behind the glass). The no-mouth character speaks only in shots where nobody else's mouth is visible.

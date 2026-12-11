@@ -87,20 +87,23 @@ if ins < LIMITS["insert_min"] and not os.path.exists(os.path.join(base, slug, ".
 words = sum(len(re.findall(r"[A-Za-z0-9$.,']+", r["spoken"])) for r in rows)
 if words / dur > LIMITS["wps"]: errs.append(f"{words} words in {dur:.0f}s = {words/dur:.2f} w/s > {LIMITS['wps']}")
 gen = [r for r in rows if r["g"] != "I"]
-# camera-direction lints (owner, 2026-12-08: "did we lose camera planning and emotion planning?"): applies to projects dated 2026-12-08 or later
+# camera-direction + shotplan.py lints (2026-12-11): applies to projects dated 2026-12-08 or later
+has_shotplan = bool(re.search(r"(?im)^SHOTPLAN:\s*\S+", t))
 if re.match(r"(\d{4}-\d{2}-\d{2})", slug) and re.match(r"(\d{4}-\d{2}-\d{2})", slug).group(1) >= "2026-12-08" and len(gen) >= 8:
     mv = [r["move"].lower() for r in gen]
     nh = sum("handheld" in m or "handheld" in r["cam"].lower() for m, r in zip(mv, gen))
-    if nh != 1: errs.append(f"{nh} handheld shots: exactly ONE, at the break (camera-direction rule 5)")
+    if nh > 1 or (not has_shotplan and nh != 1): errs.append(f"{nh} handheld shots: at most ONE, at the break (camera-direction)")
     pushes = [bool(re.search(r"\b(push|dolly in)\b", m)) for m in mv]
     for i in range(1, len(gen)):
-        if pushes[i] and pushes[i - 1]: errs.append(f"shots {gen[i-1]['n']}-{gen[i]['n']}: two push-ins in a row (camera-direction rule 1)")
+        if pushes[i] and pushes[i - 1]: errs.append(f"shots {gen[i-1]['n']}-{gen[i]['n']}: two push-ins in a row (camera-direction)")
     for r, m in zip(gen, mv):
-        if re.search(r"\b(slow|slowly|smooth|smoothly|gentle|gently|fast|dramatic|cinematic)\b", m): errs.append(f"shot {r['n']}: speed adjective in the move cell, use metres, degrees or a radius (camera-direction rule 2)")
+        if re.search(r"\b(slow|slowly|smooth|smoothly|gentle|gently|fast|dramatic|cinematic)\b", m): errs.append(f"shot {r['n']}: speed adjective in the move cell, use metres, degrees or a radius (camera-direction)")
     lens85 = [r["n"] for r in gen if re.search(r"\b(85|100) ?mm", r["cam"])]
-    if len(lens85) > 3: errs.append(f"{len(lens85)} long-lens shots {lens85}: at most 3 (camera-direction rule 9)")
+    if not has_shotplan and len(lens85) > 3: errs.append(f"{len(lens85)} long-lens shots {lens85}: at most 3 without a SHOTPLAN: recipe")
     for r in gen:
-        if not re.search(r"\d", r["move"]) and not re.search(r"(?i)locked|rack|handheld|tilt", r["move"]): errs.append(f"shot {r['n']}: the move has no number (camera-direction rule 2)")
+        if not re.search(r"\d", r["move"]) and not re.search(r"(?i)locked|rack|handheld|tilt|drift", r["move"]): errs.append(f"shot {r['n']}: the move has no number (camera-direction)")
+if re.match(r"\d{4}-\d{2}-\d{2}", slug) and slug[:10] >= "2026-12-12" and len(gen) >= 8 and not has_shotplan:
+    errs.append("no 'SHOTPLAN: <scene|template>' line in brief.md: run tools/shotplan.py --type <scene> --duration <s> --brief --fit first (skill camera-direction)")
 lk = [r["n"] for r in gen if re.fullmatch(r"(?i)\s*(locked|static|fixed)\s*", r.get("move", "") or "")]
 if gen and len(lk) / len(gen) > 0.25: errs.append(f"{len(lk)} of {len(gen)} generated shots are locked/still ({lk}): max 25%, give each a motivated move (push, drift, arc, track, tilt, rack) (owner, 2026-12-04: no still shots)")
 if not re.search(r"^## Characters", t, re.M): errs.append("no '## Characters' section (who is in it + how each is dressed in THIS story)")

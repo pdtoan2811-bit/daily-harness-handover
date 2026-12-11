@@ -37,6 +37,8 @@ STANDARDS.md = the short defaults pasted into worker briefs (dated cites); this 
 - Camera line: shot size first, then angle, ONE move, lens/height as a hint; locked = "fixed camera position, no camera movement, no drift".
 - Never camera-hardware words ("locked tripod"): the model draws the rig.
 - Lights get a height in metres; real references before staging (refboard).
+- boardgen.py and fullboard.py read different layouts of prompts/storyboard.md: write BOTH in the prompts stage ('## CONTINUITY' + a fenced block, then '## SHEET k of N — panels a, b' with 'REFS:' and a fenced prompt; AND a '## Panel map' with one row per panel '| n | ... | sheet |'); moodboard lines… (2026-12-09)
+- MOVEMENT IN TAKE PROMPTS: the 3D camera reference moves a one-pose mannequin that glides, and the video model copies the glide and the staging when a prompt only says where a person is. Every cast person in a take shot needs a stated body action in their own clause (walks / stands still / sits / lea… (2026-12-10)
 
 ## 4. Assets and 3D (stages: moodboard, 3d, assets)
 - Default image backend = `hf` Higgsfield again (owner, 2026-12-11, until further changes); `agy` (self-reported Banana 3, unverified; `tools/imggen.py --backend agy`, 0 cr) is opt-in: across storyboard, moodboard (**1 hero look still** with picked refs, no 6x `soul_cinematic`), assets, keyframes, and frame edits; `@tags` resolve project `coverage.md` override -> `ideas/cast/` fallback so one-off outfits stay project-local; quota guard 15% 5h floor.
@@ -48,6 +50,8 @@ STANDARDS.md = the short defaults pasted into worker briefs (dated cites); this 
 - 3D builds run on Opus 5.5 (fresh agent, `[3d]`), never a fork.
 - The 3D step is a gated stage: blockcheck exit 0 + edit/hf_animatic.
 - Image models ignore compass words: write plate prompts in SCREEN words.
+- One-off character sheets use the 3-panel house format (left: one tight face close-up | middle: headless neck-down front outfit | right: head + outfit from behind, hands empty) so video models never average several tiny faces into drift; a 4-panel turnaround was caught as a mismatch in review (2026-12-11)
+- Room/location asset sheets repaint the Blender 3D layout sheet (kit3d/build.py --blender -> assets/blockout/layout_sheet*.png), never freehand text-to-image; enforced in covcheck.py --plan, review.py NEXT['3d'] and rv-asset-bible (2026-12-11)
 
 ## 5. Camera (skill `camera-direction`, `tools/shotplan.py`)
 - Plan from the tool, not the docs: `shotplan.py --type <scene> --duration <s> --brief`; `--fit` on FLAG.
@@ -57,6 +61,7 @@ STANDARDS.md = the short defaults pasted into worker briefs (dated cites); this 
 - 9:16 lens sums use the 36 mm frame HEIGHT (28 mm = 65 deg tall, 40 deg wide).
 - Two people talking face each other on one side of the axis; measure every camera plan in the 3D set.
 - A oner = chained shots whose end pose is the next start pose.
+- Wire camera-direction + tools/shotplan.py into review.py NEXT['topic'], rv-brief, rv-storyboard, shotcheck.py (a 'SHOTPLAN: <type>' line is required from 2026-12-12 with 8+ generated shots; drift and recipe long lenses allowed; handheld at most one) and blockcheck.py (parses 'drift X m'): an upstrea… (2026-12-11)
 
 ## 6. Takes (stage: takes)
 - Standard take = MAGI-2 1080p + a 3D camera reference per group (`tools/vref.py SLUG --all`); takegen refuses without the vref.
@@ -87,6 +92,8 @@ STANDARDS.md = the short defaults pasted into worker briefs (dated cites); this 
 - Track panes from static background anchors only; panes ~0.5-0.65 opacity, radial glow, soft edge.
 - Brand kit first: query `studio brand` before any frame, sting, end card, voice or bed; never redraw.
 - Delivery renders from full-res original takes (`holo.py main SLUG --final`).
+- hf_subcomp.py also splits the storyboard-placeholder panels and the end-card placeholder (class board/real) into compositions/placeholders.html and gives the id-less end card an id: Studio lint on a half-generated cut is then 0 errors, 0 warnings (2026-12-11)
+- review.py appends ?v=<mtime> to media URLs and sends Cache-Control: no-cache, so a regenerated image never shows the stale cached file (thumb or zoom) (2026-12-11)
 
 ## 9. Spend and gates
 - 0 credits by default; any spend: quote -> `ledger.py add` -> The owner approves count, model, credits (root CLAUDE.md).

@@ -22,7 +22,7 @@
 Cost over 0 credits caps Effort at 3. After posting, log views so the weights can be re-tuned from evidence, not taste.
 
 ## Ladder for the rare footage hook
-Inherited from realism: R0 text → R1 still → R2 2.0-fast 480p blocking → R3 2.5 draft 480p. A daily never goes to R4 finalize; if a hook deserves 1080p it graduates to a realism project.
+Inherited from realism: R0 text → R1 still → R3 Seedance 2.5 draft 480p (R2 / Seedance 2.0 retired, 2026-12-05). A daily never goes to R4 finalize; if a hook deserves 1080p it graduates to a realism project.
 
 ## Open
 Audio (VO/music/SFX not started) · a footage-hook template · auto-capture of source images · post-performance log feeding the weights.

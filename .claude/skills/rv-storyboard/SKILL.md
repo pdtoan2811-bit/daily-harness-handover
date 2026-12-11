@@ -52,3 +52,13 @@ See `templates/storyboard-fanout.md` for the author's multi-sheet method (fan-ou
 - Ask the owner to approve the sheets (look first, then card). Then `rv-asset-bible`.
 
 Cost: images only; quote with `estimate_image_cost` first and log it with `rv-credit-ladder`.
+
+
+## Coverage gate (F44)
+Before writing any prompt, write `assets/coverage.md` (room plan by compass walls, camera ids per shot, PEOPLE poses + handedness). Run `python3 -I tools/covcheck.py <slug>`; every shot must name a camera id. See CLAUDE.md.
+
+## Daily harness (the owner, 2026-12-04)
+The storyboard is part of the review stage **Storyboard + Moodboard** (stage id `moodboard`), right after prompts are approved. Prompts live in `prompts/storyboard.md` (a `## Panel map` table: panel = brief shot, prompt window, camera id from coverage.md, start → end, risk, sheet; then one fenced prompt per sheet). Model: **`gpt_image_2_6`** (not Seedream) for the sheets, images saved in `storyboard/`; the look stills stay on `soul_cinematic` in `moodboard/`. Quote both, one ledger line (rung M), ask before spend.
+
+## Reference first (the owner 2026-12-05)
+Before staging any action, light or prop in words, pull REAL reference images with `tools/refboard.py` (Pexels, film stills, Pinterest), write what they show (`refs/<topic>/observation.md`) and pick ≥3. Staging words come from the observation. Picked refs go to every storyboard, moodboard and asset generation as `--image-references` (composition, gesture, light; never faces or logos). Audit sheets and takes against them. Lights get heights in metres. Full step: `research/DIGEST-reference-first.md`; the prompts gate runs `refboard.py check`.

@@ -28,6 +28,12 @@ HOLD FOR THE FULL TIMELINE: 3–6 lines of invariants
 ## Depth ladder (measured on the author's 3 prompts: 3,334 / 1,099 / 3,460 words for 30 / 7 / 25 s)
 His "script" is not a document apart from the prompt: the story idea is three sentences, and all detail lives at prompt level, ~110-156 words per generated second, ~240-350 words per shot, 2.1-2.5 s average shot, END STATE in every shot, sub-second beats ("7.20–7.65s: fingers rotate the handle to OFF"), one acting task per prompt, physical sounds tied to visible actions, a HOLD block. Climb the ladder, don't skip rungs: logline → beats (one line each, cause→effect) → business (hand by hand, object by object, which side) → timed stages with end states → audio events. `preflight.py` warns under 70 words/s. Density is not quality, but gaps are what the model fills in wrongly.
 
+## The ceiling: measure the BOUND prompt (the owner 2026-12-05, "learn from it + make it concrete")
+Too much text fails as badly as too little. an earlier project take A at **211 words/s** (2,532 words: 8 references with full definitions, a long guard, REST/GRIP/FORCE blocks in every shot) delivered 4 of 8 shots. The same group at about 133 words/s delivered 5 of 7. The shots that drifted needed a precise framing or end state. Long prop wording came out literally: an open cuff lying on the table, a bracelet.
+- **The budget:** 110-156 words per second of the prompt Seedance actually receives (`prompts/bound/g_X.md`, after takegen binds the refs). `takegen.py` **refuses above 170**; preflight warns above 170. Lint the bound file, not only the source.
+- **Spend the words on the timeline.** Write each reference as ONE line of 15-35 words: who or what, the 2-3 identity marks, and the VOICE in one clause. Keep the guard to one sentence of about 40 words and the style to one line. In a shot, write each hand action as one clause with its I-number ("I5: fingers roll little finger to index, hand stays down"). The full REST/GRIP/FORCE lives in coverage.md and on the behaviour sheet.
+- **Never ask for a state the take doesn't show being created.** If a prop changes state in another group (the case opened in C), no shot in an earlier group may show the new state. Move the shot into the group that makes the change, or show the old state.
+
 ## Production locks to apply (each maps to a failure ID)
 1. **Every shot has an END STATE**, including emotion; omitted actions across cuts are named. (F25, F16)
 2. **References define, text details.** Say what each reference defines *only*. Don't re-describe what the image carries; do state what it can't (mechanism, small text, colour tone). (F09)
@@ -52,3 +58,13 @@ His "script" is not a document apart from the prompt: the story idea is three se
 
 ## Model/params defaults (verify with `models_explore`, then quote)
 `seedance_2_5`, `mode: omni_reference`, `draft: true` (480p), `aspect_ratio` per brief, `duration` = the scene length (4–30), `generate_audio: true` (free; check sound in review). `count` ≤ 2 per round. Finalize with `draft_job_id`. Prices and ladder: `rv-credit-ladder`.
+
+## No still shots (the owner, 2026-12-04: "more camera transition, not still shots" in the directing master prompt)
+Every generated shot has ONE slow, motivated physical camera move written as `Camera move: …` (push in/out, drift, arc, track, tilt, crane, overhead rotation, slide with rack focus); at most 25 % of shots may be locked (shotcheck). Link shots with transitions the edit can carry: cut on action, match cut on shape (top-down 1 ↔ top-down 25), push-through. The STYLE line says "never a still frame".
+
+## Dialogue in the prompt (the owner 2026-12-05; research/DIGEST-dialogue.md)
+- A take speaks ONE continuous stretch of the scene, in story order (the brief's group). Never lines from different moments.
+- One speaker per shot. In the AUDIO block, each line names the speaker AND the listener with screen side and the exact second: `2.80s @lead (frame LEFT, to the smiley; calm, low): "I don't need your case."`. Leave 0.6-0.8 s of silence before a new speaker and say so ("a beat of silence").
+- Each character's VOICE is described on at least two axes (pitch + pace, tone, accent) and copied word for word into every group, so B and C sound like A.
+- The no-mouth character speaks only in shots where no other mouth is visible, "voice with no lip movement".
+- After the take: `tools/transcribe.py <slug> <take> --prompt prompts/g_X.md`.

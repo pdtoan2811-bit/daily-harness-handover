@@ -25,6 +25,8 @@ For each reference image the prompt uses, look at it (viewport-size, one image a
 ## Step 3 — risk walk
 Take `brief.md` risk register; for each, name the rung where it was tested and the result. A risk that has only been tested in text (R0) and is a close-up/hands/text/mechanism item is **not** cleared — do the keyframe still (rv-asset-bible).
 
+A hand-object or chip-mass shot is cleared ONLY if a behaviour-sheet panel shows that exact action (an earlier project: win beat failed repeatedly, 24–48 cr). No panel = rewrite the beat to something Seedance holds.
+
 ## Step 4 — verdict
 Write `GO` / `NO-GO` with reasons at the top of `projects/<slug>/gate-<scene>.md`. `GO` needs: lint clean, audit clean, all high-risk shots keyframe-tested, ledger line opened for the next rung (rv-credit-ladder).
 
@@ -33,3 +35,6 @@ Write `GO` / `NO-GO` with reasons at the top of `projects/<slug>/gate-<scene>.md
 2. Which rung could have caught it?
 3. What gate rule changes so it's caught there next time? (edit `preflight.py` or this skill)
 This loop is how the harness compounds instead of the credits burning.
+
+## Reference first (the owner 2026-12-05)
+Before staging any action, light or prop in words, pull REAL reference images with `tools/refboard.py` (Pexels, film stills, Pinterest), write what they show (`refs/<topic>/observation.md`) and pick ≥3. Staging words come from the observation. Picked refs go to every storyboard, moodboard and asset generation as `--image-references` (composition, gesture, light; never faces or logos). Audit sheets and takes against them. Lights get heights in metres. Full step: `research/DIGEST-reference-first.md`; the prompts gate runs `refboard.py check`.
