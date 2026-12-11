@@ -10,7 +10,7 @@ your comments (reviews/comments.jsonl). Buttons: Approve / Request changes (run 
 open the full stage review page (tools/review.py), open the comment-mode Studio (tools/studio.py), create a project.
 Approving, declining and launching need the page's token: the agent's CLI (tools/hubctl.py) can ask, mark steps, read, but never approve.
 Open it from other devices only behind your own VPN/login (local/harness.toml [studio] bind / public_host)."""
-import os, sys, json, csv, glob, subprocess, secrets, time, datetime, re, urllib.request, mimetypes, signal
+import os, sys, pathlib, json, csv, glob, subprocess, secrets, time, datetime, re, urllib.request, mimetypes, signal
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE)
 import hconf
@@ -37,6 +37,13 @@ HINT = {
  "takes": "Look for: acting, continuity and artefacts (hands, text, faces). Check the credits panel before asking for retakes.",
  "edit": "Look for: pace, captions, sound and the ending. Approve means you are ready to post it.",
 }
+def page():
+    """index.html with the shared premium kit CSS inlined and the owner's brand accent applied (local/brand/brand.json)."""
+    kit = pathlib.Path(HERE) / "review-assets" / "kit-premium.css"
+    css = kit.read_text(encoding="utf-8") if kit.exists() else ""
+    acc = str(hconf.brand().get("accent", "")).strip()
+    if re.fullmatch(r"#[0-9a-fA-F]{6}", acc): css += f":root,[data-ground]{{--k-accent:{acc};--k-accent-ink:{acc};--k-accent-bright:{acc}}}"
+    return open(os.path.join(ASSETS, "index.html"), encoding="utf-8").read().replace("__KIT__", css)
 def studio_built():
     try: sf = hconf.STUDIO_FORK; return sf.exists() and (sf.parent.parent / "dist").exists()
     except Exception: return False
@@ -170,7 +177,7 @@ class H(BaseHTTPRequestHandler):
         self.send_response(code); self.send_header("Content-Type", ct); self.send_header("Content-Length", str(len(data))); self.send_header("Cache-Control", "no-store"); self.end_headers(); self.wfile.write(data)
     def do_GET(self):
         u = self.path.split("?")[0]; q = dict(x.split("=", 1) for x in self.path.split("?", 1)[1].split("&") if "=" in x) if "?" in self.path else {}
-        if u == "/": return self.send(200, open(os.path.join(ASSETS, "index.html"), encoding="utf-8").read().replace("__TOKEN__", TOKEN), "text/html; charset=utf-8")
+        if u == "/": return self.send(200, page().replace("__TOKEN__", TOKEN), "text/html; charset=utf-8")
         if u == "/api/projects": return self.send(200, [summary(s) for s in slugs()])
         if u.startswith("/api/project/"):
             s = u[13:]; return self.send(200, detail(s)) if slug_ok(s) else self.send(404, {"error": "no such project"})

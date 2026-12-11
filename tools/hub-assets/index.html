@@ -1,4 +1,5 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Project Hub</title><link rel="icon" href="data:,">
+<!doctype html><html lang="en" data-style="premium" data-ground="light"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Project Hub</title><link rel="icon" href="data:,">
+<style>__KIT__</style>
 <style>
 :root{--ink:#1c1c1a;--mute:#6f6e68;--line:#e4e2da;--ground:#f7f6f2;--card:#fff;--ok:#2e7d5b;--okbg:#e6f3ec;--warn:#b7791f;--warnbg:#fbf1dc;--now:#2f5fb3;--nowbg:#e8eefa;--bad:#b3392f;--badbg:#fbe9e7;--r:14px}
 *{box-sizing:border-box}body{margin:0;font:15px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;color:var(--ink);background:var(--ground)}
@@ -44,16 +45,45 @@ textarea,input[type=text]{width:100%;font:inherit;padding:10px 12px;border:1px s
 .crumb{color:var(--mute);font-size:13px;cursor:pointer;margin-bottom:8px;display:inline-block}
 .modal{position:fixed;inset:0;background:rgba(20,20,18,.45);display:flex;align-items:center;justify-content:center;z-index:9}.modal .card{width:min(560px,92vw);max-height:86vh;overflow:auto}
 .ideas{display:flex;flex-direction:column;gap:6px;margin:10px 0}.idea{border:1px solid var(--line);border-radius:10px;padding:8px 12px;cursor:pointer;font-size:14px}.idea.on{border-color:var(--ink);background:#f1efe8}
+
+/* ---- premium skin: Kit Studio tokens (kit-premium.css), one accent = the ask. Light lifts with shadow, dark with glow. ---- */
+:root{--ink:var(--k-ink);--mute:var(--k-muted);--line:var(--p-a12);--ground:var(--k-bg);--card:var(--p-surface);--ok:var(--k-positive);--okbg:color-mix(in srgb,var(--k-positive) 12%,transparent);--warn:var(--k-status-attention-ink,#b7791f);--warnbg:color-mix(in srgb,var(--k-status-attention-fill,#b7791f) 14%,transparent);--now:var(--k-accent-ink,var(--k-accent));--nowbg:color-mix(in srgb,var(--k-accent) 11%,transparent);--bad:var(--k-negative);--badbg:color-mix(in srgb,var(--k-negative) 12%,transparent);--r:var(--p-r-card)}
+body{font-family:var(--k-font-sans);font-weight:400;-webkit-font-smoothing:antialiased;background:var(--k-bg);color:var(--k-ink)}
+h2{font-size:32px;font-weight:var(--p-weight);letter-spacing:var(--p-track);line-height:1.1}h4{letter-spacing:.08em;font-weight:500}
+nav{background:var(--k-bg-soft);border-right:1px solid var(--p-a08)}nav h1{font-weight:var(--p-weight);letter-spacing:-.3px;font-size:16px}
+nav button{color:var(--p-a80);border-radius:var(--p-r-button)}nav button:hover{background:var(--p-a06)}nav button.on{background:var(--p-a08);color:var(--k-ink);font-weight:500}
+.card,.st,.idea,textarea,input[type=text],.btn{background:var(--p-surface);border-color:var(--p-a12)}
+.card{border-radius:var(--p-r-card);box-shadow:var(--p-lift);padding:22px}.card .card{box-shadow:none}
+.pcard:hover{box-shadow:var(--p-lift-lg);transform:translateY(-2px);border-color:var(--p-a16)}
+.pcard h3{font-weight:var(--p-weight);letter-spacing:-.4px;font-size:18px}
+.btn{border-radius:var(--p-r-button);font-weight:500;box-shadow:inset 0 1px 0 var(--p-a06)}.btn:hover{border-color:var(--p-a16)}
+.btn.pri{background:var(--k-ink);color:var(--k-bg);border-color:var(--k-ink)}
+.btn.ok{background:var(--k-accent);color:var(--k-on-accent,#fff);border-color:var(--k-accent);box-shadow:0 8px 24px -10px var(--p-glow)}
+.btn.warn{background:transparent;color:var(--p-a80);border-color:var(--p-a16)}
+.btn[disabled]{box-shadow:none}
+.st{border-radius:var(--p-r-inner)}.st.sel{outline:2px solid var(--k-accent);outline-offset:-1px}
+.st.approved{background:var(--okbg);border-color:transparent}.st.changes{background:var(--warnbg);border-color:transparent}.st.cur{background:var(--nowbg);border-color:transparent}
+.rail i{background:var(--p-a08);height:6px}.rail i.cur{background:var(--k-accent)}
+.chip{background:var(--p-a06);color:var(--p-a70)}.tag{background:var(--p-a06)}
+.row{border-bottom-color:var(--p-a08)}.chk{background:var(--p-a06)}
+.req{border-radius:var(--p-r-inner);border-color:transparent}.idea.on{border-color:var(--k-accent);background:var(--nowbg)}
+a{color:var(--now)}.next{color:var(--p-a80)}
+.modal{background:color-mix(in srgb,var(--k-bg) 55%,transparent);backdrop-filter:blur(6px)}
+.gtoggle{all:unset;cursor:pointer;padding:7px 12px;border-radius:var(--p-r-button);font-size:12.5px;color:var(--mute);text-align:center}.gtoggle:hover{background:var(--p-a06)}
 @media(max-width:900px){.app{grid-template-columns:1fr}nav{position:static;height:auto;flex-direction:row;flex-wrap:wrap}.stages{grid-template-columns:repeat(4,1fr)}.cols{grid-template-columns:1fr}main{padding:18px}}
 </style></head><body><div class="app">
 <nav><h1>Project Hub<small id="who"></small></h1>
 <button id="n-projects" class="on" onclick="go('projects')">Projects</button>
 <button id="n-requests" onclick="go('requests')">Waiting for you <span id="reqbadge"></span></button>
 <button id="n-health" onclick="go('health')">Setup and health</button>
-<div style="flex:1"></div><button class="btn pri" style="justify-content:center" onclick="newProject()">+ New project</button></nav>
+<div style="flex:1"></div><button class="gtoggle" id="gt" onclick="toggleGround()">Dark mode</button><button class="btn pri" style="justify-content:center" onclick="newProject()">+ New project</button></nav>
 <main id="main"></main></div><div id="modal"></div>
 <script>
-const TOKEN="__TOKEN__";let view="projects",cur=null,sel=null,cache={};
+const TOKEN="__TOKEN__";
+function setGround(g){document.documentElement.dataset.ground=g;try{localStorage.hubGround=g}catch(e){};const b=document.getElementById("gt");if(b)b.textContent=g=="dark"?"Light mode":"Dark mode"}
+function toggleGround(){setGround(document.documentElement.dataset.ground=="dark"?"light":"dark")}
+setGround((()=>{try{return localStorage.hubGround}catch(e){}})()||(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"));
+let view="projects",cur=null,sel=null,cache={};
 const $=s=>document.querySelector(s),esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const api=async(u,b)=>{const r=await fetch(u,b?{method:"POST",headers:{"Content-Type":"application/json","X-Hub-Token":TOKEN},body:JSON.stringify(b)}:{});return r.json()};
 const LAB={approved:"Approved",changes:"Changes asked",pending:"Not yet"};const ago=t=>{if(!t)return"";const d=(Date.now()/1000-t);return d<90?"just now":d<5400?Math.round(d/60)+" min ago":d<129600?Math.round(d/3600)+" h ago":Math.round(d/86400)+" d ago"};
