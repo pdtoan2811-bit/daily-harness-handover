@@ -4,6 +4,8 @@ A system for one postable short video **every day**, built to run inside Claude 
 (Hyperframes motion graphics + real screen captures), has a gated review flow (you approve each stage), and
 grows into AI stills, AI video takes, 3D camera reference and VFX only when you unlock them.
 
+New here? Read `HANDOVER.md` first.
+
 ## Install (about 15 minutes, once per machine)
 Requirements: Linux or macOS (Windows through WSL), Python 3.11+, Node 22+, ffmpeg, git, and [Claude Code](https://claude.com/claude-code).
 ```bash

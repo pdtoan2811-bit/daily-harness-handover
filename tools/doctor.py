@@ -33,6 +33,21 @@ sf = hconf.STUDIO_FORK; add("L1", "comment-mode Studio build (optional: review p
 try: urllib.request.urlopen(f"http://127.0.0.1:{hconf.INBOX_PORT}/api/agent/live", timeout=1); up = True
 except Exception: up = False
 add("L0", f"comment inbox on :{hconf.INBOX_PORT}", True, "", "running" if up else "not running (studio.py starts it when needed)")
+# project state files: a half-written JSON file blanks a Hub page, so name it. --fix repairs only the safe ones.
+SAFE = {"steps.json": [], "requests.json": [], "hub.json": {}}   # gates.json holds approvals: reported, never reset
+badf = []
+for pd in sorted(p for p in (hconf.ROOT / "projects").glob("*") if p.is_dir()):
+    for fn in ("gates.json", "steps.json", "requests.json", "hub.json"):
+        f = pd / fn
+        if not f.exists(): continue
+        try: json.loads(f.read_text(encoding="utf-8") or "null")
+        except Exception:
+            if fix and fn in SAFE: f.replace(f.with_name(fn + ".broken")); f.write_text(json.dumps(SAFE[fn])); badf.append(f"{pd.name}/{fn} (reset, copy kept as {fn}.broken)")
+            else: badf.append(f"{pd.name}/{fn}")
+add("L0", "project state files readable", not badf or fix and all("reset" in b for b in badf), "run doctor --fix (steps/requests/hub are reset, the broken copy is kept); gates.json: restore it from git or re-approve in the Hub", "; ".join(badf[:5]))
+try: urllib.request.urlopen("http://127.0.0.1:8780/api/pulse", timeout=1); hup = True
+except Exception: hup = False
+add("L0", "Project Hub on :8780", True, "", "running" if hup else "not running (start: python3 -I tools/hub.py serve)")
 # level 1-2: providers
 add("L1", "higgsfield CLI (stills/takes via hfgen)", bool(shutil.which("higgsfield")), "install the Higgsfield CLI and run: higgsfield login   (needed from level 1 if you use Higgsfield)")
 add("L1", "GEMINI_API_KEY (optional image backend)", bool(hconf.secret("GEMINI_API_KEY", False)), "add to .env (optional)")
