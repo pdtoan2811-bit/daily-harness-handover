@@ -1,119 +1,145 @@
-<!doctype html><html lang="en" data-style="premium" data-ground="light"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Project Hub</title><link rel="icon" href="data:,">
+<!doctype html><html lang="en" data-style="premium" data-ground="dark"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Project Hub</title><link rel="icon" href="data:,">
 <style>__KIT__</style>
 <style>
-:root{--ink:#1c1c1a;--mute:#6f6e68;--line:#e4e2da;--ground:#f7f6f2;--card:#fff;--ok:#2e7d5b;--okbg:#e6f3ec;--warn:#b7791f;--warnbg:#fbf1dc;--now:#2f5fb3;--nowbg:#e8eefa;--bad:#b3392f;--badbg:#fbe9e7;--r:14px}
-*{box-sizing:border-box}body{margin:0;font:15px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;color:var(--ink);background:var(--ground)}
-a{color:var(--now);text-decoration:none}a:hover{text-decoration:underline}
-.app{display:grid;grid-template-columns:230px 1fr;min-height:100vh}
-nav{border-right:1px solid var(--line);padding:20px 14px;position:sticky;top:0;height:100vh;background:#fbfaf7;display:flex;flex-direction:column;gap:4px}
-nav h1{font-size:15px;margin:2px 10px 16px;letter-spacing:.2px}nav h1 small{display:block;color:var(--mute);font-weight:400;font-size:12px}
-nav button{all:unset;cursor:pointer;padding:9px 12px;border-radius:10px;display:flex;justify-content:space-between;align-items:center;color:#3b3a36}
-nav button:hover{background:#efede6}nav button.on{background:#ecebe4;font-weight:600}
-.badge{background:var(--warn);color:#fff;border-radius:99px;font-size:11px;padding:1px 7px;font-weight:600}
-main{padding:28px 34px 60px;max-width:1280px}
-h2{font-size:22px;margin:0 0 4px}.sub{color:var(--mute);margin:0 0 22px}
-.btn{all:unset;cursor:pointer;padding:9px 16px;border-radius:10px;border:1px solid var(--line);background:#fff;font-weight:600;font-size:14px}
-.btn:hover{border-color:#bdbab0}.btn.pri{background:var(--ink);color:#fff;border-color:var(--ink)}.btn.ok{background:var(--ok);color:#fff;border-color:var(--ok)}.btn.warn{background:#fff;color:var(--warn);border-color:var(--warn)}.btn[disabled]{opacity:.4;cursor:not-allowed}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(310px,1fr));gap:16px}
-.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:18px}
-.pcard{cursor:pointer;transition:.15s}.pcard:hover{border-color:#bdbab0;transform:translateY(-1px)}
-.pcard h3{margin:0 0 3px;font-size:16px}.pcard .slug{color:var(--mute);font-size:12px}
-.rail{display:flex;gap:4px;margin:14px 0 10px}.rail i{flex:1;height:8px;border-radius:4px;background:#e4e2da}
-.rail i.approved{background:var(--ok)}.rail i.changes{background:var(--warn)}.rail i.cur{background:var(--now)}
-.meta{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;font-size:12.5px}
-.chip{padding:2px 9px;border-radius:99px;background:#efede6;color:#4a4943}.chip.w{background:var(--warnbg);color:var(--warn)}.chip.n{background:var(--nowbg);color:var(--now)}.chip.g{background:var(--okbg);color:var(--ok)}
-.next{margin:6px 0 0;color:#3b3a36;font-size:14px}
-.stages{display:grid;grid-template-columns:repeat(8,1fr);gap:8px;margin:18px 0}
-.st{border:1px solid var(--line);background:#fff;border-radius:12px;padding:10px 10px 11px;cursor:pointer;min-width:0}
-.st:hover{border-color:#bdbab0}.st.sel{outline:2px solid var(--ink);outline-offset:-1px}
-.st b{display:block;font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.st span{font-size:11.5px;color:var(--mute)}
-.st.approved{background:var(--okbg);border-color:#bfe0cf}.st.approved span{color:var(--ok)}
-.st.changes{background:var(--warnbg);border-color:#efd9a6}.st.changes span{color:var(--warn)}
-.st.cur{background:var(--nowbg);border-color:#c5d3f0}.st.cur span{color:var(--now)}
-.cols{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:18px}
-h4{margin:0 0 10px;font-size:13px;text-transform:uppercase;letter-spacing:.6px;color:var(--mute)}
-.files{display:flex;flex-direction:column;gap:3px;max-height:230px;overflow:auto;font-size:13.5px;margin:8px 0 14px}
-.files a{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-textarea,input[type=text]{width:100%;font:inherit;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:#fff;resize:vertical}
-.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
-.chk{border-left:3px solid var(--ok);padding:6px 12px;margin:6px 0;background:#fafaf6;font-size:13px;white-space:pre-wrap;word-break:break-word}.chk.bad{border-color:var(--bad);background:var(--badbg)}
-.row{display:flex;justify-content:space-between;gap:10px;padding:8px 0;border-bottom:1px solid #f0eee7;font-size:14px}.row:last-child{border:0}
-.req{border:1px solid #efd9a6;background:var(--warnbg);border-radius:12px;padding:12px 14px;margin-bottom:10px}
-.req p{margin:0 0 8px}.empty{color:var(--mute);font-size:14px}
-.tag{font-size:11px;border-radius:6px;padding:1px 7px;background:#efede6;margin-left:6px}
-.top{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;flex-wrap:wrap}
-.crumb{color:var(--mute);font-size:13px;cursor:pointer;margin-bottom:8px;display:inline-block}
-.modal{position:fixed;inset:0;background:rgba(20,20,18,.45);display:flex;align-items:center;justify-content:center;z-index:9}.modal .card{width:min(560px,92vw);max-height:86vh;overflow:auto}
-.ideas{display:flex;flex-direction:column;gap:6px;margin:10px 0}.idea{border:1px solid var(--line);border-radius:10px;padding:8px 12px;cursor:pointer;font-size:14px}.idea.on{border-color:var(--ink);background:#f1efe8}
-
-/* ---- premium skin: Kit Studio tokens (kit-premium.css), one accent = the ask. Light lifts with shadow, dark with glow. ---- */
-:root{--ink:var(--k-ink);--mute:var(--k-muted);--line:var(--p-a12);--ground:var(--k-bg);--card:var(--p-surface);--ok:var(--k-positive);--okbg:color-mix(in srgb,var(--k-positive) 12%,transparent);--warn:var(--k-status-attention-ink,#b7791f);--warnbg:color-mix(in srgb,var(--k-status-attention-fill,#b7791f) 14%,transparent);--now:var(--k-accent-ink,var(--k-accent));--nowbg:color-mix(in srgb,var(--k-accent) 11%,transparent);--bad:var(--k-negative);--badbg:color-mix(in srgb,var(--k-negative) 12%,transparent);--r:var(--p-r-card)}
-body{font-family:var(--k-font-sans);font-weight:400;-webkit-font-smoothing:antialiased;background:var(--k-bg);color:var(--k-ink)}
-h2{font-size:32px;font-weight:var(--p-weight);letter-spacing:var(--p-track);line-height:1.1}h4{letter-spacing:.08em;font-weight:500}
-nav{background:var(--k-bg-soft);border-right:1px solid var(--p-a08)}nav h1{font-weight:var(--p-weight);letter-spacing:-.3px;font-size:16px}
-nav button{color:var(--p-a80);border-radius:var(--p-r-button)}nav button:hover{background:var(--p-a06)}nav button.on{background:var(--p-a08);color:var(--k-ink);font-weight:500}
-.card,.st,.idea,textarea,input[type=text],.btn{background:var(--p-surface);border-color:var(--p-a12)}
-.card{border-radius:var(--p-r-card);box-shadow:var(--p-lift);padding:22px}.card .card{box-shadow:none}
-.pcard:hover{box-shadow:var(--p-lift-lg);transform:translateY(-2px);border-color:var(--p-a16)}
-.pcard h3{font-weight:var(--p-weight);letter-spacing:-.4px;font-size:18px}
-.btn{border-radius:var(--p-r-button);font-weight:500;box-shadow:inset 0 1px 0 var(--p-a06)}.btn:hover{border-color:var(--p-a16)}
-.btn.pri{background:var(--k-ink);color:var(--k-bg);border-color:var(--k-ink)}
-.btn.ok{background:var(--k-accent);color:var(--k-on-accent,#fff);border-color:var(--k-accent);box-shadow:0 8px 24px -10px var(--p-glow)}
-.btn.warn{background:transparent;color:var(--p-a80);border-color:var(--p-a16)}
-.btn[disabled]{box-shadow:none}
-.st{border-radius:var(--p-r-inner)}.st.sel{outline:2px solid var(--k-accent);outline-offset:-1px}
-.st.approved{background:var(--okbg);border-color:transparent}.st.changes{background:var(--warnbg);border-color:transparent}.st.cur{background:var(--nowbg);border-color:transparent}
-.rail i{background:var(--p-a08);height:6px}.rail i.cur{background:var(--k-accent)}
-.chip{background:var(--p-a06);color:var(--p-a70)}.tag{background:var(--p-a06)}
-.row{border-bottom-color:var(--p-a08)}.chk{background:var(--p-a06)}
-.req{border-radius:var(--p-r-inner);border-color:transparent}.idea.on{border-color:var(--k-accent);background:var(--nowbg)}
-a{color:var(--now)}.next{color:var(--p-a80)}
-.modal{background:color-mix(in srgb,var(--k-bg) 55%,transparent);backdrop-filter:blur(6px)}
-.gtoggle{all:unset;cursor:pointer;padding:7px 12px;border-radius:var(--p-r-button);font-size:12.5px;color:var(--mute);text-align:center}.gtoggle:hover{background:var(--p-a06)}
-@media(max-width:900px){.app{grid-template-columns:1fr}nav{position:static;height:auto;flex-direction:row;flex-wrap:wrap}.stages{grid-template-columns:repeat(4,1fr)}.cols{grid-template-columns:1fr}main{padding:18px}}
-</style></head><body><div class="app">
-<nav><h1>Project Hub<small id="who"></small></h1>
-<button id="n-projects" class="on" onclick="go('projects')">Projects</button>
-<button id="n-requests" onclick="go('requests')">Waiting for you <span id="reqbadge"></span></button>
-<button id="n-health" onclick="go('health')">Setup and health</button>
-<div style="flex:1"></div><button class="gtoggle" id="gt" onclick="toggleGround()">Dark mode</button><button class="btn pri" style="justify-content:center" onclick="newProject()">+ New project</button></nav>
-<main id="main"></main></div><div id="modal"></div>
+/* Premium Hub: the same language as the author's Studio. Hairline rings (inset shadow) instead of borders, mono kickers, round step chips,
+   a glass action bar, pill buttons, one accent = the ask. Tokens come from kit-premium.css; accent from local/brand/brand.json. */
+:root{--fx-out:cubic-bezier(.22,1,.36,1);--side:212px;--rail:288px}
+*{box-sizing:border-box}html,body{overscroll-behavior-x:none}
+body{margin:0;font:15px/1.5 var(--k-font-sans);-webkit-font-smoothing:antialiased;color:var(--k-ink);background:var(--k-bg)}
+a{color:var(--k-accent-ink,var(--k-accent));text-decoration:none}a:hover{text-decoration:underline}
+button,input,textarea{font:inherit;color:inherit}
+.st-app{display:grid;grid-template-columns:var(--side) minmax(0,1fr);min-height:100vh}
+.st-side{position:sticky;top:0;height:100vh;padding:20px 14px 16px;border-right:1px solid var(--p-a08);display:flex;flex-direction:column;gap:4px;background:var(--k-bg)}
+.st-brand{display:flex;align-items:center;gap:10px;padding:2px 10px 22px;font:500 18px/1 var(--k-font-sans);letter-spacing:-.4px}
+.st-brand i{width:24px;height:24px;border-radius:7px;background:var(--k-ink);display:grid;place-items:center}.st-brand i svg{fill:var(--k-bg)}
+.st-brand small{display:block;font:500 11px/1 var(--k-font-mono);letter-spacing:.05em;color:var(--p-a60);margin-top:5px;text-transform:uppercase}
+.st-nav{all:unset;box-sizing:border-box;cursor:pointer;display:flex;align-items:center;gap:10px;height:36px;padding:0 10px;border-radius:10px;font:500 14px/1 var(--k-font-sans);letter-spacing:-.2px;color:var(--p-a70);transition:background 160ms var(--fx-out),color 160ms}
+.st-nav:hover{color:var(--k-ink);background:var(--p-a06)}.st-nav[data-on]{color:var(--k-ink);background:var(--p-a08);box-shadow:inset 0 0 0 1px var(--p-a08)}
+.st-nav svg,.st-iconbtn svg{width:16px;height:16px;stroke:currentColor;fill:none;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.st-count{margin-left:auto;min-width:20px;height:20px;padding:0 6px;border-radius:99px;display:grid;place-items:center;font:500 11px/1 var(--k-font-mono);color:var(--k-on-accent);background:var(--k-accent)}
+.st-foot{margin-top:auto;display:flex;flex-direction:column;gap:8px;padding-top:12px}
+.st-note{font:12px/1.4 var(--k-font-sans);color:var(--p-a60);padding:0 10px}
+.st-main{min-width:0}.st-pad{padding:28px 32px 120px;max-width:1280px}
+.st-kicker{font:500 12px/1 var(--k-font-mono);letter-spacing:.06em;text-transform:uppercase;color:var(--p-a60);display:flex;align-items:center;gap:8px}
+.st-kicker.dot::before{content:"";width:6px;height:6px;border-radius:99px;background:var(--p-a60)}
+.st-h1{font:500 32px/1.1 var(--k-font-sans);letter-spacing:-1.2px;margin:8px 0 6px}
+.st-sub{color:var(--p-a60);margin:0 0 24px;max-width:70ch}
+.st-btn{all:unset;box-sizing:border-box;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:8px;height:40px;padding:0 18px;border-radius:99px;font:500 14px/40px var(--k-font-sans);color:var(--k-ink);box-shadow:inset 0 0 0 1px var(--p-a16);transition:background 160ms,box-shadow 160ms,transform 160ms var(--fx-out);white-space:nowrap}
+.st-btn:hover{background:var(--p-a08);text-decoration:none}.st-btn:focus-visible,.st-chip:focus-visible,.st-iconbtn:focus-visible,.st-card:focus-visible{outline:2px solid var(--k-accent);outline-offset:2px}
+.st-btn.pri{background:var(--k-accent);color:var(--k-on-accent);box-shadow:0 8px 28px -10px var(--p-glow)}.st-btn.pri:hover{filter:brightness(1.06);background:var(--k-accent)}
+.st-btn.ink{background:var(--k-ink);color:var(--k-bg);box-shadow:none}.st-btn.ink:hover{background:var(--k-ink);filter:brightness(.92)}
+.st-btn[disabled],.st-btn.off{opacity:.38;cursor:not-allowed;box-shadow:inset 0 0 0 1px var(--p-a12);background:transparent;filter:none}
+.st-btn.sm{height:34px;padding:0 14px;font-size:13px;line-height:34px}
+.st-iconbtn{all:unset;box-sizing:border-box;cursor:pointer;width:40px;height:40px;border-radius:99px;display:grid;place-items:center;color:var(--p-a80);box-shadow:inset 0 0 0 1px var(--p-a12);transition:background 160ms,color 160ms;flex:none}
+.st-iconbtn:hover{background:var(--p-a08);color:var(--k-ink)}.st-iconbtn[disabled]{opacity:.3;cursor:default}
+.st-pill{display:inline-flex;align-items:center;height:22px;padding:0 9px;border-radius:99px;font:600 11px/1 var(--k-font-sans);letter-spacing:.01em;background:var(--p-a08);color:var(--p-a80);white-space:nowrap}
+.st-pill[data-t=ok]{background:color-mix(in srgb,var(--k-positive) 16%,transparent);color:var(--k-positive)}
+.st-pill[data-t=wait]{background:color-mix(in srgb,var(--k-accent) 16%,transparent);color:var(--k-accent-ink,var(--k-accent))}
+.st-pill[data-t=warn]{background:color-mix(in srgb,var(--k-status-attention-fill,#d4a017) 18%,transparent);color:var(--k-status-attention-ink,#d4a017)}
+.st-pill[data-t=bad]{background:color-mix(in srgb,var(--k-negative) 18%,transparent);color:var(--k-negative)}
+.st-tag{font:500 10px/1 var(--k-font-mono);letter-spacing:.05em;text-transform:uppercase;padding:4px 6px;border-radius:6px;color:var(--p-a70);box-shadow:inset 0 0 0 1px var(--p-a12);margin-left:8px}
+/* projects */
+.st-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:14px}
+.st-card{cursor:pointer;display:flex;flex-direction:column;gap:12px;padding:18px 18px 16px;border-radius:16px;background:var(--p-surface);box-shadow:inset 0 0 0 1px var(--p-a08),var(--p-lift);transition:transform 200ms var(--fx-out),box-shadow 200ms var(--fx-out)}
+@media(hover:hover){.st-card:hover{transform:translateY(-1px);box-shadow:inset 0 0 0 1px var(--p-a12),var(--p-lift-lg)}}
+.st-card h3{margin:0;font:500 18px/1.25 var(--k-font-sans);letter-spacing:-.4px}
+.st-dots{display:flex;gap:6px;align-items:center}.st-dots i{width:8px;height:8px;border-radius:99px;background:var(--p-a12)}.st-dots i.ok{background:var(--k-positive)}.st-dots i.warn{background:var(--k-status-attention-fill,#d4a017)}.st-dots i.cur{background:var(--k-accent);box-shadow:0 0 12px -1px var(--p-glow)}
+.st-mono{font:500 11px/1.3 var(--k-font-mono);letter-spacing:.05em;text-transform:uppercase;color:var(--p-a60)}
+.st-line{margin:0;color:var(--p-a80);font-size:14px}
+/* project page */
+.st-proj-head{position:sticky;top:0;z-index:7;display:flex;align-items:center;gap:16px;padding:12px 24px;background:color-mix(in srgb,var(--k-bg) 88%,transparent);backdrop-filter:blur(14px);border-bottom:1px solid var(--p-a08)}
+.st-back{all:unset;cursor:pointer;display:inline-flex;align-items:center;gap:8px;height:36px;padding:0 10px;border-radius:10px;font:500 14px/1 var(--k-font-sans);color:var(--p-a70)}.st-back:hover{background:var(--p-a06);color:var(--k-ink)}.st-back svg{width:16px;height:16px;stroke:currentColor;fill:none;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.st-proj-title{flex:1;min-width:0}.st-proj-title b{display:block;font:500 20px/1.2 var(--k-font-sans);letter-spacing:-.4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.st-proj-title .st-kicker{margin-bottom:5px;font-size:11px}
+.st-stepper{display:flex;gap:8px;padding:12px 24px;overflow-x:auto;scrollbar-width:none;border-bottom:1px solid var(--p-a08)}.st-stepper::-webkit-scrollbar{display:none}
+.st-chip{all:unset;cursor:pointer;flex:none;display:inline-flex;align-items:center;gap:8px;height:34px;padding:0 12px 0 6px;border-radius:99px;box-shadow:inset 0 0 0 1px var(--p-a08);font:500 13px/1 var(--k-font-sans);color:var(--p-a70);transition:box-shadow 160ms,color 160ms,background 160ms}
+.st-chip:hover{color:var(--k-ink);background:var(--p-a06)}.st-chip[data-on]{color:var(--k-ink);box-shadow:inset 0 0 0 1.5px var(--k-ink)}
+.st-chip[data-wait]{box-shadow:inset 0 0 0 1.5px var(--k-accent),0 0 22px -6px var(--p-glow);color:var(--k-ink)}
+.st-chip-n{width:22px;height:22px;border-radius:99px;display:grid;place-items:center;font:500 11px/1 var(--k-font-mono);background:var(--p-a08);color:var(--p-a80)}
+.st-chip-n[data-done]{background:color-mix(in srgb,var(--k-positive) 85%,transparent);color:var(--k-bg)}.st-chip-n[data-chg]{background:var(--k-status-attention-fill,#d4a017);color:#17191e}
+.st-chip-s{font:500 10px/1 var(--k-font-mono);letter-spacing:.06em;text-transform:uppercase;color:var(--p-a60)}.st-chip-s:empty{display:none}.st-chip[data-wait] .st-chip-s{color:var(--k-accent-ink,var(--k-accent))}
+.st-body{display:grid;grid-template-columns:minmax(0,1fr) var(--rail)}
+.st-detail{padding:32px 36px 140px;display:flex;flex-direction:column;gap:20px;animation:st-fade 200ms ease;min-width:0}
+.st-detail h1{font:500 44px/1.05 var(--k-font-sans);letter-spacing:-1.7px;margin:0}
+.st-lead{margin:0;padding-left:18px;border-left:2px solid var(--k-accent);font:400 20px/1.45 var(--k-font-sans);color:var(--p-a80);max-width:62ch}
+.st-look{margin:0;color:var(--p-a70);max-width:62ch}
+.st-sec{display:flex;flex-direction:column;gap:10px}
+.st-files{display:flex;flex-direction:column;max-height:260px;overflow:auto}
+.st-files a{display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid var(--p-a08);font-size:14px;color:var(--k-ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.st-files a svg{width:15px;height:15px;stroke:var(--p-a60);fill:none;stroke-width:1.6;flex:none}.st-files a:hover{color:var(--k-accent-ink,var(--k-accent));text-decoration:none}
+.st-empty{color:var(--p-a60);font-size:14px;margin:0}
+.st-chk{padding:10px 14px;border-radius:12px;background:var(--p-a06);font:12.5px/1.5 var(--k-font-mono);white-space:pre-wrap;word-break:break-word;box-shadow:inset 3px 0 0 var(--k-positive)}.st-chk.bad{box-shadow:inset 3px 0 0 var(--k-negative);background:color-mix(in srgb,var(--k-negative) 10%,transparent)}
+.st-rail{border-left:1px solid var(--p-a08);display:flex;flex-direction:column;background:color-mix(in srgb,var(--k-ink) 2%,transparent);min-height:calc(100vh - 118px)}
+.st-rail section{padding:18px 20px;border-bottom:1px solid var(--p-a08);display:flex;flex-direction:column;gap:10px}
+.st-row{display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:14px}.st-row .st-mono{text-transform:none;letter-spacing:0;font-size:12px}
+.st-req{display:flex;flex-direction:column;gap:10px;padding:12px 14px;border-radius:14px;background:color-mix(in srgb,var(--k-accent) 8%,transparent);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--k-accent) 28%,transparent)}.st-req p{margin:0}
+.st-bar{position:fixed;z-index:6;left:calc(var(--side) + 24px);right:calc(var(--rail) + 24px);bottom:18px;display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:20px;background:var(--p-glass),var(--k-bg);box-shadow:var(--p-glass-edge),0 24px 60px -24px rgb(0 0 0/.55);backdrop-filter:blur(20px) saturate(1.2)}
+.st-bar-info{flex:1;min-width:0;padding-left:6px}.st-bar-info b{display:block;font:500 15px/1.3 var(--k-font-sans);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.st-bar-info span{display:block;font-size:13px;color:var(--p-a70);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.st-note-in{all:unset;box-sizing:border-box;width:100%;max-width:62ch;min-height:84px;padding:12px 14px;border-radius:14px;box-shadow:inset 0 0 0 1px var(--p-a12);font:14px/1.45 var(--k-font-sans);color:var(--k-ink);background:var(--p-a06);white-space:pre-wrap}[data-ground="light"] .st-note-in,[data-ground="light"] .st-bar textarea{background:var(--p-surface)}
+.st-note-in::placeholder{color:var(--p-a60)}.st-note-in:focus{box-shadow:inset 0 0 0 1.5px var(--k-accent)}
+.st-bar textarea{all:unset;box-sizing:border-box;flex:1.3;min-width:120px;max-height:72px;overflow:auto;padding:9px 12px;border-radius:12px;box-shadow:inset 0 0 0 1px var(--p-a12);font:14px/1.35 var(--k-font-sans);color:var(--k-ink);background:var(--p-a06);white-space:pre-wrap}.st-bar textarea::placeholder{color:var(--p-a60)}.st-bar textarea:focus{box-shadow:inset 0 0 0 1.5px var(--k-accent)}
+.st-res{position:fixed;z-index:5;left:calc(var(--side) + 24px);right:calc(var(--rail) + 24px);bottom:96px}
+/* modal + toast */
+.st-scrim{position:fixed;inset:0;z-index:80;display:grid;place-items:center;background:rgb(0 0 0/.55);backdrop-filter:blur(6px);animation:st-fade 160ms ease}
+.st-dialog{width:520px;max-width:calc(100vw - 40px);max-height:88vh;overflow:auto;display:flex;flex-direction:column;gap:14px;padding:24px;border-radius:24px;background:var(--p-surface);box-shadow:0 0 0 1px var(--p-a12),0 40px 100px -30px rgb(0 0 0/.8);animation:st-rise 220ms var(--fx-out)}
+.st-dialog h3{margin:0;font:500 22px/1.2 var(--k-font-sans);letter-spacing:-.6px}
+.st-input{all:unset;box-sizing:border-box;width:100%;height:42px;padding:0 14px;border-radius:12px;box-shadow:inset 0 0 0 1px var(--p-a12);font:14px var(--k-font-sans);color:var(--k-ink)}.st-input:focus{box-shadow:inset 0 0 0 1.5px var(--k-accent)}
+.st-idea{cursor:pointer;padding:10px 12px;border-radius:12px;box-shadow:inset 0 0 0 1px var(--p-a08);font-size:14px;transition:background 160ms}.st-idea:hover{background:var(--p-a06)}.st-idea.on{box-shadow:inset 0 0 0 1.5px var(--k-accent);background:color-mix(in srgb,var(--k-accent) 10%,transparent)}
+.st-ideas{display:flex;flex-direction:column;gap:6px;max-height:260px;overflow:auto}
+/* lists (waiting / health) */
+.st-list{display:flex;flex-direction:column;max-width:900px}.st-list .st-li{display:flex;align-items:center;justify-content:space-between;gap:20px;padding:14px 0;border-bottom:1px solid var(--p-a08)}
+@keyframes st-fade{from{opacity:0}to{opacity:1}}@keyframes st-rise{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+@media(prefers-reduced-motion:reduce){.st-detail,.st-scrim,.st-dialog,.st-card{animation:none;transition:none}}
+@media(max-width:1100px){:root{--rail:0px}.st-body{grid-template-columns:minmax(0,1fr)}.st-rail{border-left:0;border-top:1px solid var(--p-a08);min-height:0;padding-bottom:120px}.st-bar,.st-res{right:24px}}
+@media(max-width:820px){.st-app{grid-template-columns:minmax(0,1fr)}.st-side{position:static;height:auto;flex-direction:row;flex-wrap:wrap;align-items:center;border-right:0;border-bottom:1px solid var(--p-a08);padding:10px 12px}.st-brand{padding:0 8px 0 0}.st-foot{flex-direction:row;margin:0 0 0 auto;padding:0}.st-note{display:none}.st-bar,.st-res{left:8px;right:8px;flex-wrap:wrap}.st-bar-info{flex:1 1 100%}.st-detail h1{font-size:30px;letter-spacing:-1px}.st-pad{padding:20px 14px 120px}.st-detail{padding:22px 16px 160px}input,textarea{font-size:16px!important}.st-btn{height:44px}}
+</style></head><body><div class="st-app">
+<aside class="st-side"><div class="st-brand"><i><svg width="11" height="11" viewBox="0 0 11 11"><path d="M2 1l8 4.5L2 10z"/></svg></i><div>Project Hub<small id="who"></small></div></div>
+<button class="st-nav" id="n-projects" data-on onclick="go('projects')"><svg viewBox="0 0 16 16"><rect x="2" y="2" width="5" height="5" rx="1.2"/><rect x="9" y="2" width="5" height="5" rx="1.2"/><rect x="2" y="9" width="5" height="5" rx="1.2"/><rect x="9" y="9" width="5" height="5" rx="1.2"/></svg>Projects</button>
+<button class="st-nav" id="n-requests" onclick="go('requests')"><svg viewBox="0 0 16 16"><path d="M4 11V7a4 4 0 018 0v4l1 1.5H3z"/><path d="M6.5 14a1.6 1.6 0 003 0"/></svg>Waiting for you<span id="reqbadge" style="margin-left:auto"></span></button>
+<button class="st-nav" id="n-health" onclick="go('health')"><svg viewBox="0 0 16 16"><path d="M2 8.5h3l1.5-4 3 7 1.5-3H14"/></svg>Setup and health</button>
+<div class="st-foot"><button class="st-nav" id="gt" onclick="toggleGround()"></button><button class="st-btn ink" onclick="newProject()">+ New project</button><p class="st-note">Reads your projects folder live. Approving is your click only; the agent can ask, never say yes.</p></div></aside>
+<div class="st-main"><main id="main"></main></div></div><div id="modal"></div>
 <script>
 const TOKEN="__TOKEN__";
-function setGround(g){document.documentElement.dataset.ground=g;try{localStorage.hubGround=g}catch(e){};const b=document.getElementById("gt");if(b)b.textContent=g=="dark"?"Light mode":"Dark mode"}
+const SUN='<svg viewBox="0 0 16 16"><circle cx="8" cy="8" r="3"/><path d="M8 1.5v1.6M8 12.9v1.6M1.5 8h1.6M12.9 8h1.6M3.4 3.4l1.1 1.1M11.5 11.5l1.1 1.1M3.4 12.6l1.1-1.1M11.5 4.5l1.1-1.1"/></svg>',MOON='<svg viewBox="0 0 16 16"><path d="M13 9.5A5.5 5.5 0 116.5 3a4.5 4.5 0 006.5 6.5z"/></svg>';
+function setGround(g){document.documentElement.dataset.ground=g;try{localStorage.hubGround=g}catch(e){};const b=document.getElementById("gt");if(b)b.innerHTML=(g=="dark"?SUN+"Light mode":MOON+"Dark mode")}
 function toggleGround(){setGround(document.documentElement.dataset.ground=="dark"?"light":"dark")}
-setGround((()=>{try{return localStorage.hubGround}catch(e){}})()||(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"));
+setGround((()=>{try{return localStorage.hubGround}catch(e){}})()||(matchMedia("(prefers-color-scheme: light)").matches?"light":"dark"));
 let view="projects",cur=null,sel=null,cache={};
 const $=s=>document.querySelector(s),esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const api=async(u,b)=>{const r=await fetch(u,b?{method:"POST",headers:{"Content-Type":"application/json","X-Hub-Token":TOKEN},body:JSON.stringify(b)}:{});return r.json()};
-const LAB={approved:"Approved",changes:"Changes asked",pending:"Not yet"};const ago=t=>{if(!t)return"";const d=(Date.now()/1000-t);return d<90?"just now":d<5400?Math.round(d/60)+" min ago":d<129600?Math.round(d/3600)+" h ago":Math.round(d/86400)+" d ago"};
+const LAB={approved:"Approved",changes:"Changes",pending:""};const ago=t=>{if(!t)return"";const d=(Date.now()/1000-t);return d<90?"just now":d<5400?Math.round(d/60)+" min ago":d<129600?Math.round(d/3600)+" h ago":Math.round(d/86400)+" d ago"};
+const DOC='<svg viewBox="0 0 16 16"><path d="M4 1.5h5.5L13 5v9.5H4z"/><path d="M9.5 1.5V5H13"/></svg>',ARL='<svg viewBox="0 0 16 16"><path d="M13 8H3M7 4L3 8l4 4"/></svg>',ARR='<svg viewBox="0 0 16 16"><path d="M3 8h10M9 4l4 4-4 4"/></svg>';
 function go(v,slug){view=v;cur=slug||null;if(v!="project")sel=null;render()}
-async function render(){document.querySelectorAll("nav button").forEach(b=>b.classList.remove("on"));const nb=$("#n-"+(view=="project"?"projects":view));nb&&nb.classList.add("on");
- const ps=await api("/api/projects");cache.ps=ps;const nreq=ps.reduce((a,p)=>a+p.requests,0);$("#reqbadge").innerHTML=nreq?`<span class="badge">${nreq}</span>`:"";
+async function render(){document.querySelectorAll(".st-side .st-nav[id^=n-]").forEach(b=>b.removeAttribute("data-on"));const nb=$("#n-"+(view=="project"?"projects":view));nb&&nb.setAttribute("data-on","");
+ const ps=await api("/api/projects");cache.ps=ps;const nreq=ps.reduce((a,p)=>a+p.requests,0);$("#reqbadge").innerHTML=nreq?`<span class="st-count">${nreq}</span>`:"";
  const prof=await api("/api/profile");$("#who").textContent=(prof.owner_name||"")+(prof.level!=null?` · level ${prof.level}`:"");
  if(view=="projects")return projectsView(ps);if(view=="project")return projectView(cur);if(view=="requests")return requestsView(ps);if(view=="health")return healthView()}
-function projectsView(ps){$("#main").innerHTML=`<h2>Projects</h2><p class="sub">${ps.length} project${ps.length==1?"":"s"}. Open one to read a stage and approve it.</p>`+(ps.length?`<div class="grid">${ps.map(p=>`<div class="card pcard" onclick="go('project','${p.slug}')"><h3>${esc(p.title)}</h3><div class="slug">${esc(p.slug)}</div><div class="rail">${p.stages.map(s=>`<i class="${s.state=="approved"?"approved":s.state=="changes"?"changes":s.id==p.current?"cur":""}" title="${s.id}: ${s.state}"></i>`).join("")}</div><p class="next">${esc(p.next)}</p><div class="meta"><span class="chip g">${p.done}/8 approved</span>${p.requests?`<span class="chip w">${p.requests} waiting for you</span>`:""}${p.doing.length?`<span class="chip n">working: ${esc(p.doing[0])}</span>`:""}${p.spend?`<span class="chip">${p.spend} credits</span>`:`<span class="chip">0 credits</span>`}<span class="chip">${ago(p.updated)}</span></div></div>`).join("")}</div>`:`<div class="card"><p>No projects yet.</p><button class="btn pri" onclick="newProject()">Create the first one</button></div>`)}
-async function projectView(slug){const d=await api("/api/project/"+slug);if(d.error){go("projects");return}cache.d=d;const S=d.stages_full;if(!sel)sel=d.current||S[S.length-1].id;const st=S.find(s=>s.id==sel);
- $("#main").innerHTML=`<span class="crumb" onclick="go('projects')">← All projects</span><div class="top"><div><h2>${esc(d.title)}</h2><p class="sub">${esc(d.slug)} · ${esc(d.next)}</p></div><div class="actions" style="margin:0"><a class="btn" href="${d.links.review}" target="_blank">Full stage review</a>${d.studio_built?`<a class="btn" href="${d.links.studio}" target="_blank">Open Studio (comments)</a>`:`<span class="btn" style="opacity:.5;cursor:not-allowed" title="Run bash bootstrap.sh (without --no-studio) to build it">Studio not built</span>`}</div></div>
- <div class="stages">${S.map(s=>`<div class="st ${s.state=="approved"?"approved":s.state=="changes"?"changes":s.id==d.current?"cur":""} ${s.id==sel?"sel":""}" onclick="sel='${s.id}';projectView('${slug}')"><b title="${esc(s.title)}">${esc(s.short||s.title)}</b><span>${s.state=="pending"&&s.id==d.current?"Up next":LAB[s.state]||s.state}</span></div>`).join("")}</div>
- <div class="cols"><div class="card"><h4>${esc(st.title)}</h4><p style="margin:0 0 4px">${esc(st.desc)}</p><p class="empty" style="margin:0 0 4px">${esc(st.hint||"")}</p>${!st.files.length&&st.id==d.current?`<p class="empty">To begin, tell Claude in your chat: <b>start the ${esc(st.short||st.title)} stage</b>.</p>`:""}${st.note?`<p class="empty">Last note: ${esc(st.note)} ${st.at?`(${esc(st.at.slice(0,16).replace("T"," "))})`:""}</p>`:""}
- <h4 style="margin-top:16px">Files (${st.files.length})</h4><div class="files">${st.files.length?st.files.map(f=>`<a href="/f/${slug}/${f}" target="_blank">${esc(f)}</a>`).join(""):`<span class="empty">None yet.</span>`}</div>
- <div id="chk"></div><textarea id="note" rows="2" placeholder="Note for the agent (required when asking for changes)"></textarea>
- <div class="actions"><button class="btn" onclick="runChecks('${slug}','${st.id}')">Run checks</button><button class="btn ok" ${st.can&&st.state!="approved"?"":"disabled"} onclick="decide('${slug}','${st.id}','approve')">Approve</button><button class="btn warn" onclick="decide('${slug}','${st.id}','reject')">Ask for changes</button></div>${st.why?`<p class="empty" style="margin-top:8px">${esc(st.why)}</p>`:""}<div id="res"></div></div>
- <div style="display:flex;flex-direction:column;gap:18px"><div class="card"><h4>Waiting for you</h4>${reqList(d.requests_all.filter(r=>r.status=="pending"),slug)||`<span class="empty">Nothing is waiting.</span>`}</div>
- <div class="card"><h4>What the agent is doing</h4>${d.steps.length?d.steps.map(x=>`<div class="row"><span>${esc(x.label||x.key)}${x.gate?`<span class="tag">${esc(x.gate)}</span>`:""}</span><span class="chip ${x.state=="doing"?"n":x.state=="done"?"g":x.state=="blocked"?"w":""}">${x.state}</span></div>`).join(""):`<span class="empty">No steps marked yet.</span>`}</div>
- <div class="card"><h4>Credits</h4><div class="row"><span>Spent (actual, else estimate)</span><b>${d.ledger.actual||d.ledger.est} cr</b></div>${d.ledger.budget?`<div class="row"><span>Budget</span><b>${d.ledger.budget} cr</b></div>`:""}${d.ledger.rows.slice(-4).map(r=>`<div class="row"><span>${esc(r.rung)} ${esc(r.desc||"").slice(0,34)}</span><span>${esc(r.actual||r.est)}</span></div>`).join("")}${d.ledger.n?"":`<span class="empty">No paid jobs. Everything so far is free.</span>`}</div>
- <div class="card"><h4>Your comments</h4>${d.comments.length?d.comments.slice(-5).reverse().map(c=>`<div class="row"><span>${esc((c.message||"").split("\n").slice(0,3).join(" · ").slice(0,160))}</span></div>`).join(""):`<span class="empty">None yet. Open the Studio, press C on the video.</span>`}</div></div></div>`}
-function reqList(rs,slug){return rs.map(r=>`<div class="req"><p><b>${esc(r.what)}</b><span class="tag">${esc(r.gate)}</span></p>${r.cost?`<p class="empty">${esc(r.cost)}</p>`:""}<div class="actions" style="margin:0"><button class="btn ok" onclick="decideReq('${slug}',${r.id},'approve')">Approve</button><button class="btn" onclick="decideReq('${slug}',${r.id},'decline')">Decline</button></div></div>`).join("")}
-function requestsView(ps){const w=ps.filter(p=>p.requests);$("#main").innerHTML=`<h2>Waiting for you</h2><p class="sub">Spend and publish asks from the agent. Nothing runs until you click.</p>`+(w.length?"":`<div class="card empty">Nothing is waiting.</div>`);
- w.forEach(async p=>{const d=await api("/api/project/"+p.slug);const el=document.createElement("div");el.className="card";el.style.marginBottom="14px";el.innerHTML=`<h4>${esc(p.title)}</h4>`+reqList(d.requests_all.filter(r=>r.status=="pending"),p.slug);$("#main").appendChild(el)})}
-async function healthView(){$("#main").innerHTML=`<h2>Setup and health</h2><p class="sub">What this machine can do right now.</p><div class="card" id="h">Checking…</div>`;const r=await api("/api/doctor");$("#h").innerHTML=r.map(x=>`<div class="row"><span><span class="chip ${x.ok?"g":x.level=="L0"?"w":""}">${x.ok?"PASS":x.level=="L0"?"FIX":"later"}</span> ${esc(x.check)} ${x.detail?`<span class="empty">(${esc(x.detail)})</span>`:""}</span><span class="empty" style="text-align:right;max-width:46%">${x.ok?"":esc(x.fix)}</span></div>`).join("")}
-async function runChecks(slug,stage){$("#chk").innerHTML=`<span class="empty">Running…</span>`;const r=await api("/api/checks",{slug,stage});$("#chk").innerHTML=r.map(c=>`<div class="chk ${c.ok?"":"bad"}"><b>${c.ok?"PASS":"FAIL"} ${esc(c.tool)}</b>\n${esc(c.out)}</div>`).join("")}
-async function decide(slug,stage,kind){const note=$("#note").value.trim();if(kind=="reject"&&!note){$("#res").innerHTML=`<p class="empty" style="color:var(--bad)">Write what to change first.</p>`;return}
- const r=await api("/api/"+kind,{slug,stage,note});if(r.ok){sel=null;projectView(slug)}else $("#res").innerHTML=`<div class="chk bad">${esc(r.out||r.error)}</div>`}
+const wrap=h=>$("#main").innerHTML=`<div class="st-pad">${h}</div>`;
+function projectsView(ps){wrap(`<div class="st-kicker">Production</div><h1 class="st-h1">Projects</h1><p class="st-sub">${ps.length} project${ps.length==1?"":"s"}. Open one to read a stage and approve it.</p>`+(ps.length?`<div class="st-grid">${ps.map(p=>`<div class="st-card" tabindex="0" onclick="go('project','${p.slug}')" onkeydown="if(event.key=='Enter')go('project','${p.slug}')"><div class="st-mono">${esc(p.slug.replace(/^\d{4}-\d\d-\d\d-/,""))}</div><h3>${esc(p.title)}</h3><div class="st-dots">${p.stages.map(s=>`<i class="${s.state=="approved"?"ok":s.state=="changes"?"warn":s.id==p.current?"cur":""}" title="${s.id}: ${s.state}"></i>`).join("")}</div><p class="st-line">${esc(p.next)}</p><div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><span class="st-pill" data-t="${p.done?"ok":""}">${p.done}/8 approved</span>${p.requests?`<span class="st-pill" data-t="wait">${p.requests} waiting for you</span>`:""}${p.doing.length?`<span class="st-pill">working: ${esc(p.doing[0])}</span>`:""}<span class="st-mono" style="margin-left:auto">${p.spend||0} cr · ${ago(p.updated)}</span></div></div>`).join("")}</div>`:`<div class="st-sec"><p class="st-empty">No projects yet.</p><div><button class="st-btn pri" onclick="newProject()">Create the first one</button></div></div>`))}
+async function projectView(slug){const d=await api("/api/project/"+slug);if(d.error){go("projects");return}cache.d=d;const S=d.stages_full;if(!sel)sel=d.current||S[S.length-1].id;const i=S.findIndex(s=>s.id==sel),st=S[i],pend=d.requests_all.filter(r=>r.status=="pending");
+ const waiting=s=>s.id==d.current&&s.state!="approved"&&s.files.length>0,stateTxt=st.state=="approved"?"Approved":st.state=="changes"?"Changes asked":st.id==d.current?(st.files.length?"Waiting for you":"In progress"):"Not yet",pillT=st.state=="approved"?"ok":st.state=="changes"?"warn":waiting(st)?"wait":"";
+ $("#main").innerHTML=`<div class="st-proj-head"><button class="st-back" onclick="go('projects')">${ARL}Projects</button><div class="st-proj-title"><div class="st-kicker">${esc(d.slug.slice(0,10))} · ${d.done}/8 approved</div><b>${esc(d.title)}</b></div><span class="st-pill" data-t="${d.requests||waiting(S.find(x=>x.id==d.current)||{files:[]})?"wait":d.done==S.length?"ok":""}">${d.requests?d.requests+" waiting for you":d.done==S.length?"All approved":waiting(S.find(x=>x.id==d.current)||{files:[]})?"Waiting for you":"In progress"}</span><a class="st-btn sm" href="${d.links.review}" target="_blank">Full stage review</a>${d.studio_built?`<a class="st-btn sm" href="${d.links.studio}" target="_blank">Open Studio</a>`:`<span class="st-btn sm off" title="Run bash bootstrap.sh (without --no-studio) to build it">Studio not built</span>`}</div>
+ <div class="st-stepper">${S.map((s,n)=>`<button class="st-chip" ${s.id==sel?"data-on":""} ${waiting(s)?"data-wait":""} onclick="sel='${s.id}';projectView('${slug}')" title="${esc(s.title)}"><span class="st-chip-n" ${s.state=="approved"?"data-done":""} ${s.state=="changes"?"data-chg":""}>${s.state=="approved"?"✓":n+1}</span>${esc(s.short||s.title)}<span class="st-chip-s">${s.id==d.current&&s.state=="pending"?"now":esc(LAB[s.state]||"")}</span></button>`).join("")}</div>
+ <div class="st-body"><div class="st-detail"><div class="st-kicker dot">Step ${i+1} of ${S.length} · ${esc(stateTxt)}</div><h1>${esc(st.title)}</h1><p class="st-lead">${esc(st.desc)}</p><p class="st-look">${esc(st.hint||"")}</p>
+ ${!st.files.length&&st.id==d.current?`<p class="st-empty">To begin, tell Claude in your chat: <b style="color:var(--k-ink)">start the ${esc(st.short||st.title)} stage</b>.</p>`:""}${st.note?`<p class="st-empty">Last note: ${esc(st.note)} ${st.at?`(${esc(st.at.slice(0,16).replace("T"," "))})`:""}</p>`:""}
+ <div class="st-sec"><div class="st-kicker">Files · ${st.files.length}</div><div class="st-files">${st.files.length?st.files.map(f=>`<a href="/f/${slug}/${f}" target="_blank">${DOC}${esc(f)}</a>`).join(""):`<p class="st-empty">Nothing made yet.</p>`}</div></div><div id="chk" class="st-sec"></div><div class="st-sec"><div class="st-kicker">Note for the agent</div><textarea id="note" class="st-note-in" rows="3" placeholder="What to change (needed when you ask for changes)"></textarea></div></div>
+ <aside class="st-rail"><section><div class="st-kicker">Waiting for you</div>${reqList(pend,slug)||`<p class="st-empty">Nothing is waiting.</p>`}</section>
+ <section><div class="st-kicker">What the agent is doing</div>${d.steps.length?d.steps.map(x=>`<div class="st-row"><span>${esc(x.label||x.key)}${x.gate?`<span class="st-tag">${esc(x.gate)}</span>`:""}</span><span class="st-pill" data-t="${x.state=="doing"?"wait":x.state=="done"?"ok":x.state=="blocked"?"warn":""}">${x.state}</span></div>`).join(""):`<p class="st-empty">No steps marked yet.</p>`}</section>
+ <section><div class="st-kicker">Credits</div><div class="st-row"><span>Spent (actual, else estimate)</span><b>${d.ledger.actual||d.ledger.est} cr</b></div>${d.ledger.budget?`<div class="st-row"><span>Budget</span><b>${d.ledger.budget} cr</b></div>`:""}${d.ledger.rows.slice(-4).map(r=>`<div class="st-row"><span>${esc(r.rung)} ${esc(r.desc||"").slice(0,34)}</span><span class="st-mono">${esc(r.actual||r.est)}</span></div>`).join("")}${d.ledger.n?"":`<p class="st-empty">No paid jobs. Everything so far is free.</p>`}</section>
+ <section><div class="st-kicker">Your comments</div>${d.comments.length?d.comments.slice(-5).reverse().map(c=>`<p class="st-line">${esc((c.message||"").split("\n").slice(0,3).join(" · ").slice(0,160))}</p>`).join(""):`<p class="st-empty">None yet. Open the Studio, press C on the video.</p>`}</section></aside></div>
+ <div class="st-res" id="res"></div>
+ <div class="st-bar"><button class="st-iconbtn" aria-label="Previous stage" ${i?`onclick="sel='${S[i-1].id}';projectView('${slug}')"`:"disabled"}>${ARL}</button><div class="st-bar-info"><b>${esc(st.short||st.title)} · ${esc(stateTxt.toLowerCase())}</b><span>${esc(st.why||(st.state=="approved"?"Approved. Nothing more to do here.":"Read it, then approve or ask for changes."))}</span></div>
+ <button class="st-btn" onclick="runChecks('${slug}','${st.id}')">Run checks</button><button class="st-btn" onclick="decide('${slug}','${st.id}','reject')">Ask for changes</button><button class="st-btn pri" ${st.can&&st.state!="approved"?"":"disabled"} onclick="decide('${slug}','${st.id}','approve')">Approve</button>
+ <button class="st-iconbtn" aria-label="Next stage" ${i<S.length-1?`onclick="sel='${S[i+1].id}';projectView('${slug}')"`:"disabled"}>${ARR}</button></div>`}
+function reqList(rs,slug){return rs.map(r=>`<div class="st-req"><p><b>${esc(r.what)}</b><span class="st-tag">${esc(r.gate)}</span></p>${r.cost?`<p class="st-empty">${esc(r.cost)}</p>`:""}<div style="display:flex;gap:8px"><button class="st-btn pri sm" onclick="decideReq('${slug}',${r.id},'approve')">Approve</button><button class="st-btn sm" onclick="decideReq('${slug}',${r.id},'decline')">Decline</button></div></div>`).join("")}
+function requestsView(ps){const w=ps.filter(p=>p.requests);wrap(`<div class="st-kicker">Approvals</div><h1 class="st-h1">Waiting for you</h1><p class="st-sub">Spend and publish asks from the agent. Nothing runs until you click.</p><div id="rq" class="st-list">${w.length?"":`<p class="st-empty">Nothing waiting.</p>`}</div>`);
+ w.forEach(async p=>{const d=await api("/api/project/"+p.slug);const el=document.createElement("div");el.className="st-sec";el.style.padding="14px 0";el.innerHTML=`<div class="st-kicker">${esc(p.title)}</div>`+reqList(d.requests_all.filter(r=>r.status=="pending"),p.slug);$("#rq").appendChild(el)})}
+async function healthView(){wrap(`<div class="st-kicker">This machine</div><h1 class="st-h1">Setup and health</h1><p class="st-sub">What this machine can do right now.</p><div class="st-list" id="h"><p class="st-empty">Checking…</p></div>`);const r=await api("/api/doctor");$("#h").innerHTML=r.map(x=>`<div class="st-li"><span><span class="st-pill" data-t="${x.ok?"ok":x.level=="L0"?"bad":""}">${x.ok?"PASS":x.level=="L0"?"FIX":"later"}</span>&nbsp; ${esc(x.check)} ${x.detail?`<span class="st-empty">(${esc(x.detail)})</span>`:""}</span><span class="st-empty" style="text-align:right;max-width:46%">${x.ok?"":esc(x.fix)}</span></div>`).join("")}
+async function runChecks(slug,stage){$("#chk").innerHTML=`<p class="st-empty">Running…</p>`;const r=await api("/api/checks",{slug,stage});$("#chk").innerHTML=`<div class="st-kicker">Checks</div>`+r.map(c=>`<div class="st-chk ${c.ok?"":"bad"}"><b>${c.ok?"PASS":"FAIL"} ${esc(c.tool)}</b>\n${esc(c.out)}</div>`).join("")}
+async function decide(slug,stage,kind){const note=$("#note").value.trim();if(kind=="reject"&&!note){$("#res").innerHTML=`<div class="st-chk bad">Write what to change first, in the note box.</div>`;return}
+ const r=await api("/api/"+kind,{slug,stage,note});if(r.ok){sel=null;projectView(slug)}else $("#res").innerHTML=`<div class="st-chk bad">${esc(r.out||r.error)}</div>`}
 async function decideReq(slug,id,decision){await api("/api/request/decide",{slug,id,decision});render()}
-async function newProject(){const ideas=await api("/api/ideas");let pick=null;$("#modal").innerHTML=`<div class="modal"><div class="card"><h3 style="margin:0 0 10px">New project</h3><input type="text" id="nt" placeholder="Working title"><h4 style="margin-top:16px">Start from an idea (optional)</h4><div class="ideas">${ideas.map(i=>`<div class="idea" data-id="${i.id}"><b>${esc(i.title)}</b> <span class="empty">· ${esc(i.family)} · ${i.cost} cr</span></div>`).join("")||`<span class="empty">The idea bench is empty: tools/ideas.py add</span>`}</div><div class="actions"><button class="btn pri" id="go">Create</button><button class="btn" onclick="$('#modal').innerHTML=''">Cancel</button></div><p class="empty" id="ne"></p></div></div>`;
- document.querySelectorAll(".idea").forEach(e=>e.onclick=()=>{document.querySelectorAll(".idea").forEach(x=>x.classList.remove("on"));e.classList.add("on");pick=e.dataset.id;if(!$("#nt").value)$("#nt").value=e.querySelector("b").textContent});
+async function newProject(){const ideas=await api("/api/ideas");let pick=null;$("#modal").innerHTML=`<div class="st-scrim" onclick="if(event.target==this)this.parentNode.innerHTML=''"><div class="st-dialog"><h3>New project</h3><input class="st-input" id="nt" placeholder="Working title"><div class="st-kicker">Start from an idea (optional)</div><div class="st-ideas">${ideas.map(i=>`<div class="st-idea" data-id="${i.id}"><b>${esc(i.title)}</b> <span class="st-empty">· ${esc(i.family)} · ${i.cost} cr</span></div>`).join("")||`<span class="st-empty">The idea bench is empty: tools/ideas.py add</span>`}</div><div style="display:flex;gap:8px"><button class="st-btn pri" id="go">Create</button><button class="st-btn" onclick="$('#modal').innerHTML=''">Cancel</button></div><p class="st-empty" id="ne"></p></div></div>`;
+ document.querySelectorAll(".st-idea").forEach(e=>e.onclick=()=>{document.querySelectorAll(".st-idea").forEach(x=>x.classList.remove("on"));e.classList.add("on");pick=e.dataset.id;if(!$("#nt").value)$("#nt").value=e.querySelector("b").textContent});
  $("#go").onclick=async()=>{const r=await api("/api/new",{title:$("#nt").value,idea:pick});if(r.slug){$("#modal").innerHTML="";go("project",r.slug)}else $("#ne").textContent=r.error}}
-render();setInterval(()=>{if(!document.querySelector("#modal .modal")&&!($("#res")&&$("#res").innerHTML)&&!($("#chk")&&$("#chk").innerHTML)&&document.activeElement.tagName!="TEXTAREA"&&document.activeElement.tagName!="INPUT"){const keep=sel;render();sel=keep}},8000);
+render();setInterval(()=>{if(!document.querySelector("#modal .st-scrim")&&!($("#res")&&$("#res").innerHTML)&&!($("#chk")&&$("#chk").innerHTML)&&document.activeElement.tagName!="TEXTAREA"&&document.activeElement.tagName!="INPUT"){const keep=sel;render();sel=keep}},8000);
 </script></body></html>

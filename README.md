@@ -23,7 +23,7 @@ detailed reading page for that project, **Open Studio** the comment-mode video p
 `harness-hub`) and can never approve for you. No calendar or booking: this is production only.
 
 ### Look and feel (premium kit)
-The Hub uses the "premium" look from the author's design kit: one family at weight 500 with tight tracking, radii 8/16/24, light lifts with shadow, dark lifts with glow, one accent for the ask (Approve). It ships as one file, `tools/review-assets/kit-premium.css`, so you do not need the kit. Your own colour: set `accent` (a `#rrggbb` hex) in `local/brand/brand.json` and restart the Hub; text and button-label contrast are derived from it. Light/dark toggle sits in the left menu. Refresh from a kit checkout with `python3 -I tools/kitsync.py [KIT_DIR]`. The review page (`review.py`) still uses the older flat pack.
+The Hub uses the same "premium" look as the author's own Studio: dark by default, hairline rings instead of borders, mono kickers, round step chips that glow when a stage waits for you, a glass action bar, pill buttons, light lifts with shadow and dark with glow, one accent for the ask (Approve). It ships as one file, `tools/review-assets/kit-premium.css`, so you do not need the kit. Your own colour: set `accent` (a `#rrggbb` hex) in `local/brand/brand.json` and restart the Hub; text and button-label contrast are derived from it. Light/dark toggle sits at the bottom of the left menu. Refresh from a kit checkout with `python3 -I tools/kitsync.py [KIT_DIR]`. The review page (`review.py`) still uses the older flat pack.
 
 ## How a day works
 1. Open the Hub, **+ New project** (pick an idea from the bench or write a title).
