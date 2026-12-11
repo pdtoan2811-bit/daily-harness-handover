@@ -26,6 +26,20 @@ STAGES = [
  ("edit", "Edit and post", "Cut, voice, music, captions. Approve means ready to post.", "edl.md  final*.mp4"),
 ]
 IDS = [s[0] for s in STAGES]
+SHORT = {"topic": "Topic", "script": "Script", "prompts": "Prompts", "moodboard": "Storyboard", "3d": "3D", "assets": "Assets", "takes": "Takes", "edit": "Edit"}
+HINT = {
+ "topic": "Look for: one clear premise you would watch, who it is for, and where any real facts come from. Say no early; nothing is spent yet.",
+ "script": "Look for: a strong first 2 seconds, one idea per line, lines you could say out loud, and numbers that have a source. Run checks must pass.",
+ "prompts": "Look for: each shot says who, where, what moves and how the camera behaves. Vague prompts become slop takes.",
+ "moodboard": "Look for: shots read in order, one look across all of them, and a cast you can tell apart at a glance.",
+ "3d": "Look for: every camera angle and move works in the cheap 3D version. Fix staging here, it is free; after this it costs credits.",
+ "assets": "Look for: same face, same place, same props in every still. A mismatch here repeats in every take.",
+ "takes": "Look for: acting, continuity and artefacts (hands, text, faces). Check the credits panel before asking for retakes.",
+ "edit": "Look for: pace, captions, sound and the ending. Approve means you are ready to post it.",
+}
+def studio_built():
+    try: sf = hconf.STUDIO_FORK; return sf.exists() and (sf.parent.parent / "dist").exists()
+    except Exception: return False
 TOKEN = secrets.token_urlsafe(16)
 STEP_STATES = ("todo", "doing", "waiting", "blocked", "done", "skipped")
 GATED = ("credits", "publish")   # an agent may not set these doing/done: it must ask, you click
@@ -89,11 +103,11 @@ def detail(slug):
         files = sorted(files)[:40]
         can, why = prev_ok, ("" if prev_ok else "Approve the earlier stage first.")
         if can and not files and not has_files(slug, s): can, why = False, "Nothing to approve yet: this stage has no files."
-        st.append({"id": s, "title": name, "desc": desc, "state": g[s]["state"], "note": g[s].get("note", ""), "at": g[s].get("at", ""), "can": can, "why": why, "files": files,
+        st.append({"id": s, "title": name, "short": SHORT[s], "hint": HINT[s], "desc": desc, "state": g[s]["state"], "note": g[s].get("note", ""), "at": g[s].get("at", ""), "can": can, "why": why, "files": files,
                    "activity": [x for x in steps(slug) if x.get("stage") == s or x.get("key") == s]})
         prev_ok = prev_ok and g[s]["state"] == "approved"
     out.update(stages_full=st, steps=steps(slug), requests_all=requests(slug), ledger=ledger(slug), comments=comments(slug),
-               links={"review": f"/launch?slug={slug}&what=review", "studio": f"/launch?slug={slug}&what=studio"})
+               studio_built=studio_built(), links={"review": f"/launch?slug={slug}&what=review", "studio": f"/launch?slug={slug}&what=studio"})
     return out
 def tell_agent(text):
     try:
