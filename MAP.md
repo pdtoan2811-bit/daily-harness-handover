@@ -105,6 +105,9 @@ Read this, then open ONE file. Big files: grep, never read whole.
 
 ## Research docs (research/*.md; raw/ and author-skills/ are never edited)
 - `CAMERA-GRAMMAR.md`: Camera grammar: a director's dictionary for AI video prompts (2026-12-11)
+- `DIGEST-dialogue.md`: DIGEST: dialogue and screenwriting for a 30-45 s AI short
+- `DIGEST-reference-first.md`: DIGEST: reference first. Real images before any staging, moodboard or asset sheet
+- `DIGEST-skin.md`: DIGEST: no plastic skin (stills → takes)
 - `PROMPTING-REASONING.md`: From his 29 mistakes to 10 prompting principles
 - `SYNTHESIS.md`: Research synthesis — "How I Get Perfect AI Realism in Every Shot (3 Steps)"
 

@@ -20,6 +20,7 @@ Stages, in order: topic -> script -> prompts -> moodboard -> 3d -> assets -> tak
 | Start a project | `hubctl.py new "Title" [--idea ID]` |
 | Mark your work (so the Hub shows where it really is) | `hubctl.py step SLUG KEY doing --label "Writing the story" --stage topic`, then `... done` |
 | Blocked or waiting on the owner | `hubctl.py step SLUG KEY blocked --note "needs the product photos"` |
+| Log what you did or saw (shows in Activity) | `hubctl.py note SLUG "re-cut the ending, 2 shots shorter"` |
 | Ask for credits or to publish | `hubctl.py ask SLUG "3 takes" --gate credits --cost "3 x Seedance draft, about 50 credits"` then STOP |
 | See what is pending | `hubctl.py requests` |
 

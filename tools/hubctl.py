@@ -9,6 +9,7 @@
   python3 -I tools/hubctl.py ask SLUG "what you want to do" [--gate credits|publish|other] [--cost "3 takes, ~50 credits"]
         creates a request in the Hub. Then STOP and tell the owner "request #N is waiting in the Hub".
   python3 -I tools/hubctl.py requests [SLUG] [--all]                 pending requests (or all)
+  python3 -I tools/hubctl.py note SLUG "what you did or saw"        adds one line to the project's Activity in the Hub (who = agent)
   python3 -I tools/hubctl.py new "Title" [--idea ID]                 create a project (same as the Hub's New project)
 Approve / decline / request changes are the owner's clicks in the Hub (http://127.0.0.1:8780); this tool has no such command on purpose."""
 import os, sys
@@ -52,6 +53,10 @@ elif cmd == "requests":
     for s in ([a[1]] if len(a) > 1 and not a[1].startswith("--") else hub.slugs()):
         for r in hub.requests(s):
             if "--all" in a or r["status"] == "pending": print(f"{s} #{r['id']} [{r['status']}] {r['what']} {r.get('cost','')}")
+elif cmd == "note":
+    if len(a) < 3: sys.exit('usage: hubctl.py note SLUG "text"')
+    if a[1] not in hub.slugs(): sys.exit("no such project; `hubctl.py list` shows them")
+    hub.log(a[1], "agent", " ".join(a[2:])[:600]); print("ok")
 elif cmd == "new":
     slug, err = hub.new_project(a[1], opt("--idea") or None); print(slug or err)
 else: print(__doc__)
