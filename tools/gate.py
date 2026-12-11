@@ -26,6 +26,10 @@ BASE = os.path.join(HERE, "..", "projects")
 STAGES = ["topic", "script", "prompts", "moodboard", "3d", "assets", "takes", "edit"]
 NEEDS = {"M": "prompts", "R1": "3d", "R2": "assets", "R3": "assets", "R4": "assets"}
 
+HAS = {"topic": ["story.md"], "script": ["brief.md"], "3d": ["assets/blockout/animatic.json"], "prompts": ["prompts/*.md", "prompts/*.txt"], "moodboard": ["moodboard/*.png", "moodboard/*.jpg", "storyboard/*.png", "storyboard/*.jpg"], "assets": ["assets/**/*.png", "assets/**/*.jpg"], "takes": ["takes/*.mp4"], "edit": ["edl.md", "final*.mp4", "edit/edl.md", "edit/final*.mp4"]}   # files that mean "this stage has something to review"
+def has(slug, stage):
+    import glob
+    return any(glob.glob(os.path.join(BASE, slug, p), recursive=True) for p in HAS.get(stage, []))
 def path(slug): return os.path.join(BASE, slug, "gates.json")
 def load(slug):
     p = path(slug)
@@ -115,8 +119,6 @@ if __name__ == "__main__":
     elif cmd == "approve": approve(slug, a[2], note)
     elif cmd == "reject": reject(slug, a[2], note)
     elif cmd == "has":
-        import glob
-        pats = {"topic": ["story.md"], "script": ["brief.md"], "3d": ["assets/blockout/animatic.json"], "prompts": ["prompts/*.md", "prompts/*.txt"], "moodboard": ["moodboard/*.png", "moodboard/*.jpg", "storyboard/*.png", "storyboard/*.jpg"], "assets": ["assets/**/*.png", "assets/**/*.jpg"], "takes": ["takes/*.mp4"], "edit": ["edl.md", "final*.mp4"]}[a[2]]
-        sys.exit(0 if any(glob.glob(os.path.join(BASE, slug, p), recursive=True) for p in pats) else 1)
+        sys.exit(0 if has(slug, a[2]) else 1)
     elif cmd == "require": require(slug, a[2])
     else: sys.exit(__doc__)
