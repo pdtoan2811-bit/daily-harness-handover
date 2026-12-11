@@ -14,10 +14,17 @@ python3 -I tools/doctor.py     # PASS/FAIL list with the exact fix for anything 
 Then open the folder in Claude Code and say **"onboard me"**. The `onboard-harness` skill interviews you (about 15 minutes) and
 writes your taste to `local/` (private to you, never committed).
 
+## The Project Hub (your control room)
+`python3 -I tools/hub.py serve` → http://127.0.0.1:8780. One page for every project: the 8 stages with their state, what Claude is doing now,
+requests waiting for you (spend and publish asks), credits spent, your comments. **Approve** or **Ask for changes** there; each approval runs
+the stage's real checks and then tells Claude to continue. **+ New project** can start from the idea bench. **Full stage review** opens the
+detailed reading page for that project, **Open Studio** the comment-mode video preview. Claude updates the Hub with `tools/hubctl.py` (skill
+`harness-hub`) and can never approve for you. No calendar or booking: this is production only.
+
 ## How a day works
-1. `python3 -I tools/ideas.py top` shows the idea bench; pick one (or say "give me today's idea").
-2. The stages run **script → prompts → moodboard → 3D → assets → takes → edit**. You read each one on the review page
-   (`python3 -I tools/review.py serve <slug>` → http://127.0.0.1:8770) and click Approve or ask for changes.
+1. Open the Hub, **+ New project** (pick an idea from the bench or write a title).
+2. The stages run **topic → script → prompts → moodboard → 3D → assets → takes → edit**. You read each one (Hub, or the detailed page
+   `python3 -I tools/review.py serve <slug>` → http://127.0.0.1:8770) and click Approve or ask for changes.
 3. Preview the cut in the Studio with comment mode (`python3 -I tools/studio.py <slug>`): select something in the video,
    press **C**, type a note, **Cmd+Enter**. Notes land in `inbox/INBOX.md` and `projects/<slug>/reviews/comments.jsonl`;
    tell Claude "act on the inbox". (Optional: set `[comments] mode = "claude"` in `local/harness.toml` to have it act automatically.)

@@ -1,0 +1,89 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Project Hub</title><link rel="icon" href="data:,">
+<style>
+:root{--ink:#1c1c1a;--mute:#6f6e68;--line:#e4e2da;--ground:#f7f6f2;--card:#fff;--ok:#2e7d5b;--okbg:#e6f3ec;--warn:#b7791f;--warnbg:#fbf1dc;--now:#2f5fb3;--nowbg:#e8eefa;--bad:#b3392f;--badbg:#fbe9e7;--r:14px}
+*{box-sizing:border-box}body{margin:0;font:15px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;color:var(--ink);background:var(--ground)}
+a{color:var(--now);text-decoration:none}a:hover{text-decoration:underline}
+.app{display:grid;grid-template-columns:230px 1fr;min-height:100vh}
+nav{border-right:1px solid var(--line);padding:20px 14px;position:sticky;top:0;height:100vh;background:#fbfaf7;display:flex;flex-direction:column;gap:4px}
+nav h1{font-size:15px;margin:2px 10px 16px;letter-spacing:.2px}nav h1 small{display:block;color:var(--mute);font-weight:400;font-size:12px}
+nav button{all:unset;cursor:pointer;padding:9px 12px;border-radius:10px;display:flex;justify-content:space-between;align-items:center;color:#3b3a36}
+nav button:hover{background:#efede6}nav button.on{background:#ecebe4;font-weight:600}
+.badge{background:var(--warn);color:#fff;border-radius:99px;font-size:11px;padding:1px 7px;font-weight:600}
+main{padding:28px 34px 60px;max-width:1280px}
+h2{font-size:22px;margin:0 0 4px}.sub{color:var(--mute);margin:0 0 22px}
+.btn{all:unset;cursor:pointer;padding:9px 16px;border-radius:10px;border:1px solid var(--line);background:#fff;font-weight:600;font-size:14px}
+.btn:hover{border-color:#bdbab0}.btn.pri{background:var(--ink);color:#fff;border-color:var(--ink)}.btn.ok{background:var(--ok);color:#fff;border-color:var(--ok)}.btn.warn{background:#fff;color:var(--warn);border-color:var(--warn)}.btn[disabled]{opacity:.4;cursor:not-allowed}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(310px,1fr));gap:16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:18px}
+.pcard{cursor:pointer;transition:.15s}.pcard:hover{border-color:#bdbab0;transform:translateY(-1px)}
+.pcard h3{margin:0 0 3px;font-size:16px}.pcard .slug{color:var(--mute);font-size:12px}
+.rail{display:flex;gap:4px;margin:14px 0 10px}.rail i{flex:1;height:8px;border-radius:4px;background:#e4e2da}
+.rail i.approved{background:var(--ok)}.rail i.changes{background:var(--warn)}.rail i.cur{background:var(--now)}
+.meta{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;font-size:12.5px}
+.chip{padding:2px 9px;border-radius:99px;background:#efede6;color:#4a4943}.chip.w{background:var(--warnbg);color:var(--warn)}.chip.n{background:var(--nowbg);color:var(--now)}.chip.g{background:var(--okbg);color:var(--ok)}
+.next{margin:6px 0 0;color:#3b3a36;font-size:14px}
+.stages{display:grid;grid-template-columns:repeat(8,1fr);gap:8px;margin:18px 0}
+.st{border:1px solid var(--line);background:#fff;border-radius:12px;padding:10px 10px 11px;cursor:pointer;min-width:0}
+.st:hover{border-color:#bdbab0}.st.sel{outline:2px solid var(--ink);outline-offset:-1px}
+.st b{display:block;font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.st span{font-size:11.5px;color:var(--mute)}
+.st.approved{background:var(--okbg);border-color:#bfe0cf}.st.approved span{color:var(--ok)}
+.st.changes{background:var(--warnbg);border-color:#efd9a6}.st.changes span{color:var(--warn)}
+.st.cur{background:var(--nowbg);border-color:#c5d3f0}.st.cur span{color:var(--now)}
+.cols{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:18px}
+h4{margin:0 0 10px;font-size:13px;text-transform:uppercase;letter-spacing:.6px;color:var(--mute)}
+.files{display:flex;flex-direction:column;gap:3px;max-height:230px;overflow:auto;font-size:13.5px;margin:8px 0 14px}
+.files a{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+textarea,input[type=text]{width:100%;font:inherit;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:#fff;resize:vertical}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.chk{border-left:3px solid var(--ok);padding:6px 12px;margin:6px 0;background:#fafaf6;font-size:13px;white-space:pre-wrap;word-break:break-word}.chk.bad{border-color:var(--bad);background:var(--badbg)}
+.row{display:flex;justify-content:space-between;gap:10px;padding:8px 0;border-bottom:1px solid #f0eee7;font-size:14px}.row:last-child{border:0}
+.req{border:1px solid #efd9a6;background:var(--warnbg);border-radius:12px;padding:12px 14px;margin-bottom:10px}
+.req p{margin:0 0 8px}.empty{color:var(--mute);font-size:14px}
+.tag{font-size:11px;border-radius:6px;padding:1px 7px;background:#efede6;margin-left:6px}
+.top{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;flex-wrap:wrap}
+.crumb{color:var(--mute);font-size:13px;cursor:pointer;margin-bottom:8px;display:inline-block}
+.modal{position:fixed;inset:0;background:rgba(20,20,18,.45);display:flex;align-items:center;justify-content:center;z-index:9}.modal .card{width:min(560px,92vw);max-height:86vh;overflow:auto}
+.ideas{display:flex;flex-direction:column;gap:6px;margin:10px 0}.idea{border:1px solid var(--line);border-radius:10px;padding:8px 12px;cursor:pointer;font-size:14px}.idea.on{border-color:var(--ink);background:#f1efe8}
+@media(max-width:900px){.app{grid-template-columns:1fr}nav{position:static;height:auto;flex-direction:row;flex-wrap:wrap}.stages{grid-template-columns:repeat(4,1fr)}.cols{grid-template-columns:1fr}main{padding:18px}}
+</style></head><body><div class="app">
+<nav><h1>Project Hub<small id="who"></small></h1>
+<button id="n-projects" class="on" onclick="go('projects')">Projects</button>
+<button id="n-requests" onclick="go('requests')">Waiting for you <span id="reqbadge"></span></button>
+<button id="n-health" onclick="go('health')">Setup and health</button>
+<div style="flex:1"></div><button class="btn pri" style="justify-content:center" onclick="newProject()">+ New project</button></nav>
+<main id="main"></main></div><div id="modal"></div>
+<script>
+const TOKEN="__TOKEN__";let view="projects",cur=null,sel=null,cache={};
+const $=s=>document.querySelector(s),esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const api=async(u,b)=>{const r=await fetch(u,b?{method:"POST",headers:{"Content-Type":"application/json","X-Hub-Token":TOKEN},body:JSON.stringify(b)}:{});return r.json()};
+const LAB={approved:"Approved",changes:"Changes asked",pending:"Not yet"};const ago=t=>{if(!t)return"";const d=(Date.now()/1000-t);return d<90?"just now":d<5400?Math.round(d/60)+" min ago":d<129600?Math.round(d/3600)+" h ago":Math.round(d/86400)+" d ago"};
+function go(v,slug){view=v;cur=slug||null;if(v!="project")sel=null;render()}
+async function render(){document.querySelectorAll("nav button").forEach(b=>b.classList.remove("on"));const nb=$("#n-"+(view=="project"?"projects":view));nb&&nb.classList.add("on");
+ const ps=await api("/api/projects");cache.ps=ps;const nreq=ps.reduce((a,p)=>a+p.requests,0);$("#reqbadge").innerHTML=nreq?`<span class="badge">${nreq}</span>`:"";
+ const prof=await api("/api/profile");$("#who").textContent=(prof.owner_name||"")+(prof.level!=null?` · level ${prof.level}`:"");
+ if(view=="projects")return projectsView(ps);if(view=="project")return projectView(cur);if(view=="requests")return requestsView(ps);if(view=="health")return healthView()}
+function projectsView(ps){$("#main").innerHTML=`<h2>Projects</h2><p class="sub">${ps.length} project${ps.length==1?"":"s"}. Open one to read a stage and approve it.</p>`+(ps.length?`<div class="grid">${ps.map(p=>`<div class="card pcard" onclick="go('project','${p.slug}')"><h3>${esc(p.title)}</h3><div class="slug">${esc(p.slug)}</div><div class="rail">${p.stages.map(s=>`<i class="${s.state=="approved"?"approved":s.state=="changes"?"changes":s.id==p.current?"cur":""}" title="${s.id}: ${s.state}"></i>`).join("")}</div><p class="next">${esc(p.next)}</p><div class="meta"><span class="chip g">${p.done}/8 approved</span>${p.requests?`<span class="chip w">${p.requests} waiting for you</span>`:""}${p.doing.length?`<span class="chip n">working: ${esc(p.doing[0])}</span>`:""}${p.spend?`<span class="chip">${p.spend} credits</span>`:`<span class="chip">0 credits</span>`}<span class="chip">${ago(p.updated)}</span></div></div>`).join("")}</div>`:`<div class="card"><p>No projects yet.</p><button class="btn pri" onclick="newProject()">Create the first one</button></div>`)}
+async function projectView(slug){const d=await api("/api/project/"+slug);if(d.error){go("projects");return}cache.d=d;const S=d.stages_full;if(!sel)sel=d.current||S[S.length-1].id;const st=S.find(s=>s.id==sel);
+ $("#main").innerHTML=`<span class="crumb" onclick="go('projects')">← All projects</span><div class="top"><div><h2>${esc(d.title)}</h2><p class="sub">${esc(d.slug)} · ${esc(d.next)}</p></div><div class="actions" style="margin:0"><a class="btn" href="${d.links.review}" target="_blank">Full stage review</a><a class="btn" href="${d.links.studio}" target="_blank">Open Studio (comments)</a></div></div>
+ <div class="stages">${S.map(s=>`<div class="st ${s.state=="approved"?"approved":s.state=="changes"?"changes":s.id==d.current?"cur":""} ${s.id==sel?"sel":""}" onclick="sel='${s.id}';projectView('${slug}')"><b>${esc(s.title)}</b><span>${s.state=="pending"&&s.id==d.current?"Up next":LAB[s.state]||s.state}</span></div>`).join("")}</div>
+ <div class="cols"><div class="card"><h4>${esc(st.title)}</h4><p style="margin:0 0 4px">${esc(st.desc)}</p>${st.note?`<p class="empty">Last note: ${esc(st.note)} ${st.at?`(${esc(st.at.slice(0,16).replace("T"," "))})`:""}</p>`:""}
+ <h4 style="margin-top:16px">Files (${st.files.length})</h4><div class="files">${st.files.length?st.files.map(f=>`<a href="/f/${slug}/${f}" target="_blank">${esc(f)}</a>`).join(""):`<span class="empty">None yet.</span>`}</div>
+ <div id="chk"></div><textarea id="note" rows="2" placeholder="Note for the agent (required when asking for changes)"></textarea>
+ <div class="actions"><button class="btn" onclick="runChecks('${slug}','${st.id}')">Run checks</button><button class="btn ok" ${st.can&&st.state!="approved"?"":"disabled"} onclick="decide('${slug}','${st.id}','approve')">Approve</button><button class="btn warn" onclick="decide('${slug}','${st.id}','reject')">Ask for changes</button></div>${st.why?`<p class="empty" style="margin-top:8px">${esc(st.why)}</p>`:""}<div id="res"></div></div>
+ <div style="display:flex;flex-direction:column;gap:18px"><div class="card"><h4>Waiting for you</h4>${reqList(d.requests_all.filter(r=>r.status=="pending"),slug)||`<span class="empty">Nothing is waiting.</span>`}</div>
+ <div class="card"><h4>What the agent is doing</h4>${d.steps.length?d.steps.map(x=>`<div class="row"><span>${esc(x.label||x.key)}${x.gate?`<span class="tag">${esc(x.gate)}</span>`:""}</span><span class="chip ${x.state=="doing"?"n":x.state=="done"?"g":x.state=="blocked"?"w":""}">${x.state}</span></div>`).join(""):`<span class="empty">No steps marked yet.</span>`}</div>
+ <div class="card"><h4>Credits</h4><div class="row"><span>Spent (actual, else estimate)</span><b>${d.ledger.actual||d.ledger.est} cr</b></div>${d.ledger.budget?`<div class="row"><span>Budget</span><b>${d.ledger.budget} cr</b></div>`:""}${d.ledger.rows.slice(-4).map(r=>`<div class="row"><span>${esc(r.rung)} ${esc(r.desc||"").slice(0,34)}</span><span>${esc(r.actual||r.est)}</span></div>`).join("")}${d.ledger.n?"":`<span class="empty">No paid jobs. Everything so far is free.</span>`}</div>
+ <div class="card"><h4>Your comments</h4>${d.comments.length?d.comments.slice(-5).reverse().map(c=>`<div class="row"><span>${esc((c.message||"").split("\n").slice(0,3).join(" · ").slice(0,160))}</span></div>`).join(""):`<span class="empty">None yet. Open the Studio, press C on the video.</span>`}</div></div></div>`}
+function reqList(rs,slug){return rs.map(r=>`<div class="req"><p><b>${esc(r.what)}</b><span class="tag">${esc(r.gate)}</span></p>${r.cost?`<p class="empty">${esc(r.cost)}</p>`:""}<div class="actions" style="margin:0"><button class="btn ok" onclick="decideReq('${slug}',${r.id},'approve')">Approve</button><button class="btn" onclick="decideReq('${slug}',${r.id},'decline')">Decline</button></div></div>`).join("")}
+function requestsView(ps){const w=ps.filter(p=>p.requests);$("#main").innerHTML=`<h2>Waiting for you</h2><p class="sub">Spend and publish asks from the agent. Nothing runs until you click.</p>`+(w.length?"":`<div class="card empty">Nothing is waiting.</div>`);
+ w.forEach(async p=>{const d=await api("/api/project/"+p.slug);const el=document.createElement("div");el.className="card";el.style.marginBottom="14px";el.innerHTML=`<h4>${esc(p.title)}</h4>`+reqList(d.requests_all.filter(r=>r.status=="pending"),p.slug);$("#main").appendChild(el)})}
+async function healthView(){$("#main").innerHTML=`<h2>Setup and health</h2><p class="sub">What this machine can do right now.</p><div class="card" id="h">Checking…</div>`;const r=await api("/api/doctor");$("#h").innerHTML=r.map(x=>`<div class="row"><span><span class="chip ${x.ok?"g":x.level=="L0"?"w":""}">${x.ok?"PASS":x.level=="L0"?"FIX":"later"}</span> ${esc(x.check)} ${x.detail?`<span class="empty">(${esc(x.detail)})</span>`:""}</span><span class="empty" style="text-align:right;max-width:46%">${x.ok?"":esc(x.fix)}</span></div>`).join("")}
+async function runChecks(slug,stage){$("#chk").innerHTML=`<span class="empty">Running…</span>`;const r=await api("/api/checks",{slug,stage});$("#chk").innerHTML=r.map(c=>`<div class="chk ${c.ok?"":"bad"}"><b>${c.ok?"PASS":"FAIL"} ${esc(c.tool)}</b>\n${esc(c.out)}</div>`).join("")}
+async function decide(slug,stage,kind){const note=$("#note").value.trim();if(kind=="reject"&&!note){$("#res").innerHTML=`<p class="empty" style="color:var(--bad)">Write what to change first.</p>`;return}
+ const r=await api("/api/"+kind,{slug,stage,note});if(r.ok){sel=null;projectView(slug)}else $("#res").innerHTML=`<div class="chk bad">${esc(r.out||r.error)}</div>`}
+async function decideReq(slug,id,decision){await api("/api/request/decide",{slug,id,decision});render()}
+async function newProject(){const ideas=await api("/api/ideas");let pick=null;$("#modal").innerHTML=`<div class="modal"><div class="card"><h3 style="margin:0 0 10px">New project</h3><input type="text" id="nt" placeholder="Working title"><h4 style="margin-top:16px">Start from an idea (optional)</h4><div class="ideas">${ideas.map(i=>`<div class="idea" data-id="${i.id}"><b>${esc(i.title)}</b> <span class="empty">· ${esc(i.family)} · ${i.cost} cr</span></div>`).join("")||`<span class="empty">The idea bench is empty: tools/ideas.py add</span>`}</div><div class="actions"><button class="btn pri" id="go">Create</button><button class="btn" onclick="$('#modal').innerHTML=''">Cancel</button></div><p class="empty" id="ne"></p></div></div>`;
+ document.querySelectorAll(".idea").forEach(e=>e.onclick=()=>{document.querySelectorAll(".idea").forEach(x=>x.classList.remove("on"));e.classList.add("on");pick=e.dataset.id;if(!$("#nt").value)$("#nt").value=e.querySelector("b").textContent});
+ $("#go").onclick=async()=>{const r=await api("/api/new",{title:$("#nt").value,idea:pick});if(r.slug){$("#modal").innerHTML="";go("project",r.slug)}else $("#ne").textContent=r.error}}
+render();setInterval(()=>{if(!document.querySelector("#modal .modal")&&!($("#res")&&$("#res").innerHTML)&&!($("#chk")&&$("#chk").innerHTML)&&document.activeElement.tagName!="TEXTAREA"&&document.activeElement.tagName!="INPUT"){const keep=sel;render();sel=keep}},8000);
+</script></body></html>

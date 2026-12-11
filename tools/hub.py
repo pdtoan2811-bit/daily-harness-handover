@@ -1,0 +1,241 @@
+#!/usr/bin/env python3
+"""hub.py - the Project Hub: manage every project, its stages, approvals, requests, spend and comments in one browser page. (!help)
+Local, free, stdlib only. No calendar, no bookings: this is the production side only.
+
+  python3 -I tools/hub.py serve [--port 8780]        http://127.0.0.1:8780   (starts the comment inbox too)
+
+What it shows, per project (projects/<slug>/): the 8 stages (topic -> script -> prompts -> moodboard -> 3d -> assets -> takes -> edit) from
+gates.json, what the agent is doing now (steps.json), requests waiting for you (requests.json: spend / publish asks), credits (ledger.csv),
+your comments (reviews/comments.jsonl). Buttons: Approve / Request changes (run tools/gate.py, which enforces every check), run checks,
+open the full stage review page (tools/review.py), open the comment-mode Studio (tools/studio.py), create a project.
+Approving, declining and launching need the page's token: the agent's CLI (tools/hubctl.py) can ask, mark steps, read, but never approve.
+Open it from other devices only behind your own VPN/login (local/harness.toml [studio] bind / public_host)."""
+import os, sys, json, csv, glob, subprocess, secrets, time, datetime, re, urllib.request, mimetypes, signal
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE)
+import hconf
+BASE = str(hconf.ROOT / "projects"); ASSETS = os.path.join(HERE, "hub-assets")
+STAGES = [
+ ("topic", "Topic and story", "Is this worth making? The idea, the story, the real data. Nothing is drawn or spent before this is approved.", "story.md"),
+ ("script", "Script and shot list", "The talk and the cut, timed. Both gates (shotcheck, dialcheck) must pass.", "brief.md"),
+ ("prompts", "Prompts", "What the AI will be told, shot by shot, plus real reference images.", "prompts/*"),
+ ("moodboard", "Storyboard and moodboard", "Every shot in order on one board, plus the look.", "moodboard/*  storyboard/*"),
+ ("3d", "3D blockout and animatic", "The room and every camera in 3D before any asset or take is bought. Free.", "assets/blockout/animatic.json"),
+ ("assets", "Assets", "Character, place and prop stills the takes are built from.", "assets/**"),
+ ("takes", "Takes", "The generated clips and what they cost.", "takes/*.mp4"),
+ ("edit", "Edit and post", "Cut, voice, music, captions. Approve means ready to post.", "edl.md  final*.mp4"),
+]
+IDS = [s[0] for s in STAGES]
+TOKEN = secrets.token_urlsafe(16)
+STEP_STATES = ("todo", "doing", "waiting", "blocked", "done", "skipped")
+GATED = ("credits", "publish")   # an agent may not set these doing/done: it must ask, you click
+
+def pj(slug): return os.path.join(BASE, slug)
+def jl(p, d=None):
+    try: return json.load(open(p))
+    except Exception: return d
+def jw(p, o): os.makedirs(os.path.dirname(p), exist_ok=True); json.dump(o, open(p, "w"), indent=1)
+def now(): return datetime.datetime.now().isoformat(timespec="seconds")
+def slugs(): return sorted([os.path.basename(d) for d in glob.glob(os.path.join(BASE, "*")) if os.path.isdir(d) and not os.path.basename(d).startswith(("_", "."))], reverse=True)
+def title(slug):
+    for f in ("brief.md", "story.md"):
+        try:
+            for l in open(os.path.join(pj(slug), f), encoding="utf-8"):
+                if l.startswith("#"): return re.sub(r"^#+\s*(Brief\s*[—-]\s*)?", "", l).strip() or slug
+        except Exception: pass
+    return slug
+def gates(slug):
+    g = jl(os.path.join(pj(slug), "gates.json"), {}) or {}
+    return {s: g.get(s, {"state": "pending"}) for s in IDS}
+def has_files(slug, stage):
+    r = subprocess.run([sys.executable, "-I", os.path.join(HERE, "gate.py"), "has", slug, stage], capture_output=True)
+    return r.returncode == 0
+def ledger(slug):
+    rows = []
+    try: rows = list(csv.DictReader(open(os.path.join(pj(slug), "ledger.csv"))))
+    except Exception: pass
+    f = lambda x: float(x) if x not in (None, "") else 0.0
+    est = sum(f(r.get("est")) for r in rows); act = sum(f(r.get("actual")) for r in rows)
+    b = jl(os.path.join(pj(slug), "budget.json"), {}) or {}
+    return {"rows": rows[-12:], "n": len(rows), "est": est, "actual": act, "budget": b.get("budget") or b.get("cap") or 0}
+def steps(slug): return jl(os.path.join(pj(slug), "steps.json"), []) or []
+def requests(slug): return jl(os.path.join(pj(slug), "requests.json"), []) or []
+def comments(slug):
+    out = []
+    try:
+        for l in open(os.path.join(pj(slug), "reviews", "comments.jsonl")):
+            try: out.append(json.loads(l))
+            except Exception: pass
+    except Exception: pass
+    return out[-30:]
+def summary(slug):
+    g = gates(slug); cur = next((s for s in IDS if g[s]["state"] != "approved"), None)
+    done = sum(1 for s in IDS if g[s]["state"] == "approved")
+    pend = [r for r in requests(slug) if r["status"] == "pending"]
+    doing = [s for s in steps(slug) if s["state"] == "doing"]
+    if cur is None: nxt = "All stages approved: ready to post."
+    elif g[cur]["state"] == "changes": nxt = f"Changes requested on {cur}: the agent is revising."
+    elif has_files(slug, cur): nxt = f"Waiting for you: review and approve {cur}."
+    else: nxt = f"The agent is preparing {cur}."
+    mt = max([os.path.getmtime(f) for f in glob.glob(os.path.join(pj(slug), "*"))] + [0])
+    return {"slug": slug, "title": title(slug), "stages": [{"id": s, "state": g[s]["state"]} for s in IDS], "done": done, "current": cur, "next": nxt,
+            "spend": ledger(slug)["actual"] or ledger(slug)["est"], "requests": len(pend), "doing": [d.get("label") or d["key"] for d in doing], "updated": mt}
+def detail(slug):
+    g = gates(slug); out = summary(slug); prev_ok = True; st = []
+    for s, name, desc, pat in STAGES:
+        files = []
+        for p in pat.split():
+            files += [os.path.relpath(f, pj(slug)) for f in glob.glob(os.path.join(pj(slug), p), recursive=True) if os.path.isfile(f)]
+        files = sorted(files)[:40]
+        can, why = prev_ok, ("" if prev_ok else "Approve the earlier stage first.")
+        if can and not files and not has_files(slug, s): can, why = False, "Nothing to approve yet: this stage has no files."
+        st.append({"id": s, "title": name, "desc": desc, "state": g[s]["state"], "note": g[s].get("note", ""), "at": g[s].get("at", ""), "can": can, "why": why, "files": files,
+                   "activity": [x for x in steps(slug) if x.get("stage") == s or x.get("key") == s]})
+        prev_ok = prev_ok and g[s]["state"] == "approved"
+    out.update(stages_full=st, steps=steps(slug), requests_all=requests(slug), ledger=ledger(slug), comments=comments(slug),
+               links={"review": f"/launch?slug={slug}&what=review", "studio": f"/launch?slug={slug}&what=studio"})
+    return out
+def tell_agent(text):
+    try:
+        req = urllib.request.Request(f"http://127.0.0.1:{hconf.INBOX_PORT}/api/agent/send", data=json.dumps({"cwd": str(hconf.ROOT), "message": text}).encode(), headers={"Content-Type": "application/json"})
+        urllib.request.urlopen(req, timeout=4).read(); return True
+    except Exception: return False
+def ensure_inbox():
+    try: urllib.request.urlopen(f"http://127.0.0.1:{hconf.INBOX_PORT}/api/agent/live", timeout=1)
+    except Exception:
+        subprocess.Popen([sys.executable, "-I", os.path.join(HERE, "inbox.py"), "serve"], cwd=str(hconf.ROOT), stdout=open(os.path.join(str(hconf.STATE), "inbox.log"), "a"), stderr=subprocess.STDOUT, start_new_session=True)
+def gate_cmd(*a):
+    r = subprocess.run([sys.executable, "-I", os.path.join(HERE, "gate.py"), *a], capture_output=True, text=True, timeout=300)
+    return r.returncode == 0, ((r.stdout or "") + (r.stderr or "")).strip()[-1500:]
+CHECKS = {"topic": ["storycheck.py"], "script": ["shotcheck.py", "dialcheck.py"], "3d": ["blockcheck.py", "vfxcheck.py"], "prompts": ["preflight.py"], "moodboard": ["fullboard.py"], "assets": ["covcheck.py"]}
+def run_checks(slug, stage):
+    res = []
+    for c in CHECKS.get(stage, []):
+        args = [sys.executable, "-I", os.path.join(HERE, c), slug]
+        if c == "preflight.py":
+            fs = sorted(glob.glob(os.path.join(pj(slug), "prompts", "*.md")))[:1]
+            if not fs: res.append({"tool": c, "ok": True, "out": "no prompt file yet"}); continue
+            args = [sys.executable, "-I", os.path.join(HERE, c), fs[0]]
+        try: r = subprocess.run(args, capture_output=True, text=True, timeout=120); res.append({"tool": c, "ok": r.returncode == 0, "out": ((r.stdout or "") + (r.stderr or "")).strip()[-900:]})
+        except Exception as e: res.append({"tool": c, "ok": False, "out": str(e)})
+    return res or [{"tool": "-", "ok": True, "out": "this stage has no automatic checks; read the files and decide"}]
+def spawn_unique(name, args, port):
+    pf = os.path.join(str(hconf.STATE), f"hub-{name}.pid")
+    try: os.kill(int(open(pf).read()), signal.SIGTERM); time.sleep(0.6)
+    except Exception: pass
+    p = subprocess.Popen(args, cwd=str(hconf.ROOT), stdout=open(os.path.join(str(hconf.STATE), f"hub-{name}.log"), "w"), stderr=subprocess.STDOUT, start_new_session=True)
+    open(pf, "w").write(str(p.pid)); time.sleep(1.8); return p
+def slug_ok(s): return bool(re.fullmatch(r"[0-9A-Za-z][0-9A-Za-z_.-]*", s or "")) and os.path.isdir(pj(s))
+def new_project(name, idea_id=None):
+    slug = datetime.date.today().isoformat() + "-" + (re.sub(r"[^a-z0-9]+", "-", name.lower()).strip("-") or "daily")[:40]
+    d = pj(slug)
+    if os.path.exists(d): return None, "a project with that name exists today"
+    os.makedirs(d)
+    tpl = open(os.path.join(str(hconf.ROOT), "templates", "brief.md"), encoding="utf-8").read().replace("<title>", name, 1)
+    idea = ""
+    if idea_id:
+        try:
+            for r in csv.DictReader(open(os.path.join(str(hconf.ROOT), "ideas", "backlog.csv"))):
+                if r["id"] == str(idea_id): idea = f"{r['title']}. Hook: {r['hook']}. Proof: {r['proof_source']}."
+        except Exception: pass
+    if idea: tpl = tpl.replace("## Idea (3 lines)", "## Idea (3 lines)\n" + idea, 1)
+    open(os.path.join(d, "brief.md"), "w", encoding="utf-8").write(tpl)
+    jw(os.path.join(d, "steps.json"), []); jw(os.path.join(d, "requests.json"), [])
+    ensure_inbox(); time.sleep(1.2)
+    tell_agent(f"[Hub] new project {slug} ({name}). Start the topic stage: write projects/{slug}/story.md" + (f" from this idea: {idea}" if idea else "") + ". Mark steps with tools/hubctl.py; stop at the topic gate for review.")
+    return slug, ""
+def ideas():
+    try: return [{"id": r["id"], "title": r["title"], "family": r["family"], "cost": r["cost_cr"], "status": r["status"]} for r in csv.DictReader(open(os.path.join(str(hconf.ROOT), "ideas", "backlog.csv"))) if r["status"] in ("idea", "ready")]
+    except Exception: return []
+
+class H(BaseHTTPRequestHandler):
+    def log_message(self, *a): pass
+    def send(self, code, data, ct="application/json"):
+        if isinstance(data, (dict, list)): data = json.dumps(data).encode()
+        elif isinstance(data, str): data = data.encode()
+        self.send_response(code); self.send_header("Content-Type", ct); self.send_header("Content-Length", str(len(data))); self.send_header("Cache-Control", "no-store"); self.end_headers(); self.wfile.write(data)
+    def do_GET(self):
+        u = self.path.split("?")[0]; q = dict(x.split("=", 1) for x in self.path.split("?", 1)[1].split("&") if "=" in x) if "?" in self.path else {}
+        if u == "/": return self.send(200, open(os.path.join(ASSETS, "index.html"), encoding="utf-8").read().replace("__TOKEN__", TOKEN), "text/html; charset=utf-8")
+        if u == "/api/projects": return self.send(200, [summary(s) for s in slugs()])
+        if u.startswith("/api/project/"):
+            s = u[13:]; return self.send(200, detail(s)) if slug_ok(s) else self.send(404, {"error": "no such project"})
+        if u == "/api/ideas": return self.send(200, ideas())
+        if u == "/api/doctor":
+            r = subprocess.run([sys.executable, "-I", os.path.join(HERE, "doctor.py"), "--json"], capture_output=True, text=True, timeout=60)
+            try: return self.send(200, json.loads(r.stdout))
+            except Exception: return self.send(200, [])
+        if u == "/api/profile": return self.send(200, jl(str(hconf.TASTE), {}) or {})
+        if u.startswith("/f/"):
+            rel = u[3:]; s, _, sub = rel.partition("/"); f = os.path.realpath(os.path.join(pj(s), sub)) if slug_ok(s) else ""
+            if not f.startswith(os.path.realpath(pj(s))) or not os.path.isfile(f): return self.send(404, b"no", "text/plain")
+            return self.send(200, open(f, "rb").read(), mimetypes.guess_type(f)[0] or "application/octet-stream")
+        if u == "/launch":
+            s, what = q.get("slug", ""), q.get("what", "")
+            if not slug_ok(s): return self.send(404, "no such project", "text/plain")
+            host = hconf.PUBLIC_HOST or "127.0.0.1"; sch = "https" if hconf.PUBLIC_HOST else "http"
+            if what == "review":
+                spawn_unique("review", [sys.executable, "-I", os.path.join(HERE, "review.py"), "serve", s, "--port", "8770"], 8770); tgt = f"{sch}://{host}:8770/"
+            elif what == "studio":
+                r = subprocess.run([sys.executable, "-I", os.path.join(HERE, "studio.py"), s, "--port", "3015"], capture_output=True, text=True, timeout=90)
+                if r.returncode: return self.send(200, f"<pre style='font:14px system-ui;padding:24px'>The Studio could not start:\n\n{(r.stdout + r.stderr)[-1200:]}\n\nIt needs projects/{s}/edit/hf (built by tools/autocut.py) and the Studio build from bootstrap.sh.</pre>", "text/html")
+                tgt = f"{sch}://{host}:3015/#project/hf"
+            else: return self.send(400, "what?", "text/plain")
+            self.send_response(302); self.send_header("Location", tgt); self.end_headers(); return
+        self.send(404, {"error": "not found"})
+    def do_POST(self):
+        u = self.path.split("?")[0]
+        try: j = json.loads(self.rfile.read(int(self.headers.get("Content-Length") or 0)) or b"{}")
+        except Exception: return self.send(400, {"error": "bad json"})
+        click = self.headers.get("X-Hub-Token") == TOKEN     # only the page knows it: a click, not an agent
+        s = j.get("slug", "")
+        need = lambda: self.send(403, {"error": "this needs your click in the Hub page (approve/decline/launch are never done by the agent)"})
+        if u == "/api/approve" or u == "/api/reject":
+            if not click: return need()
+            if not slug_ok(s) or j.get("stage") not in IDS: return self.send(400, {"error": "bad project or stage"})
+            ok, out = gate_cmd("approve" if u.endswith("approve") else "reject", s, j["stage"], "--note", j.get("note", ""))
+            if ok:
+                tell_agent(f"[Hub] the owner {'APPROVED' if u.endswith('approve') else 'asked for CHANGES on'} stage '{j['stage']}' of {s}" + (f": {j.get('note')}" if j.get("note") else "") + ". " +
+                           ("Continue with the next stage; stop at its gate." if u.endswith("approve") else "Revise only that stage, re-run its checks, then stop for review. Later stages were reset."))
+            return self.send(200, {"ok": ok, "out": out})
+        if u == "/api/checks":
+            if not slug_ok(s) or j.get("stage") not in IDS: return self.send(400, {"error": "bad"})
+            return self.send(200, run_checks(s, j["stage"]))
+        if u == "/api/new":
+            if not click: return need()
+            slug, err = new_project((j.get("title") or "").strip() or "Untitled daily", j.get("idea"))
+            return self.send(200 if slug else 400, {"slug": slug, "error": err})
+        if u == "/api/request/decide":
+            if not click: return need()
+            rs = requests(s)
+            for r in rs:
+                if r["id"] == j.get("id") and r["status"] == "pending":
+                    r["status"] = "approved" if j.get("decision") == "approve" else "declined"; r["decided_at"] = now(); r["note"] = j.get("note", "")
+                    jw(os.path.join(pj(s), "requests.json"), rs)
+                    tell_agent(f"[Hub] the owner {r['status'].upper()} request #{r['id']} on {s}: \"{r['what']}\"" + (f" ({r['cost']})" if r.get("cost") else "") + (f". Note: {r['note']}" if r["note"] else "") +
+                               (". You may proceed, within quote + tools/ledger.py add." if r["status"] == "approved" else ". Do not do it; propose another way."))
+                    return self.send(200, {"ok": True})
+            return self.send(404, {"error": "no pending request"})
+        # --- verbs the agent may use (hubctl) ---
+        if not slug_ok(s): return self.send(404, {"error": "no such project"})
+        if u == "/api/step":
+            st = steps(s); key = j.get("key", ""); state = j.get("state", "doing")
+            if state not in STEP_STATES: return self.send(400, {"error": f"state must be one of {STEP_STATES}"})
+            cur = next((x for x in st if x["key"] == key), None)
+            if (cur and cur.get("gate") in GATED or j.get("gate") in GATED) and state in ("doing", "done") and not click:
+                return self.send(403, {"error": "a credits/publish step cannot be moved by the agent: use ask (hubctl ask) and wait for the owner's click"})
+            if not cur: cur = {"key": key}; st.append(cur)
+            cur.update(state=state, at=now()); [cur.__setitem__(k, j[k]) for k in ("label", "note", "stage", "gate") if k in j]; cur.setdefault("label", key)
+            jw(os.path.join(pj(s), "steps.json"), st); return self.send(200, {"ok": True})
+        if u == "/api/ask":
+            rs = requests(s); rid = (max([r["id"] for r in rs]) + 1) if rs else 1
+            rs.append({"id": rid, "what": j.get("what", ""), "gate": j.get("gate", "other"), "cost": j.get("cost", ""), "status": "pending", "at": now()})
+            jw(os.path.join(pj(s), "requests.json"), rs); return self.send(200, {"ok": True, "id": rid, "msg": f"request #{rid} is waiting in the Hub; stop and tell the owner"})
+        self.send(404, {"error": "not found"})
+
+if __name__ == "__main__":
+    if len(sys.argv) < 2 or sys.argv[1] != "serve": print(__doc__); sys.exit(0)
+    port = int(sys.argv[sys.argv.index("--port") + 1]) if "--port" in sys.argv else 8780
+    ensure_inbox(); os.makedirs(BASE, exist_ok=True)
+    print(f"Project Hub: http://127.0.0.1:{port}" + (f"  (remote: {hconf.url_for(port)})" if hconf.PUBLIC_HOST else ""))
+    ThreadingHTTPServer((hconf.BIND, port), H).serve_forever()

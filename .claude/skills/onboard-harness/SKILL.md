@@ -44,3 +44,6 @@ About 15 minutes, 3 short rounds. Every question goes through **AskUserQuestion*
 
 ## Finish
 Run `python3 -I tools/ideas.py top 3` and propose the best 0-credit idea as the first daily (`tools/daily.py`). Put it on a card: make it now, pick another, later. Then suggest skill `taste-calibrate` as the next step. Report: done / what was written / next action for them.
+
+## Last step
+Start the Project Hub for them (`python3 -I tools/hub.py serve`, http://127.0.0.1:8780), tell them it is where they will approve each stage, and hand over to the `harness-hub` skill for the first project.

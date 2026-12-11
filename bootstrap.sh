@@ -87,5 +87,6 @@ cat <<MSG
 
 Next:
   1. Open this folder in Claude Code and say:  "onboard me"   (the onboard-harness skill takes about 15 minutes)
+  1b. Start the Project Hub:  python3 -I tools/hub.py serve   ->  http://127.0.0.1:8780
   2. Add provider keys to .env only when you want that power level (see .env.example).
 MSG
