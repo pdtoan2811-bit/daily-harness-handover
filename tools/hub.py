@@ -42,7 +42,12 @@ def page():
     kit = pathlib.Path(HERE) / "review-assets" / "kit-premium.css"
     css = kit.read_text(encoding="utf-8") if kit.exists() else ""
     acc = str(hconf.brand().get("accent", "")).strip()
-    if re.fullmatch(r"#[0-9a-fA-F]{6}", acc): css += f":root,[data-ground]{{--k-accent:{acc};--k-accent-ink:{acc};--k-accent-bright:{acc}}}"
+    if re.fullmatch(r"#[0-9a-fA-F]{6}", acc):
+        lin = lambda v: (v / 12.92) if v <= .04045 else ((v + .055) / 1.055) ** 2.4
+        L = sum(w * lin(int(acc[i:i + 2], 16) / 255) for w, i in ((.2126, 1), (.7152, 3), (.0722, 5)))
+        on = "#17191e" if L > .3 else "#ffffff"   # readable label on the accent fill (contrast, not taste)
+        css += (f"[data-ground]{{--k-accent:{acc};--k-accent-bright:{acc};--k-on-accent:{on};--k-accent-ink:color-mix(in srgb,{acc} 55%,#000)}}"
+                f'[data-ground="dark"]{{--k-accent-ink:{acc}}}')
     return open(os.path.join(ASSETS, "index.html"), encoding="utf-8").read().replace("__KIT__", css)
 def studio_built():
     try: sf = hconf.STUDIO_FORK; return sf.exists() and (sf.parent.parent / "dist").exists()

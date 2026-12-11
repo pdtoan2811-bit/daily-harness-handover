@@ -22,6 +22,9 @@ the stage's real checks and then tells Claude to continue. **+ New project** can
 detailed reading page for that project, **Open Studio** the comment-mode video preview. Claude updates the Hub with `tools/hubctl.py` (skill
 `harness-hub`) and can never approve for you. No calendar or booking: this is production only.
 
+### Look and feel (premium kit)
+The Hub uses the "premium" look from the author's design kit: one family at weight 500 with tight tracking, radii 8/16/24, light lifts with shadow, dark lifts with glow, one accent for the ask (Approve). It ships as one file, `tools/review-assets/kit-premium.css`, so you do not need the kit. Your own colour: set `accent` (a `#rrggbb` hex) in `local/brand/brand.json` and restart the Hub; text and button-label contrast are derived from it. Light/dark toggle sits in the left menu. Refresh from a kit checkout with `python3 -I tools/kitsync.py [KIT_DIR]`. The review page (`review.py`) still uses the older flat pack.
+
 ## How a day works
 1. Open the Hub, **+ New project** (pick an idea from the bench or write a title).
 2. The stages run **topic → script → prompts → moodboard → 3D → assets → takes → edit**. You read each one (Hub, or the detailed page
