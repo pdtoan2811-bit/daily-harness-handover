@@ -8,12 +8,13 @@
 4. **Look** — preview at full size, judge against `LESSONS.md` aesthetic rules. Fix one thing at a time.
 5. **Post + record** — add result to the idea's row (`python3 tools/ideas.py done <id> --views N --note ...`), add a tagged line to `LESSONS.md`.
 
-## Idea families (neutral starting points; onboarding replaces the bench rows with ideas from YOUR niche)
+## Idea families (neutral starting points; onboarding replaces the bench rows with ideas from what YOU want to make)
 | Family | Example angle | Cost class |
 |---|---|---|
 | Receipts / data | "What this real number or example looks like, with the source on screen" (the shipped template is one example of this family) | 0 cr |
 | Solving a problem | one problem your audience has → the fix on screen, before/after | 0 cr |
 | Realism video | a 5–8 s photoreal Seedance beat as the hook, then data | ≤ 30 cr, ledgered |
+| Short story / film | a one-premise mini story (hook, turn, payoff) with 1-2 invented characters; AI takes only after the 0-credit script + animatic pass | ≤ 30 cr, ledgered |
 | Behind the build | what the harness caught this week (failure of the day) | 0 cr |
 
 ## Scoring (0–5 each; `tools/ideas.py` sums with weights)

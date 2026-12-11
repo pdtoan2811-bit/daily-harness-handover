@@ -1,6 +1,6 @@
 ---
 name: onboard-harness
-description: Day-0 setup interview for a new owner: niche, brand, providers, look, pace, no-gos; writes local/taste/taste.json. Use on first run, "set me up", "onboard me", or when taste.json is missing.
+description: Day-0 setup interview for a new owner: what you make, brand, providers, look, pace, no-gos; writes local/taste/taste.json. Use on first run, "set me up", "onboard me", or when taste.json is missing.
 ---
 
 # onboard-harness
@@ -13,7 +13,7 @@ About 15 minutes, 3 short rounds. Every question goes through **AskUserQuestion*
 3. Run `python3 -I tools/doctor.py`. FAIL lines: load skill `harness-doctor` first, then come back.
 
 ## Round 1: who (one card per question, max 4 questions)
-- Name, niche (one phrase), audience (who watches, one phrase), language of the videos.
+- Name; **what they want to make** (card, multiSelect: short film or story / data or "receipts" explainer / product or app promo / educational explainer / comedy or skit / other; store in `format`); the subject or world in one phrase (store in `niche`: a topic, a genre or a story premise, not necessarily a business); who watches, one phrase (or "just me"); language. Do not assume a business, a product or an audience to sell to.
 - Channels: tiktok, reels, shorts (multiSelect). Recommended: the one they post on today.
 - Free-text answers use the card's "Other" option. Do not ask for more than these.
 
@@ -31,7 +31,7 @@ About 15 minutes, 3 short rounds. Every question goes through **AskUserQuestion*
 - **No-go list:** ask once (topics, faces, brands, words, colours). Always add: no minors, no unsourced numbers. Write `no_go`.
 
 ## Write
-- `local/taste/taste.json` per the contract: owner_name, niche, audience, language, channels, level 0, brand, providers, spend_cap_credits, limits, motion, look, voice (tone from their words; do/dont empty is fine), no_go, updated (today).
+- `local/taste/taste.json` per the contract: owner_name, format, niche (subject/genre/premise), audience, language, channels, level 0, brand, providers, spend_cap_credits, limits, motion, look, voice (tone from their words; do/dont empty is fine), no_go, updated (today).
 - `local/taste/profile.md`: one page, plain words: who they are, what they make, the look, the pace, the no-gos.
 - Append one line to `local/taste/history.jsonl`: `{"date","what":"onboarding","why","evidence":"local/taste/taste.json"}`.
 - Set `local/harness.toml [profile] name`.
@@ -43,7 +43,7 @@ About 15 minutes, 3 short rounds. Every question goes through **AskUserQuestion*
 3. If a sample project exists, run `python3 -I tools/shotcheck.py <slug>` and report the exit code against their new limits. Otherwise show the diff of taste.json against `local.example/taste/taste.json`.
 
 ## Seed the bench (so suggestions fit THEM, not the sample)
-The shipped `ideas/backlog.csv` rows are neutral placeholders. Using niche + audience from round 1, write 5 real ideas with `python3 -I tools/ideas.py add --title .. --family .. --hook .. --proof_source .. --cost_cr 0 --hook_s N --proof_s N --effort_s N --fit_s N --novelty_s N` (0-credit only; proof must be something they can really capture or source). Then mark the 3 placeholder rows `done`-style out of the ranking: edit their status to `retired` in `ideas/backlog.csv`. Never propose the placeholder rows as the first daily.
+The shipped `ideas/backlog.csv` rows are neutral placeholders. Using format + subject + audience from round 1 (a story format gets premises, characters and twists; a data format gets sourced numbers), write 5 real ideas with `python3 -I tools/ideas.py add --title .. --family .. --hook .. --proof_source .. --cost_cr 0 --hook_s N --proof_s N --effort_s N --fit_s N --novelty_s N` (0-credit only; proof must be something they can really capture or source). Then mark the 3 placeholder rows `done`-style out of the ranking: edit their status to `retired` in `ideas/backlog.csv`. Never propose the placeholder rows as the first daily.
 
 ## Finish
 Run `python3 -I tools/ideas.py top 3` (their seeded ideas only) and propose the best 0-credit idea as the first daily (`tools/daily.py`). Put it on a card: make it now, pick another, later. Then suggest skill `taste-calibrate` as the next step. Report: done / what was written / next action for them.
