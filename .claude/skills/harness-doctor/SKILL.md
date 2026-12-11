@@ -1,6 +1,6 @@
 ---
 name: harness-doctor
-description: Diagnose and repair this harness on the receiver's machine. Use on first run, and on "it does not work", "error", "command not found", "missing key", "port in use", "studio will not open", "doctor", "fix my setup".
+description: Diagnose and repair this harness on the receiver's machine. Use on first run and on "it does not work", error, missing key, port in use, studio will not open.
 ---
 
 # harness-doctor

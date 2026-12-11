@@ -1,6 +1,6 @@
 ---
 name: harness-hub
-description: The Project Hub - where the owner sees every project, its stages, what you are doing, and approves. Load whenever you start, continue or finish work on a project's stage, need credits or to publish (ask), or the owner says "what's the status", "where are we", "new project", "what's waiting", "approve", "hub". Production only: no calendar, no bookings.
+description: The owner's control room: stages, approvals, requests, spend. Load when starting, continuing or finishing a project stage, needing credits (ask), or on status, new project, approve, hub.
 ---
 
 # Project Hub (the owner's control room)

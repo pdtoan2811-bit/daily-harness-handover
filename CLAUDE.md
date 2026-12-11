@@ -34,4 +34,4 @@ When a session learns or changes something, add ONE line to `LESSONS.md`: `- YYY
 
 ## Layout
 `ideas/` backlog + bench · `projects/<date>-<slug>/` one folder per post · `templates/daily-short` · `tools/` · `kit3d/` blockout stage · `facts/` what scripts may claim · `.claude/skills/` · `research/` (never edit `raw/` or `author-skills/`) · `local/` yours, ignored by git.
-- The Project Hub (`python3 -I tools/hub.py serve`, http://127.0.0.1:8780) is the owner's control room: stages, approvals, requests, spend. Use skill `harness-hub` and `tools/hubctl.py` to mark steps and `ask` for credits/publish; you never approve (the owner's click arrives as a `[Hub] ...` message in `inbox/INBOX.md`).
+- Project Hub (`tools/hub.py serve`, :8780) = the owner's control room. Use skill `harness-hub` + `tools/hubctl.py`; never approve: the owner's click arrives as `[Hub] ...` in `inbox/INBOX.md`.

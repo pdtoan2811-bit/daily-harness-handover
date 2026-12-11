@@ -1,6 +1,6 @@
 ---
 name: taste-evolve
-description: Weekly or after every 5 posted dailies, turn the receiver's corrections into at most 5 proposed taste changes, apply only the ones they tick, and propose the next power level when earned. Use on "evolve", "weekly review", "what have you learned about me", "update my taste", or when 5 dailies have shipped since the last history.jsonl entry.
+description: Weekly, or after 5 posted dailies: turn corrections into at most 5 proposed taste changes, apply the ticked ones, propose the next power level when earned. Use on "evolve", "weekly review".
 ---
 
 # taste-evolve

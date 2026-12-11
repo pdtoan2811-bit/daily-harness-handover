@@ -1,6 +1,6 @@
 ---
 name: taste-calibrate
-description: After onboarding, learn the receiver's taste by showing 3 free mini dailies in three directions and reading their picks and comments. Use on "calibrate", "tune the look", "I do not like this style", "make it feel like me", or right after onboard-harness. Max 3 rounds.
+description: After onboarding, show 3 free mini dailies in three directions and learn from the picks and comments. Use on "calibrate", "tune the look", "make it feel like me". Max 3 rounds.
 ---
 
 # taste-calibrate

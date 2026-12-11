@@ -1,6 +1,6 @@
 ---
 name: onboard-harness
-description: Day-0 setup interview for a new owner of this harness. Learns who they are, niche, brand, providers, look, pace and no-go list, then writes local/taste/taste.json and proposes the first 0-credit daily. Use on first run, "set me up", "onboard", "start here", "I just got this harness", or when local/taste/taste.json is missing.
+description: Day-0 setup interview for a new owner: niche, brand, providers, look, pace, no-gos; writes local/taste/taste.json. Use on first run, "set me up", "onboard me", or when taste.json is missing.
 ---
 
 # onboard-harness
