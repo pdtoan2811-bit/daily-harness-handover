@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """kitsync.py - rebuild tools/review-assets/kit-premium.css (the premium look) from a Kit Studio checkout. (!help)
 
-  python3 -I tools/kitsync.py [KIT_DIR]     KIT_DIR defaults to [paths] design_kit in local/harness.toml, else ~/secondBrain/70-79 Toolshed/tools/design-kit
+  python3 -I tools/kitsync.py [KIT_DIR]     KIT_DIR defaults to [paths] design_kit in local/harness.toml
 Joins css/tokens.css (light + dark grounds) with styles/premium.css, strips comments, writes the result next to the review page.
 The harness ships the built file, so nobody needs the kit to get the look; run this only to refresh it. The brand accent is NOT
 baked in: the Hub and review page inject local/brand/brand.json "accent" at serve time (tools/hconf.py)."""
@@ -9,7 +9,7 @@ import os, re, sys, pathlib
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); import hconf
 OUT = pathlib.Path(__file__).resolve().parent / "review-assets" / "kit-premium.css"
 def find():
-    for c in ([sys.argv[1]] if len(sys.argv) > 1 else []) + [str(hconf.KIT_ROOT), os.path.expanduser("~/secondBrain/70-79 Toolshed/tools/design-kit")]:
+    for c in ([sys.argv[1]] if len(sys.argv) > 1 else []) + [str(hconf.KIT_ROOT)] + [os.environ.get("HARNESS_KIT", "")]:
         if c and (pathlib.Path(c) / "css/tokens.css").exists() and (pathlib.Path(c) / "styles/premium.css").exists(): return pathlib.Path(c)
     sys.exit("no kit found: pass KIT_DIR (needs css/tokens.css and styles/premium.css)")
 def strip(s): return re.sub(r"\n\s*\n+", "\n", re.sub(r"/\*.*?\*/", "", s, flags=re.S)).strip()
