@@ -42,8 +42,11 @@ About 15 minutes, 3 short rounds. Every question goes through **AskUserQuestion*
 2. Validate JSON: `python3 -c "import json;d=json.load(open('local/taste/taste.json'));print(sorted(d))"` and show the keys.
 3. If a sample project exists, run `python3 -I tools/shotcheck.py <slug>` and report the exit code against their new limits. Otherwise show the diff of taste.json against `local.example/taste/taste.json`.
 
+## Seed the bench (so suggestions fit THEM, not the sample)
+The shipped `ideas/backlog.csv` rows are neutral placeholders. Using niche + audience from round 1, write 5 real ideas with `python3 -I tools/ideas.py add --title .. --family .. --hook .. --proof_source .. --cost_cr 0 --hook_s N --proof_s N --effort_s N --fit_s N --novelty_s N` (0-credit only; proof must be something they can really capture or source). Then mark the 3 placeholder rows `done`-style out of the ranking: edit their status to `retired` in `ideas/backlog.csv`. Never propose the placeholder rows as the first daily.
+
 ## Finish
-Run `python3 -I tools/ideas.py top 3` and propose the best 0-credit idea as the first daily (`tools/daily.py`). Put it on a card: make it now, pick another, later. Then suggest skill `taste-calibrate` as the next step. Report: done / what was written / next action for them.
+Run `python3 -I tools/ideas.py top 3` (their seeded ideas only) and propose the best 0-credit idea as the first daily (`tools/daily.py`). Put it on a card: make it now, pick another, later. Then suggest skill `taste-calibrate` as the next step. Report: done / what was written / next action for them.
 
 ## Last step
 Start the Project Hub for them (`python3 -I tools/hub.py serve`, http://127.0.0.1:8780), tell them it is where they will approve each stage, and hand over to the `harness-hub` skill for the first project.

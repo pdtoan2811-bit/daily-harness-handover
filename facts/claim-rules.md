@@ -1,6 +1,6 @@
 # Claim rules for scripts (hard)
 **As of:** 2026-12-10
-1. **No platform names** in spoken lines or on-screen text for the product or the data (say "online stores", "shops", "video shops" at most) unless the brief's "Facts allowed" names it.
+1. **No platform names** in spoken lines or on-screen text for the product or the data (use the generic category word at most, e.g. "online stores", "apps", "creators") unless the brief's "Facts allowed" names it.
 2. **Run length is an observation, not a verdict.** Say "this ad has run N days" (sourced). Never "winner" or "dead" from days alone. A verdict needs a second signal.
 3. **Estimates are ranges and say "estimate"** in the line itself.
 4. **Advice numbers are ranges with "advisors say"**; never a lone day count as a law.

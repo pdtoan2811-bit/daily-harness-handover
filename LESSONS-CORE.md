@@ -24,7 +24,7 @@ STANDARDS.md = the short defaults pasted into worker briefs (dated cites); this 
 - Voice tags: `TAKE who:` default, `TAKE who@n:` carried over an insert, `VO who:` only by choice, `CARD:` text.
 - Never two coded inserts adjacent: question on a face -> real screen -> reaction.
 - Numbers: exact is exact (units, views, category for creators); estimates labelled; fiction shorts may invent, labelled.
-- A rival store is anonymised (no name, domain, logo); never show product-page model faces; no minors.
+- (ad-intel example) A rival store is anonymised (no name, domain, logo); never show product-page model faces; no minors.
 - A long end hold goes in edit/cutaways.json `_end_hold`, never by lengthening the brief row.
 
 ## 3. Prompts (stage: prompts; gate `tools/preflight.py`, skill rv-slop-gate)

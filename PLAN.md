@@ -3,16 +3,16 @@
 
 ## The daily loop (target ≤ 60 min, 0 credits)
 1. **Pick** — `python3 tools/ideas.py top` shows the bench ranked. Take #1 unless the owner overrides.
-2. **Source** — real data + real captures only (store/app/ad screenshots into `projects/<date>-<slug>/img`). Estimates labelled.
+2. **Source** — real data + real captures only (screenshots of the real product, page, app or source into `projects/<date>-<slug>/img`). Estimates labelled.
 3. **Build** — fill the data JSON (`templates/daily-short/example/*.json`), `python3 tools/daily.py data.json projects/<date>-<slug>`.
 4. **Look** — preview at full size, judge against `LESSONS.md` aesthetic rules. Fix one thing at a time.
 5. **Post + record** — add result to the idea's row (`python3 tools/ideas.py done <id> --views N --note ...`), add a tagged line to `LESSONS.md`.
 
-## Idea families (the bench is seeded with these; the owner adds more)
+## Idea families (neutral starting points; onboarding replaces the bench rows with ideas from YOUR niche)
 | Family | Example angle | Cost class |
 |---|---|---|
-| Receipts / market data | "What one store's winning ad + revenue range looks like" (the existing template) | 0 cr |
-| Solving a problem | one merchant problem → the fix on screen, before/after | 0 cr |
+| Receipts / data | "What this real number or example looks like, with the source on screen" (the shipped template is one example of this family) | 0 cr |
+| Solving a problem | one problem your audience has → the fix on screen, before/after | 0 cr |
 | Realism video | a 5–8 s photoreal Seedance beat as the hook, then data | ≤ 30 cr, ledgered |
 | Behind the build | what the harness caught this week (failure of the day) | 0 cr |
 
@@ -24,4 +24,4 @@ Cost over 0 credits caps Effort at 3. After posting, log views so the weights ca
 Inherited from realism: R0 text → R1 still → R2 2.0-fast 480p blocking → R3 2.5 draft 480p. A daily never goes to R4 finalize; if a hook deserves 1080p it graduates to a realism project.
 
 ## Open
-Audio (VO/music/SFX not started) · a footage-hook template · auto-capture of store/ad images · post-performance log feeding the weights.
+Audio (VO/music/SFX not started) · a footage-hook template · auto-capture of source images · post-performance log feeding the weights.
