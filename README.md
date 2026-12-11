@@ -7,7 +7,8 @@ grows into AI stills, AI video takes, 3D camera reference and VFX only when you 
 ## Install (about 15 minutes, once per machine)
 Requirements: Linux or macOS (Windows through WSL), Python 3.11+, Node 22+, ffmpeg, git, and [Claude Code](https://claude.com/claude-code).
 ```bash
-git clone <the private repo or unpack the archive you were given> daily-harness && cd daily-harness
+# unpack the archive you were given (or: git clone <URL you were given> daily-harness)
+cd daily-harness
 bash bootstrap.sh              # add --no-studio to skip the 1 GB Studio build, --extras for level-3 VFX envs
 python3 -I tools/doctor.py     # PASS/FAIL list with the exact fix for anything missing
 ```

@@ -1,9 +1,10 @@
 #!/usr/bin/env python3
 """Daily short: python3 tools/daily.py <data.json> [out_dir]  -> renders a 16 s 9:16 Hyperframes short, zero credits.
-Data schema: templates/daily-short/example-cupshe.json (all numbers must be real or labelled estimates)."""
+Data schema: templates/daily-short/example/example-cupshe.json (all numbers must be real or labelled estimates)."""
 import json,shutil,subprocess,sys,pathlib,os
 sys.path.insert(0,os.path.dirname(os.path.abspath(__file__))); import hconf
 root=pathlib.Path(__file__).resolve().parent.parent; T=root/'templates/daily-short'
+if len(sys.argv)<2: sys.exit('usage: python3 tools/daily.py <data.json> [out_dir]\n  try: python3 tools/daily.py templates/daily-short/example/example-cupshe.json /tmp/daily-demo')
 d=json.loads(pathlib.Path(sys.argv[1]).read_text()); src=pathlib.Path(sys.argv[1]).resolve().parent
 name=d['store'].split('.')[0]
 out=pathlib.Path(sys.argv[2]) if len(sys.argv)>2 else root/'projects'/f'daily-{name}'

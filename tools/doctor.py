@@ -29,7 +29,7 @@ for m in ("PIL", "numpy"): add("L0", f"python module {m}", has(m), "run: bash bo
 add("L0", "local/ folder (your settings)", hconf.LOCAL.exists(), "bash bootstrap.sh   or: cp -r local.example local")
 add("L0", "onboarded (local/taste/taste.json has owner_name)", bool(hconf.taste("owner_name", "")), "open Claude Code here and say: onboard me")
 add("L0", "asr venv (captions QA, transcribe)", hconf.have_venv("asr"), "python3 -I tools/doctor.py --fix")
-sf = hconf.STUDIO_FORK; add("L0", "comment-mode Studio build", sf.exists(), "bash bootstrap.sh   (5-10 min, ~1 GB; or --no-studio and use review page only)")
+sf = hconf.STUDIO_FORK; add("L1", "comment-mode Studio build (optional: review page works without it)", sf.exists(), "bash bootstrap.sh   (5-10 min, ~1 GB)")
 try: urllib.request.urlopen(f"http://127.0.0.1:{hconf.INBOX_PORT}/api/agent/live", timeout=1); up = True
 except Exception: up = False
 add("L0", f"comment inbox on :{hconf.INBOX_PORT}", True, "", "running" if up else "not running (studio.py starts it when needed)")
